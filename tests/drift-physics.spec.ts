@@ -240,17 +240,23 @@ test.describe('drift links', () => {
       temperature: -6,
       windSpeed: 9,
       windFrom: 270,
+      night: true,
+      fog: false,
       score: 3420,
       path,
       name: 'Tromsø. Norway',
     };
     const hash = driftHash(run1);
-    expect(hash).toMatch(/^#drift=1\.20261128\.6965,1896\.ice\.-60\.90\.270\.3420\./);
+    expect(hash).toMatch(/^#drift=2\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.3420\./);
     expect(readDriftHash(hash)).toEqual(run1);
+    // A version 1 link (before night and fog) still opens: day, clear.
+    const v1 = hash.replace('#drift=2.', '#drift=1.').replace('.270.n.', '.270.');
+    expect(readDriftHash(v1)).toEqual({ ...run1, night: false });
     // 30 s of driving: a link a chat app takes.
     expect(hash.length).toBeLessThan(2500);
     for (const odd of [
-      '#drift=2.20261128.6965,1896.ice.-60.90.270.3420.AAAA',
+      '#drift=3.20261128.6965,1896.ice.-60.90.270.-.3420.AAAA',
+      '#drift=2.20261128.6965,1896.ice.-60.90.270.x.3420.AAAA',
       '#drift=1.2026112.6965,1896.ice.-60.90.270.3420.AAAA',
       '#drift=1.20261128.9965,1896.ice.-60.90.270.3420.AAAA',
       '#drift=1.20261128.6965,1896.lava.-60.90.270.3420.AAAA',

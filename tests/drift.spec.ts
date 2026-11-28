@@ -103,7 +103,7 @@ test.describe('drift game', () => {
     await expect.poll(sharedData).toBeTruthy();
     const shared = (await sharedData())!;
     expect(shared.text).toMatch(
-      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=1\.\d{8}\.5991,1075\.rain\.46\.57\.225\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
+      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=2\.\d{8}\.5991,1075\.rain\.46\.57\.225\.-\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
     );
   });
 
@@ -166,6 +166,8 @@ test.describe('drift game', () => {
       temperature: -6,
       windSpeed: 1,
       windFrom: 270,
+      night: true,
+      fog: false,
       score: 3420,
       path: [190, 360, -157, 190, 330, -157, 190, 300, -157],
       name: 'Tromsø',
@@ -173,15 +175,21 @@ test.describe('drift game', () => {
     await page.goto('/' + hash);
     const friend = page.getByRole('dialog', { name: /Drift in Tromsø/ });
     await expect(friend).toBeVisible();
-    await expect(road(page)).toHaveText(/^Black ice, .6 °C, grip 10 %$/);
+    await expect(road(page)).toHaveText(/^Black ice, .6 °C, grip 10 % · Night: headlights only$/);
     await expect(overlay(page)).toHaveText('Beat 3,420: tap to start');
     await page.keyboard.down('ArrowLeft');
     await expect(time(page)).not.toHaveText('30 s', { timeout: 3000 });
     await page.keyboard.up('ArrowLeft');
-    // Closing: the link is used up, the address plain again.
+    // Your own race: the place opens, then the game in today's weather there.
+    await friend.getByRole('button', { name: "Drive here with today's weather" }).click();
+    await expect(page.locator('.panel__title')).toContainText('Tromsø');
+    await expect(friend).toBeVisible();
+    await expect(road(page)).toHaveText(/^Wet road, .?5 °C, grip 50 %$/);
+    await expect(overlay(page)).toHaveText('Tap to start drifting');
+    // Closing: the address is the place's own.
     await friend.getByRole('button', { name: 'Close' }).click();
     await expect(friend).toBeHidden();
-    expect(new URL(page.url()).hash).toBe('');
+    expect(new URL(page.url()).hash).toMatch(/^#at=69\.65,18\.96/);
     // An odd link: nothing opens.
     await page.goto('/#drift=1.nonsense');
     await page.waitForTimeout(800);

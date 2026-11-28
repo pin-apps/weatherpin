@@ -16,6 +16,7 @@ import type { PickedPoint } from '../map';
 import { readStored, writeStored } from '../storage';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
+import { placeHash } from '../place-link';
 import { courseDay, makeCourse } from './course';
 import {
   PATH_EVERY_STEPS,
@@ -117,8 +118,8 @@ export function openDriftLink(hash: string): boolean {
     windSpeed: run.windSpeed,
     windFrom: run.windFrom,
     push: windPush(run.windSpeed, run.windFrom),
-    night: false,
-    fog: false,
+    night: run.night,
+    fog: run.fog,
   };
   show(point, road, run.day, run);
   return true;
@@ -200,6 +201,18 @@ class Game {
     stage.append(this.canvas, this.overlay);
     const footer = el('div', 'drift__footer');
     footer.append(this.bestLine, this.soundButton, this.shareButton);
+    if (challenge) {
+      // A friend's run keeps their weather (fair); this is your own race,
+      // in the weather there today: the place opens, then the game.
+      const today = el('button', 'button drift__today', d('today'));
+      today.type = 'button';
+      today.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('weatherpin:drift-here', { detail: this.point }));
+        dialog.close();
+        window.location.hash = placeHash(this.point);
+      });
+      footer.append(today);
+    }
     this.soundButton.type = 'button';
     this.showSound();
 
@@ -558,6 +571,8 @@ class Game {
       temperature: this.road.temperature,
       windSpeed: this.road.windSpeed,
       windFrom: this.road.windFrom,
+      night: this.road.night,
+      fog: this.road.fog,
       score: Math.round(this.world.score),
       path: thinPath(this.world.path),
       name: this.point.name,

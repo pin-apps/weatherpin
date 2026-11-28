@@ -1,8 +1,8 @@
 // A drift run as a link, to race a friend's ghost:
-// #drift=1.20261128.6017,2494.ice.-60.90.270.3420.<path>[.<name>]
+// #drift=2.20261128.6017,2494.ice.-60.90.270.nf.3420.<path>[.<name>]
 // version, the course's day, the place (centidegrees), the road, the
 // temperature (tenths of °C, or "n"), the wind (tenths of m/s) and where it
-// blows from, the score, the car's path (a point every 10 steps: x, y and
+// blows from, night and fog ("n", "f", both or "-"; version 2), the score, the car's path (a point every 10 steps: x, y and
 // heading×100 as zigzag-varint steps in base64url, as the balloon's link
 // does), and the place's name. The weather is the run's own: the friend
 // races on the same road in the same weather. Odd or impossible links are
@@ -18,6 +18,8 @@ export interface SharedRun {
   temperature?: number;
   windSpeed: number;
   windFrom: number;
+  night: boolean;
+  fog: boolean;
   score: number;
   /** x, y, heading×100 every 10 steps. */
   path: number[];
@@ -25,7 +27,7 @@ export interface SharedRun {
 }
 
 const PREFIX = '#drift=';
-const VERSION = '1';
+const VERSION = '2';
 export const PATH_EVERY_STEPS = 10;
 const SURFACES: Surface[] = ['dry', 'rain', 'snow', 'ice', 'glare'];
 // A long run: 30 s plus bonuses, never more than ~3 minutes.
@@ -52,6 +54,7 @@ export function driftHash(run: SharedRun): string {
     run.temperature === undefined ? 'n' : String(Math.round(run.temperature * 10)),
     String(Math.round(run.windSpeed * 10)),
     String(Math.round(run.windFrom) % 360),
+    (run.night ? 'n' : '') + (run.fog ? 'f' : '') || '-',
     String(Math.round(run.score)),
     encode(run.path),
   ];
@@ -63,8 +66,12 @@ export function driftHash(run: SharedRun): string {
 export function readDriftHash(hash: string): SharedRun | undefined {
   if (!isDriftLink(hash)) return undefined;
   const parts = hash.slice(PREFIX.length).split('.');
-  if (parts.length < 9 || parts[0] !== VERSION) return undefined;
-  const [, day, place, surface, temperature, wind, from, score, path, ...nameParts] = parts;
+  // Version 1 (before night and fog): no sky field.
+  if (parts[0] === '1') parts.splice(7, 0, '-');
+  else if (parts[0] !== VERSION) return undefined;
+  if (parts.length < 10) return undefined;
+  const [, day, place, surface, temperature, wind, from, sky, score, path, ...nameParts] = parts;
+  if (!/^(-|n|f|nf)$/.test(sky)) return undefined;
   const dayMatch = /^(\d{4})(\d{2})(\d{2})$/.exec(day);
   const placeMatch = /^(-?\d{1,5}),(-?\d{1,5})$/.exec(place);
   if (!dayMatch || !placeMatch || !SURFACES.includes(surface as Surface)) return undefined;
@@ -107,6 +114,8 @@ export function readDriftHash(hash: string): SharedRun | undefined {
     temperature: temp === null ? undefined : temp / 10,
     windSpeed: windTenths / 10,
     windFrom,
+    night: sky.includes('n'),
+    fog: sky.includes('f'),
     score: points,
     path: decoded,
     ...(name ? { name } : {}),

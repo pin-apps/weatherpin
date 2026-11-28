@@ -64,6 +64,7 @@ export function draw(
   flash: boolean,
   pops: Pop[] = [],
   counter = '',
+  ghost?: { x: number; y: number; heading: number },
 ): void {
   context.fillStyle = colours.track;
   context.fillRect(0, 0, WIDTH, HEIGHT);
@@ -81,6 +82,17 @@ export function draw(
   drawGates(context, world, colours, flash);
   drawSkids(context, world, colours);
   for (const cone of world.cones) drawCone(context, cone, coneDown(world, cone));
+  if (ghost) {
+    // A friend's run: a faint car, at the same moment of their run.
+    context.save();
+    context.globalAlpha = 0.32;
+    drawCar(
+      context,
+      { x: ghost.x, y: ghost.y, heading: ghost.heading },
+      { ...colours, car: colours.ink },
+    );
+    context.restore();
+  }
   drawCar(context, world, colours);
   drawParticles(context, world, particles);
   drawWords(context, world, colours, pops, counter, flash);
@@ -197,7 +209,11 @@ function drawCone(context: CanvasRenderingContext2D, cone: Cone, down: boolean) 
   if (down) context.restore();
 }
 
-function drawCar(context: CanvasRenderingContext2D, world: World, colours: Colours) {
+function drawCar(
+  context: CanvasRenderingContext2D,
+  world: Pick<World, 'x' | 'y' | 'heading'>,
+  colours: Colours,
+) {
   const length = CAR_RADIUS * 2.4;
   const width = CAR_RADIUS * 1.3;
   context.save();

@@ -474,8 +474,15 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   sounds. `draw.ts` draws it with the app's colour variables. `sound.ts`:
   Web Audio made in the browser (engine, tyres, thud, chimes), off until
   the 🔇 button turns it on. Saved as `nordic-weather:drift` (best score per
-  road type, sound on/off; in About's privacy text). "Share result" sends a
-  text with the place's link. Texts side by side in `texts.ts`
+  road type, sound on/off; in About's privacy text). Drifting through a
+  gate: 150 × (1 + combo) and +2 s. "Share result" sends a text and a
+  `#drift=` link (`link.ts`: the day, the place in centidegrees, the road,
+  temperature and wind of the run, the score, the path every 10 steps as
+  base64url zigzag varints, the name; odd links ignored). Opening one
+  (`main.ts` → `openDriftLink`) gives that day's course in the run's own
+  weather with the friend's run as a ghost ("Beat 3,420"); closing clears
+  the address. Night and fog flags come from the weather (not drawn yet).
+  Texts side by side in `texts.ts`
 - `src/weather/solar.ts` — the sun's height for a place and moment (NOAA's
   simplified formulas), day length on a date, spans of sun heights
 - `src/weather/aurora.ts` — NOAA SWPC's OVATION aurora nowcast (30–90 min

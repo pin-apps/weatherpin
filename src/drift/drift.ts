@@ -13,11 +13,18 @@ import {
   windFrom,
 } from '../format';
 import type { PickedPoint } from '../map';
-import { placeUrl } from '../place-link';
 import { readStored, writeStored } from '../storage';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { courseDay, makeCourse } from './course';
+import {
+  PATH_EVERY_STEPS,
+  driftHash,
+  isDriftLink,
+  readDriftHash,
+  thinPath,
+  type SharedRun,
+} from './link';
 import { POP_STEPS, draw, makeWeatherParticles, readColours, type Colours, type Pop } from './draw';
 import {
   GRIP,
@@ -31,6 +38,7 @@ import {
   speedOf,
   step,
   stepsDue,
+  windPush,
   type Steer,
   type Surface,
   type World,
@@ -80,13 +88,46 @@ let game: Game | undefined;
 dialog.addEventListener('close', () => {
   game?.stop();
   game = undefined;
+  // A friend's link is used up: the address goes back to plain.
+  if (isDriftLink(window.location.hash)) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 });
 
 /** Opens the game for the place shown and its weather now. */
 export function openDrift(point: PickedPoint, forecast: Forecast | undefined): void {
+  show(point, roadFor(forecast), courseDay());
+}
+
+/**
+ * A friend's run from a #drift= link: the same day's course and the weather
+ * they had, their run as the ghost to beat. False for an odd link.
+ */
+export function openDriftLink(hash: string): boolean {
+  const run = readDriftHash(hash);
+  if (!run) return false;
+  const point: PickedPoint = {
+    lat: run.lat,
+    lng: run.lng,
+    ...(run.name ? { name: run.name } : {}),
+  };
+  const road: Road = {
+    surface: run.surface,
+    temperature: run.temperature,
+    windSpeed: run.windSpeed,
+    windFrom: run.windFrom,
+    push: windPush(run.windSpeed, run.windFrom),
+    night: false,
+    fog: false,
+  };
+  show(point, road, run.day, run);
+  return true;
+}
+
+function show(point: PickedPoint, road: Road, day: string, challenge?: SharedRun) {
   game?.stop();
   title.textContent = d('title', { place: point.name ?? placeText(point) });
-  game = new Game(point, forecast);
+  game = new Game(point, road, day, challenge);
   body.replaceChildren(...game.elements);
   if (!dialog.open) dialog.showModal();
   game.start();
@@ -125,9 +166,11 @@ class Game {
 
   constructor(
     private readonly point: PickedPoint,
-    forecast: Forecast | undefined,
+    road: Road,
+    private readonly day: string,
+    private readonly challenge?: SharedRun,
   ) {
-    this.road = roadFor(forecast);
+    this.road = road;
     this.hasWeather = this.road.temperature !== undefined;
     this.world = this.newRun();
     this.context = this.canvas.getContext('2d')!;
@@ -173,7 +216,9 @@ class Game {
     ];
     this.showBest();
     this.updateStats();
-    this.overlay.textContent = d('tapToStart');
+    this.overlay.textContent = challenge
+      ? d('beat', { score: number(challenge.score) })
+      : d('tapToStart');
     this.listen();
   }
 
@@ -192,7 +237,7 @@ class Game {
 
   private newRun(): World {
     this.pops = [];
-    return newWorld(this.road.surface, this.road.push, makeCourse(courseDay()));
+    return newWorld(this.road.surface, this.road.push, makeCourse(this.day));
   }
 
   // ── Input ──
@@ -413,7 +458,24 @@ class Game {
       this.world.pending > 0
         ? d('counter', { points: Math.round(this.world.pending), combo: this.world.combo })
         : '',
+      this.ghost(),
     );
+  }
+
+  /** The friend's car at this moment of the run, between two path points. */
+  private ghost(): { x: number; y: number; heading: number } | undefined {
+    const path = this.challenge?.path;
+    if (!path || this.phase === 'ready' || path.length < 3) return undefined;
+    const at = this.world.steps / PATH_EVERY_STEPS;
+    const i = Math.min(Math.floor(at), path.length / 3 - 1);
+    const j = Math.min(i + 1, path.length / 3 - 1);
+    const k = Math.min(1, at - i);
+    const mix = (a: number, b: number) => a + (b - a) * k;
+    return {
+      x: mix(path[i * 3], path[j * 3]),
+      y: mix(path[i * 3 + 1], path[j * 3 + 1]),
+      heading: mix(path[i * 3 + 2], path[j * 3 + 2]) / 100,
+    };
   }
 
   private updateStats() {
@@ -476,7 +538,20 @@ class Game {
       place,
       temperature: this.hasWeather ? formatTemperature(this.road.temperature!) : '–',
     });
-    const message = `${text}\n${placeUrl(this.point)}`;
+    const link = driftHash({
+      day: this.day,
+      lat: this.point.lat,
+      lng: this.point.lng,
+      surface: this.road.surface,
+      temperature: this.road.temperature,
+      windSpeed: this.road.windSpeed,
+      windFrom: this.road.windFrom,
+      score: Math.round(this.world.score),
+      path: thinPath(this.world.path),
+      name: this.point.name,
+    });
+    const url = `${window.location.origin}${window.location.pathname}${link}`;
+    const message = `${text}\n${d('beatMine')}\n${url}`;
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text: message });

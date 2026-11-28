@@ -103,7 +103,7 @@ test.describe('drift game', () => {
     await expect.poll(sharedData).toBeTruthy();
     const shared = (await sharedData())!;
     expect(shared.text).toMatch(
-      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nhttps:\/\/.+\/#at=59\.91,10\.75&name=Oslo$/,
+      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=1\.\d{8}\.5991,1075\.rain\.46\.57\.225\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
     );
   });
 
@@ -154,6 +154,38 @@ test.describe('drift game', () => {
       JSON.parse(localStorage.getItem('nordic-weather:drift') ?? 'null'),
     );
     expect(saved.sound).toBe(true);
+  });
+
+  test("a friend's link: their weather and course, their ghost to beat", async ({ page }) => {
+    const { driftHash } = await import('../src/drift/link');
+    const hash = driftHash({
+      day: '2026-11-15',
+      lat: 69.65,
+      lng: 18.96,
+      surface: 'ice',
+      temperature: -6,
+      windSpeed: 1,
+      windFrom: 270,
+      score: 3420,
+      path: [190, 360, -157, 190, 330, -157, 190, 300, -157],
+      name: 'Tromsø',
+    });
+    await page.goto('/' + hash);
+    const friend = page.getByRole('dialog', { name: /Drift in Tromsø/ });
+    await expect(friend).toBeVisible();
+    await expect(road(page)).toHaveText(/^Black ice, .6 °C, grip 10 %$/);
+    await expect(overlay(page)).toHaveText('Beat 3,420: tap to start');
+    await page.keyboard.down('ArrowLeft');
+    await expect(time(page)).not.toHaveText('30 s', { timeout: 3000 });
+    await page.keyboard.up('ArrowLeft');
+    // Closing: the link is used up, the address plain again.
+    await friend.getByRole('button', { name: 'Close' }).click();
+    await expect(friend).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('');
+    // An odd link: nothing opens.
+    await page.goto('/#drift=1.nonsense');
+    await page.waitForTimeout(800);
+    await expect(page.locator('#drift')).toBeHidden();
   });
 
   test('black ice below zero after rain', async ({ page }) => {

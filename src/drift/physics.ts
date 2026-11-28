@@ -48,6 +48,8 @@ const CONE_PENALTY = 50;
 // Hits cost 2 s; a clean lap and a long drift give time back.
 const HIT_STEPS = 2 * STEPS_PER_SECOND;
 const LAP_STEPS = 2 * STEPS_PER_SECOND;
+// Drifting through a gate: points by the combo, and 2 s (as a hit costs).
+const DRIFT_GATE_STEPS = 2 * STEPS_PER_SECOND;
 const LONG_DRIFT_BONUS = STEPS_PER_SECOND;
 // A knocked cone lies down this long (one hit, one penalty).
 const CONE_DOWN_STEPS = 60;
@@ -70,7 +72,7 @@ export interface Cone extends Point {
 }
 
 export type GameEvent =
-  | { type: 'gate'; points: number; drifting: boolean }
+  | { type: 'gate'; points: number; drifting: boolean; combo: number }
   | { type: 'lap'; clean: boolean; points: number }
   | { type: 'cone' }
   | { type: 'wall' }
@@ -112,6 +114,8 @@ export interface World {
   sinceHit: number;
   /** What happened in the last steps, for words and sounds. */
   events: GameEvent[];
+  /** Where the car was every other step: x, y, heading×100 (for the ghost). */
+  path: number[];
 }
 
 /** A small seeded random number generator (mulberry32). */
@@ -168,6 +172,7 @@ export function newWorld(surface: Surface, wind: Point, course: Course): World {
     skids: [],
     sinceHit: Infinity,
     events: [],
+    path: [],
   };
 }
 
@@ -245,6 +250,9 @@ export function step(world: World, steer: Steer): void {
   score(world);
   hitCones(world);
   passGates(world, before);
+  if (world.steps % 2 === 0) {
+    world.path.push(Math.round(world.x), Math.round(world.y), Math.round(world.heading * 100));
+  }
 }
 
 function hit(world: World, type: 'cone' | 'wall') {
@@ -346,9 +354,11 @@ function passGates(world: World, before: Point) {
   const gates = world.course.gates;
   const gate = gates[world.gate];
   if (!crosses(before, world, gate.a, gate.b)) return;
-  const points = GATE_POINTS * (world.drifting ? 2 : 1);
+  // Holding a slide into a gate is the big move: 150 × (1 + combo) and 2 s.
+  const points = world.drifting ? GATE_POINTS * (1 + world.combo) : GATE_POINTS;
   world.score += points;
-  world.events.push({ type: 'gate', points, drifting: world.drifting });
+  if (world.drifting) world.endAt += DRIFT_GATE_STEPS;
+  world.events.push({ type: 'gate', points, drifting: world.drifting, combo: world.combo });
   world.gate = (world.gate + 1) % gates.length;
   if (world.gate !== 0) return;
   world.laps++;

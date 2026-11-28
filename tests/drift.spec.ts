@@ -189,7 +189,8 @@ test.describe('drift game', () => {
     // Closing: the address is the place's own.
     await friend.getByRole('button', { name: 'Close' }).click();
     await expect(friend).toBeHidden();
-    expect(new URL(page.url()).hash).toMatch(/^#at=69\.65,18\.96/);
+    // (The address changes as the card's close event runs: wait for it.)
+    await expect.poll(() => new URL(page.url()).hash).toMatch(/^#at=69\.65,18\.96/);
     // An odd link: nothing opens.
     await page.goto('/#drift=1.nonsense');
     await page.waitForTimeout(800);

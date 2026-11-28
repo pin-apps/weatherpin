@@ -18,14 +18,7 @@ import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { placeHash } from '../place-link';
 import { courseDay, makeCourse } from './course';
-import {
-  PATH_EVERY_STEPS,
-  driftHash,
-  isDriftLink,
-  readDriftHash,
-  thinPath,
-  type SharedRun,
-} from './link';
+import { driftHash, isDriftLink, readDriftHash, thinPath, type SharedRun } from './link';
 import { POP_STEPS, draw, makeWeatherParticles, readColours, type Colours, type Pop } from './draw';
 import {
   GRIP,
@@ -489,7 +482,7 @@ class Game {
   private ghost(): { x: number; y: number; heading: number } | undefined {
     const path = this.challenge?.path;
     if (!path || this.phase === 'ready' || path.length < 3) return undefined;
-    const at = this.world.steps / PATH_EVERY_STEPS;
+    const at = this.world.steps / (this.challenge?.pathEvery ?? 30);
     const i = Math.min(Math.floor(at), path.length / 3 - 1);
     const j = Math.min(i + 1, path.length / 3 - 1);
     const k = Math.min(1, at - i);

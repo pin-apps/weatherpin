@@ -21,14 +21,25 @@ export interface SharedRun {
   night: boolean;
   fog: boolean;
   score: number;
-  /** x, y, heading×100 every 10 steps. */
+  /** x, y, heading×100, a point every `pathEvery` steps. */
   path: number[];
+  /** Set when read from a link (writing always uses the newest shape). */
+  pathEvery?: number;
   name?: string;
 }
 
 const PREFIX = '#drift=';
-const VERSION = '2';
-export const PATH_EVERY_STEPS = 10;
+// Version 3: a shorter path (chat apps stop linking long addresses): a
+// point every 30 steps (½ s), x and y in 2 px, the heading in 0.05 rad,
+// the first minute only. Versions 1 and 2: every 10 steps, 1 px, 0.01 rad.
+const VERSION = '3';
+const SHAPES: Record<string, { every: number; scale: [number, number, number] }> = {
+  '1': { every: 10, scale: [1, 1, 1] },
+  '2': { every: 10, scale: [1, 1, 1] },
+  '3': { every: 30, scale: [2, 2, 5] },
+};
+const PATH_EVERY_STEPS = SHAPES[VERSION].every;
+const GHOST_STEPS = 60 * 60;
 const SURFACES: Surface[] = ['dry', 'rain', 'snow', 'ice', 'glare'];
 // A long run: 30 s plus bonuses, never more than ~3 minutes.
 const MAX_POINTS = 1200;
@@ -36,13 +47,13 @@ const NAME_MAX = 60;
 
 export const isDriftLink = (hash: string) => hash.startsWith(PREFIX);
 
-/** The world's path (a point every 2 steps) thinned to one every 10. */
+/** The world's path (a point every 2 steps) thinned for a link. */
 export function thinPath(path: readonly number[]): number[] {
   const every = PATH_EVERY_STEPS / 2;
   const thinned: number[] = [];
   for (let i = 0; i + 2 < path.length; i += every * 3)
     thinned.push(path[i], path[i + 1], path[i + 2]);
-  return thinned.slice(0, MAX_POINTS * 3);
+  return thinned.slice(0, (GHOST_STEPS / PATH_EVERY_STEPS) * 3);
 }
 
 export function driftHash(run: SharedRun): string {
@@ -56,7 +67,7 @@ export function driftHash(run: SharedRun): string {
     String(Math.round(run.windFrom) % 360),
     (run.night ? 'n' : '') + (run.fog ? 'f' : '') || '-',
     String(Math.round(run.score)),
-    encode(run.path),
+    encode(run.path, SHAPES[VERSION].scale),
   ];
   const name = run.name ? cleanName(run.name) : '';
   if (name) parts.push(encodeURIComponent(name));
@@ -67,8 +78,9 @@ export function readDriftHash(hash: string): SharedRun | undefined {
   if (!isDriftLink(hash)) return undefined;
   const parts = hash.slice(PREFIX.length).split('.');
   // Version 1 (before night and fog): no sky field.
+  const shape = SHAPES[parts[0]];
+  if (!shape) return undefined;
   if (parts[0] === '1') parts.splice(7, 0, '-');
-  else if (parts[0] !== VERSION) return undefined;
   if (parts.length < 10) return undefined;
   const [, day, place, surface, temperature, wind, from, sky, score, path, ...nameParts] = parts;
   if (!/^(-|n|f|nf)$/.test(sky)) return undefined;
@@ -96,7 +108,7 @@ export function readDriftHash(hash: string): SharedRun | undefined {
   ) {
     return undefined;
   }
-  const decoded = decode(path);
+  const decoded = decode(path, shape.scale);
   if (!decoded) return undefined;
   let name: string | undefined;
   if (nameParts.length) {
@@ -118,6 +130,7 @@ export function readDriftHash(hash: string): SharedRun | undefined {
     fog: sky.includes('f'),
     score: points,
     path: decoded,
+    pathEvery: shape.every,
     ...(name ? { name } : {}),
   };
 }
@@ -135,11 +148,11 @@ function cleanName(name: string): string {
     .trim();
 }
 
-function encode(path: readonly number[]): string {
+function encode(path: readonly number[], scale: readonly number[]): string {
   const bytes: number[] = [];
   let previous = [0, 0, 0];
   for (let i = 0; i + 2 < path.length; i += 3) {
-    const next = [path[i], path[i + 1], path[i + 2]];
+    const next = [0, 1, 2].map((k) => Math.round(path[i + k] / scale[k]));
     for (let k = 0; k < 3; k++) pushVarint(bytes, next[k] - previous[k]);
     previous = next;
   }
@@ -149,7 +162,7 @@ function encode(path: readonly number[]): string {
     .replace(/=+$/, '');
 }
 
-function decode(text: string): number[] | undefined {
+function decode(text: string, scale: readonly number[]): number[] | undefined {
   if (!/^[A-Za-z0-9_-]+$/.test(text)) return undefined;
   let binary: string;
   try {
@@ -176,9 +189,10 @@ function decode(text: string): number[] | undefined {
   const at = [0, 0, 0];
   for (let i = 0; i < values.length; i += 3) {
     for (let k = 0; k < 3; k++) at[k] += values[i + k];
+    const [x, y, heading] = [0, 1, 2].map((k) => at[k] * scale[k]);
     // The car never leaves the track.
-    if (at[0] < 0 || at[0] > WIDTH || at[1] < 0 || at[1] > HEIGHT) return undefined;
-    path.push(at[0], at[1], at[2]);
+    if (x < 0 || x > WIDTH || y < 0 || y > HEIGHT) return undefined;
+    path.push(x, y, heading);
   }
   return path;
 }

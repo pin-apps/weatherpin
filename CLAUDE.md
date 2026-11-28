@@ -477,8 +477,10 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   road type, sound on/off; in About's privacy text). Drifting through a
   gate: 150 × (1 + combo) and +2 s. "Share result" sends a text and a
   `#drift=` link (`link.ts`: the day, the place in centidegrees, the road,
-  temperature and wind of the run, the score, the path every 10 steps as
-  base64url zigzag varints, the name; odd links ignored). Opening one
+  temperature, wind, night and fog of the run, the score, the path as
+  base64url zigzag varints, the name; odd links ignored; version 3 keeps
+  links short for chat apps: a point every ½ s, 2 px, 0.05 rad, the first
+  minute; versions 1 and 2 still open). Opening one
   (`main.ts` → `openDriftLink`) gives that day's course in the run's own
   weather with the friend's run as a ghost ("Beat 3,420"); closing clears
   the address. Night (`is_day` 0: dark but for the headlights) and fog

@@ -247,15 +247,44 @@ test.describe('drift links', () => {
       name: 'Tromsø. Norway',
     };
     const hash = driftHash(run1);
-    expect(hash).toMatch(/^#drift=2\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.3420\./);
-    expect(readDriftHash(hash)).toEqual(run1);
-    // A version 1 link (before night and fog) still opens: day, clear.
-    const v1 = hash.replace('#drift=2.', '#drift=1.').replace('.270.n.', '.270.');
-    expect(readDriftHash(v1)).toEqual({ ...run1, night: false });
-    // 30 s of driving: a link a chat app takes.
-    expect(hash.length).toBeLessThan(2500);
+    expect(hash).toMatch(/^#drift=3\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.3420\./);
+    // Positions in 2 px, the heading in 0.05 rad: the ghost is close enough.
+    const back = readDriftHash(hash)!;
+    expect({ ...back, path: [] }).toEqual({ ...run1, path: [], pathEvery: 30 });
+    expect(back.path).toHaveLength(path.length);
+    back.path.forEach((value, i) =>
+      expect(Math.abs(value - path[i])).toBeLessThanOrEqual(i % 3 === 2 ? 3 : 1),
+    );
+    // A long run (30 s of steering here): short enough for chat apps.
+    expect(hash.length).toBeLessThan(700);
+    // Older links still open: version 2 (every 10 steps, 1 px) and 1 (no sky).
+    const varints = (values: number[]) =>
+      btoa(
+        String.fromCharCode(
+          ...values.flatMap((v) => {
+            let z = v < 0 ? -v * 2 - 1 : v * 2;
+            const out: number[] = [];
+            while (z >= 0x80) {
+              out.push((z & 0x7f) | 0x80);
+              z = Math.floor(z / 128);
+            }
+            out.push(z);
+            return out;
+          }),
+        ),
+      )
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    const oldPath = varints([190, 360, -157, 0, -30, 0]);
+    const v2 = readDriftHash(`#drift=2.20261128.6965,1896.ice.-60.90.270.n.3420.${oldPath}`)!;
+    expect(v2.path).toEqual([190, 360, -157, 190, 330, -157]);
+    expect(v2.pathEvery).toBe(10);
+    expect(v2.night).toBe(true);
+    const v1 = readDriftHash(`#drift=1.20261128.6965,1896.ice.-60.90.270.3420.${oldPath}`)!;
+    expect(v1.night).toBe(false);
     for (const odd of [
-      '#drift=3.20261128.6965,1896.ice.-60.90.270.-.3420.AAAA',
+      '#drift=4.20261128.6965,1896.ice.-60.90.270.-.3420.AAAA',
       '#drift=2.20261128.6965,1896.ice.-60.90.270.x.3420.AAAA',
       '#drift=1.2026112.6965,1896.ice.-60.90.270.3420.AAAA',
       '#drift=1.20261128.9965,1896.ice.-60.90.270.3420.AAAA',

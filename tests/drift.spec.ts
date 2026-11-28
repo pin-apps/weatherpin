@@ -103,7 +103,7 @@ test.describe('drift game', () => {
     await expect.poll(sharedData).toBeTruthy();
     const shared = (await sharedData())!;
     expect(shared.text).toMatch(
-      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=2\.\d{8}\.5991,1075\.rain\.46\.57\.225\.-\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
+      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=3\.\d{8}\.5991,1075\.rain\.46\.57\.225\.-\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
     );
   });
 

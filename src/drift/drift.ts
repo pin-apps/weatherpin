@@ -18,14 +18,7 @@ import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { placeHash } from '../place-link';
 import { courseDay, makeCourse } from './course';
-import {
-  PATH_EVERY_STEPS,
-  driftHash,
-  isDriftLink,
-  readDriftHash,
-  thinPath,
-  type SharedRun,
-} from './link';
+import { driftHash, isDriftLink, readDriftHash, thinPath, type SharedRun } from './link';
 import { POP_STEPS, draw, makeWeatherParticles, readColours, type Colours, type Pop } from './draw';
 import {
   GRIP,
@@ -199,8 +192,11 @@ class Game {
     );
     const stage = el('div', 'drift__stage');
     stage.append(this.canvas, this.overlay);
+    // The best score and the sound switch, then the actions side by side.
     const footer = el('div', 'drift__footer');
-    footer.append(this.bestLine, this.soundButton, this.shareButton);
+    footer.append(this.bestLine, this.soundButton);
+    const actions = el('div', 'drift__actions');
+    actions.append(this.shareButton);
     if (challenge) {
       // A friend's run keeps their weather (fair); this is your own race,
       // in the weather there today: the place opens, then the game.
@@ -211,7 +207,7 @@ class Game {
         dialog.close();
         window.location.hash = placeHash(this.point);
       });
-      footer.append(today);
+      actions.append(today);
     }
     this.soundButton.type = 'button';
     this.showSound();
@@ -223,6 +219,7 @@ class Game {
       stats,
       stage,
       footer,
+      actions,
       this.announce,
       el('p', 'drift__hint', d('hint')),
       el('p', 'drift__note', d('game')),
@@ -485,7 +482,7 @@ class Game {
   private ghost(): { x: number; y: number; heading: number } | undefined {
     const path = this.challenge?.path;
     if (!path || this.phase === 'ready' || path.length < 3) return undefined;
-    const at = this.world.steps / PATH_EVERY_STEPS;
+    const at = this.world.steps / (this.challenge?.pathEvery ?? 30);
     const i = Math.min(Math.floor(at), path.length / 3 - 1);
     const j = Math.min(i + 1, path.length / 3 - 1);
     const k = Math.min(1, at - i);

@@ -188,12 +188,14 @@ CORS) are dropped.
   in a bottle drifting on real currents, found by whoever taps near where
   it lands (needs shared storage on the Worker's free plan and set phrases
   only, no typed text; the hardest).
-- 🚗 Drift, next steps (2026-11-28): night (headlights) and fog from the
-  real weather, a windsock, the ghost of your best run per day (all tried
-  in the drift lab); share links that replay your run and let a friend
-  race your ghost on the same course and weather; a rolling road and the
-  real local road (OSM Overpass) were tried or discussed; haptics
+- 🚗 Drift, next steps (2026-11-28): the ghost of your own best run per
+  day (tried in the drift lab); night and fog in shared links; a rolling road
+  and the real local road (OSM Overpass) were tried or discussed; haptics
   (Android only).
+- 🎈 Balloon: a grab handle on the result card (the centred line, as on
+  the phone weather sheet): tap or swipe down to shrink it to a slim bar
+  and see the flight on the whole map, up to bring it back; × still
+  closes. Reuse `src/sheet.ts` (asked for 2026-11-28).
 - Australia (a user asked, 2026-11-22): the Bureau of Meteorology's
   licence forbids re-use; the "not covered" line could link to the BoM.
 
@@ -225,6 +227,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🚗 Drift: night (headlights) and fog from the weather, a windsock; share links to race a friend's ghost; drift gates by the combo and +2 s
 - 🚗 Drift: the daily gate course, banked drift points, hits cost time, glare ice, sound (tuned in the drift lab)
 - 🚗 Drift here (Beta): a 20 s drift game on the weather's road (grip, wind), best score per road
 - General hardening (input checks, headers, security tests); the map layers menu over the weather panel on an iPad

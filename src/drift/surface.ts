@@ -12,6 +12,10 @@ export interface Road {
   windSpeed: number;
   windFrom: number;
   push: Point;
+  /** Dark there now: only the headlights light the track. */
+  night: boolean;
+  /** Fog now: you see only a little way. */
+  fog: boolean;
 }
 
 const FREEZING_RAIN = [56, 57, 66, 67];
@@ -26,7 +30,16 @@ const SNOW_ON_GROUND_M = 0.01;
 /** The road for the weather now; dry and still without one. */
 export function roadFor(forecast: Forecast | undefined): Road {
   const now = forecast?.current;
-  if (!now) return { surface: 'dry', windSpeed: 0, windFrom: 0, push: { x: 0, y: 0 } };
+  if (!now) {
+    return {
+      surface: 'dry',
+      windSpeed: 0,
+      windFrom: 0,
+      push: { x: 0, y: 0 },
+      night: false,
+      fog: false,
+    };
+  }
   const windSpeed = now.wind_speed_10m ?? 0;
   const windFrom = now.wind_direction_10m ?? 0;
   return {
@@ -35,6 +48,8 @@ export function roadFor(forecast: Forecast | undefined): Road {
     windSpeed,
     windFrom,
     push: windPush(windSpeed, windFrom),
+    night: now.is_day === 0,
+    fog: FOG.includes(now.weather_code),
   };
 }
 

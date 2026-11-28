@@ -4,6 +4,7 @@
 
 import { t } from './i18n';
 import type { PickedPoint } from './map';
+import { samePlace } from './places/same-place';
 import { statusLine } from './status-line';
 import type { Forecast } from './weather/api';
 
@@ -17,6 +18,12 @@ export function setUpDriftButton(button: HTMLButtonElement, status: HTMLElement)
   let shown: { point: PickedPoint; forecast: Forecast } | undefined;
   let loading = false;
   const { say, clear } = statusLine(status);
+  // "Drive here with today's weather" from a friend's run: the game opens
+  // once that place's weather is here.
+  let wanted: PickedPoint | undefined;
+  window.addEventListener('weatherpin:drift-here', (event) => {
+    wanted = (event as CustomEvent<PickedPoint>).detail;
+  });
 
   button.addEventListener('click', async () => {
     if (!shown || loading) return;
@@ -36,6 +43,10 @@ export function setUpDriftButton(button: HTMLButtonElement, status: HTMLElement)
     showFor(point, forecast) {
       shown = { point, forecast };
       button.hidden = false;
+      if (wanted && samePlace(wanted, point)) {
+        wanted = undefined;
+        button.click();
+      }
     },
     hide() {
       shown = undefined;

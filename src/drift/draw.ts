@@ -17,6 +17,15 @@ export interface Colours {
   ink: string;
 }
 
+/** The weather around the track: night, fog and the wind. */
+export interface Scene {
+  night: boolean;
+  fog: boolean;
+  /** m/s, and where it blows from (degrees). */
+  windSpeed: number;
+  windFrom: number;
+}
+
 /** Words rising from the car for a moment ("Gate +150"). */
 export interface Pop extends Point {
   text: string;
@@ -64,6 +73,8 @@ export function draw(
   flash: boolean,
   pops: Pop[] = [],
   counter = '',
+  ghost?: { x: number; y: number; heading: number },
+  scene: Scene = { night: false, fog: false, windSpeed: 0, windFrom: 0 },
 ): void {
   context.fillStyle = colours.track;
   context.fillRect(0, 0, WIDTH, HEIGHT);
@@ -81,8 +92,21 @@ export function draw(
   drawGates(context, world, colours, flash);
   drawSkids(context, world, colours);
   for (const cone of world.cones) drawCone(context, cone, coneDown(world, cone));
+  if (ghost) {
+    // A friend's run: a faint car, at the same moment of their run.
+    context.save();
+    context.globalAlpha = 0.32;
+    drawCar(
+      context,
+      { x: ghost.x, y: ghost.y, heading: ghost.heading },
+      { ...colours, car: colours.ink },
+    );
+    context.restore();
+  }
   drawCar(context, world, colours);
   drawParticles(context, world, particles);
+  drawDarkness(context, world, scene);
+  drawWindsock(context, scene, flash);
   drawWords(context, world, colours, pops, counter, flash);
 
   context.lineWidth = 4;
@@ -197,7 +221,11 @@ function drawCone(context: CanvasRenderingContext2D, cone: Cone, down: boolean) 
   if (down) context.restore();
 }
 
-function drawCar(context: CanvasRenderingContext2D, world: World, colours: Colours) {
+function drawCar(
+  context: CanvasRenderingContext2D,
+  world: Pick<World, 'x' | 'y' | 'heading'>,
+  colours: Colours,
+) {
   const length = CAR_RADIUS * 2.4;
   const width = CAR_RADIUS * 1.3;
   context.save();
@@ -241,6 +269,125 @@ function drawParticles(context: CanvasRenderingContext2D, world: World, particle
       context.arc(flake.x, flake.y, 1.6, 0, Math.PI * 2);
       context.fill();
     }
+  }
+  context.restore();
+}
+
+// Night: dark but for the headlights. Fog: only a circle around the car.
+// Drawn on a layer of its own with the lit parts cut out; dark enough to
+// feel, light enough to drive (tuned in the drift lab).
+const shade = document.createElement('canvas');
+function drawDarkness(context: CanvasRenderingContext2D, world: World, scene: Scene) {
+  if (!scene.night && !scene.fog) return;
+  const { canvas } = context;
+  if (shade.width !== canvas.width || shade.height !== canvas.height) {
+    shade.width = canvas.width;
+    shade.height = canvas.height;
+  }
+  const layer = shade.getContext('2d');
+  if (!layer) return;
+  const scale = canvas.width / WIDTH;
+  layer.setTransform(1, 0, 0, 1, 0, 0);
+  layer.clearRect(0, 0, shade.width, shade.height);
+  layer.setTransform(scale, 0, 0, scale, 0, 0);
+  layer.globalCompositeOperation = 'source-over';
+  layer.fillStyle =
+    scene.night && scene.fog
+      ? 'rgb(40 46 56 / 72%)'
+      : scene.night
+        ? 'rgb(6 10 20 / 62%)'
+        : 'rgb(214 220 226 / 68%)';
+  layer.fillRect(0, 0, WIDTH, HEIGHT);
+  layer.globalCompositeOperation = 'destination-out';
+  const glow = (radius: number) => {
+    const gradient = layer.createRadialGradient(
+      world.x,
+      world.y,
+      radius * 0.35,
+      world.x,
+      world.y,
+      radius,
+    );
+    gradient.addColorStop(0, 'rgb(0 0 0 / 100%)');
+    gradient.addColorStop(1, 'rgb(0 0 0 / 0%)');
+    layer.fillStyle = gradient;
+    layer.beginPath();
+    layer.arc(world.x, world.y, radius, 0, Math.PI * 2);
+    layer.fill();
+  };
+  if (scene.night) {
+    // The headlights: a soft wedge ahead, shorter in fog.
+    const reach = scene.fog ? 140 : 240;
+    const gradient = layer.createRadialGradient(world.x, world.y, 10, world.x, world.y, reach);
+    gradient.addColorStop(0, 'rgb(0 0 0 / 100%)');
+    gradient.addColorStop(1, 'rgb(0 0 0 / 0%)');
+    layer.fillStyle = gradient;
+    layer.beginPath();
+    layer.moveTo(world.x, world.y);
+    layer.arc(world.x, world.y, reach, world.heading - 0.6, world.heading + 0.6);
+    layer.closePath();
+    layer.fill();
+    glow(scene.fog ? 55 : 60);
+  } else {
+    glow(140);
+  }
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.drawImage(shade, 0, 0);
+  context.restore();
+  // The next gate stays findable: its line glows through.
+  const gate = world.course.gates[world.gate];
+  context.save();
+  context.strokeStyle = '#16a34a';
+  context.globalAlpha = 0.55;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(gate.a.x, gate.a.y);
+  context.lineTo(gate.b.x, gate.b.y);
+  context.stroke();
+  context.restore();
+}
+
+// A windsock in the top right corner: downwind, longer and stiffer in a
+// stronger wind, hanging down when calm.
+function drawWindsock(context: CanvasRenderingContext2D, scene: Scene, motion: boolean) {
+  const px = 352;
+  const py = 26;
+  const strength = Math.min(1, scene.windSpeed / 15);
+  const towards = ((scene.windFrom + 180) * Math.PI) / 180;
+  let ax = Math.sin(towards) * strength;
+  let ay = -Math.cos(towards) * strength + (1 - strength) * 1.2;
+  const length = Math.hypot(ax, ay) || 1;
+  ax /= length;
+  ay /= length;
+  const wobble = motion
+    ? Math.sin(performance.now() / (120 - strength * 60)) * 0.08 * (0.3 + strength)
+    : 0;
+  const ux = ax * Math.cos(wobble) - ay * Math.sin(wobble);
+  const uy = ax * Math.sin(wobble) + ay * Math.cos(wobble);
+  const nx = -uy;
+  const ny = ux;
+  const sock = 14 + strength * 16;
+  context.save();
+  context.strokeStyle = '#8e98a4';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(px, py + 14);
+  context.lineTo(px, py - 4);
+  context.stroke();
+  for (let i = 0; i < 3; i++) {
+    const a0 = (i / 3) * sock;
+    const a1 = ((i + 1) / 3) * sock;
+    const w0 = 6 - i * 1.4;
+    const w1 = 6 - (i + 1) * 1.4;
+    context.fillStyle = i % 2 ? '#ffffff' : '#f97316';
+    context.beginPath();
+    context.moveTo(px + ux * a0 + nx * w0, py + uy * a0 + ny * w0);
+    context.lineTo(px + ux * a1 + nx * w1, py + uy * a1 + ny * w1);
+    context.lineTo(px + ux * a1 - nx * w1, py + uy * a1 - ny * w1);
+    context.lineTo(px + ux * a0 - nx * w0, py + uy * a0 - ny * w0);
+    context.closePath();
+    context.fill();
   }
   context.restore();
 }

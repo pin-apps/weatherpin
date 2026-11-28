@@ -224,3 +224,48 @@ test.describe('drift road from the weather', () => {
     expect(roadFor(undefined).surface).toBe('dry');
   });
 });
+
+test.describe('drift links', () => {
+  test('a run to a link and back; odd links ignored; short enough to share', async () => {
+    const { driftHash, readDriftHash, thinPath } = await import('../src/drift/link');
+    const world = newWorld('ice', windPush(9, 270), makeCourse('2026-11-28'));
+    world.cones = [];
+    for (let i = 0; i < 6; i++) run(world, 300, i % 2 ? 1 : -1);
+    const path = thinPath(world.path);
+    const run1 = {
+      day: '2026-11-28',
+      lat: 69.65,
+      lng: 18.96,
+      surface: 'ice' as const,
+      temperature: -6,
+      windSpeed: 9,
+      windFrom: 270,
+      night: true,
+      fog: false,
+      score: 3420,
+      path,
+      name: 'Tromsø. Norway',
+    };
+    const hash = driftHash(run1);
+    expect(hash).toMatch(/^#drift=2\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.3420\./);
+    expect(readDriftHash(hash)).toEqual(run1);
+    // A version 1 link (before night and fog) still opens: day, clear.
+    const v1 = hash.replace('#drift=2.', '#drift=1.').replace('.270.n.', '.270.');
+    expect(readDriftHash(v1)).toEqual({ ...run1, night: false });
+    // 30 s of driving: a link a chat app takes.
+    expect(hash.length).toBeLessThan(2500);
+    for (const odd of [
+      '#drift=3.20261128.6965,1896.ice.-60.90.270.-.3420.AAAA',
+      '#drift=2.20261128.6965,1896.ice.-60.90.270.x.3420.AAAA',
+      '#drift=1.2026112.6965,1896.ice.-60.90.270.3420.AAAA',
+      '#drift=1.20261128.9965,1896.ice.-60.90.270.3420.AAAA',
+      '#drift=1.20261128.6965,1896.lava.-60.90.270.3420.AAAA',
+      '#drift=1.20261128.6965,1896.ice.-60.90.400.3420.AAAA',
+      '#drift=1.20261128.6965,1896.ice.-60.90.270.3420.!!',
+      // A path leaving the track.
+      `#drift=1.20261128.6965,1896.ice.-60.90.270.3420.${btoa(String.fromCharCode(200, 6, 0)).replace(/=+$/, '')}`,
+    ]) {
+      expect(readDriftHash(odd), odd).toBeUndefined();
+    }
+  });
+});

@@ -206,6 +206,36 @@ const TEXTS = {
     sv: '{text} · +1 s',
     nb: '{text} · +1 s',
   },
+  night: {
+    en: 'Night: headlights only',
+    fi: 'Yö: vain ajovalot',
+    sv: 'Natt: bara strålkastarna',
+    nb: 'Natt: bare frontlysene',
+  },
+  fog: {
+    en: 'Fog',
+    fi: 'Sumua',
+    sv: 'Dimma',
+    nb: 'Tåke',
+  },
+  today: {
+    en: 'Drive here in the current weather',
+    fi: 'Aja täällä nykyisessä säässä',
+    sv: 'Kör här i det nuvarande vädret',
+    nb: 'Kjør her i det nåværende været',
+  },
+  beat: {
+    en: 'Beat {score}: tap to start',
+    fi: 'Voita {score}: napauta ja aloita',
+    sv: 'Slå {score}: tryck för att börja',
+    nb: 'Slå {score}: trykk for å begynne',
+  },
+  beatMine: {
+    en: 'Race my ghost on the same course:',
+    fi: 'Kisaa haamuani vastaan samalla radalla:',
+    sv: 'Tävla mot mitt spöke på samma bana:',
+    nb: 'Kjør mot spøkelset mitt på samme bane:',
+  },
   soundOn: {
     en: 'Sound on',
     fi: 'Äänet päällä',

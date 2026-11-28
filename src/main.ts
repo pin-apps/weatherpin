@@ -395,6 +395,18 @@ document.querySelector('.panel__balloon')!.addEventListener('click', () => {
 });
 if (balloonLink(window.location.hash)) openBalloon(window.location.hash);
 
+// A friend's drift run (#drift=, drift/link.ts): race their ghost.
+const driftLink = (hash: string) => hash.startsWith('#drift=');
+function openDriftLink(hash: string) {
+  void import('./drift/drift').then(
+    ({ openDriftLink: open }) => {
+      if (!open(hash)) history.replaceState(null, '', window.location.pathname);
+    },
+    () => undefined,
+  );
+}
+if (driftLink(window.location.hash)) openDriftLink(window.location.hash);
+
 /** How much of the map the panel hides: a bottom sheet, or a side panel. */
 function panelCoveredArea(): CoveredArea {
   const rect = panelElement.getBoundingClientRect();
@@ -611,6 +623,8 @@ window.addEventListener('hashchange', () => {
     openQuiz();
   } else if (balloonLink(window.location.hash)) {
     openBalloon(window.location.hash);
+  } else if (driftLink(window.location.hash)) {
+    openDriftLink(window.location.hash);
   } else if (window.location.hash === '' && currentPoint) {
     // Back to the plain map. (Other hashes, like #about, leave it alone.)
     closePanel();
@@ -624,7 +638,10 @@ window.addEventListener('hashchange', () => {
 const linkedPlace = placeFromHash(window.location.hash);
 // Not under the quiz (a link to #quiz): its places need the map to themselves.
 const startPlace =
-  linkedPlace ?? (quizOpen || balloonLink(window.location.hash) ? undefined : loadStartPlace());
+  linkedPlace ??
+  (quizOpen || balloonLink(window.location.hash) || driftLink(window.location.hash)
+    ? undefined
+    : loadStartPlace());
 if (startPlace) {
   // Panel first, so the map knows how much of the screen it covers.
   void loadWeather(startPlace, linkedPlace ? 'none' : 'replace');

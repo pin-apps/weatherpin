@@ -28,6 +28,13 @@ export function courseDay(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Milliseconds until the next course (the next UTC midnight). */
+export function untilNextCourse(now = Date.now()): number {
+  return DAY_MS - (now % DAY_MS);
+}
+
 function hash(text: string): number {
   let h = 2166136261;
   for (const c of text) {

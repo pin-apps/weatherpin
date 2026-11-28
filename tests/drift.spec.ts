@@ -145,6 +145,9 @@ test.describe('drift game', () => {
   test('the daily course, the lap counter, sound off until turned on', async ({ page }) => {
     await openDrift(page);
     await expect(page.locator('.drift__lap')).toHaveText(/^Lap 1 · gate 1\/[4-6]$/);
+    await expect(page.locator('.drift__next')).toHaveText(
+      /^New course in \d+ h \d+ min$|^New course in \d+ min$/,
+    );
     const sound = page.locator('.drift__sound');
     await expect(sound).toHaveAccessibleName('Sound off');
     await expect(sound).toHaveAttribute('aria-pressed', 'false');

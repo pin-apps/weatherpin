@@ -7,6 +7,7 @@ import './drift.css';
 import { el } from '../dom';
 import {
   formatCoordinates,
+  formatDuration,
   formatPercent,
   formatTemperature,
   formatWindSpeed,
@@ -17,7 +18,7 @@ import { readStored, writeStored } from '../storage';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { placeHash } from '../place-link';
-import { courseDay, makeCourse } from './course';
+import { courseDay, makeCourse, untilNextCourse } from './course';
 import { driftHash, isDriftLink, readDriftHash, thinPath, type SharedRun } from './link';
 import { POP_STEPS, draw, makeWeatherParticles, readColours, type Colours, type Pop } from './draw';
 import {
@@ -223,6 +224,16 @@ class Game {
       actions,
       this.announce,
       el('p', 'drift__hint', d('hint')),
+      // Today's course: when the next one comes (as the daily quiz says).
+      ...(day === courseDay()
+        ? [
+            el(
+              'p',
+              'drift__note drift__next',
+              d('nextCourse', { time: formatDuration(untilNextCourse() / 1000) }),
+            ),
+          ]
+        : []),
       el('p', 'drift__note', d('game')),
     ];
     this.showBest();

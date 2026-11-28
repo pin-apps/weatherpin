@@ -177,3 +177,6 @@ export function pauseSound() {
     voices.squealGain.gain.value = 0;
   }
 }
+
+/** Sound is on and the browser lets it play (an iPhone needs a tap first). */
+export const soundAwake = () => on && voices?.context.state === 'running';

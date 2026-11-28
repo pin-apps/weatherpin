@@ -224,6 +224,12 @@ const TEXTS = {
     sv: 'Kör här i det nuvarande vädret',
     nb: 'Kjør her i det nåværende været',
   },
+  nextCourse: {
+    en: 'New course in {time}',
+    fi: 'Uusi rata {time} kuluttua',
+    sv: 'Ny bana om {time}',
+    nb: 'Ny bane om {time}',
+  },
   beat: {
     en: 'Beat {score}: tap to start',
     fi: 'Voita {score}: napauta ja aloita',

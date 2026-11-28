@@ -86,13 +86,15 @@ test.describe('drift game', () => {
     await expect(result(page)).toHaveText(/^Time! [\d,]+ points on a wet road, \d+ laps\./);
     await expect(overlay(page)).toHaveText('Tap to drift again');
 
+    // A run can end with 0 points (hits wipe drifts): then nothing is saved.
     const saved = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('nordic-weather:drift') ?? 'null'),
     );
-    expect(saved.version).toBe(1);
-    const score = saved.best?.rain;
-    if (score > 0) {
+    if (saved?.best?.rain > 0) {
+      expect(saved.version).toBe(1);
       await expect(page.locator('.drift__best')).toHaveText(/^Best on a wet road: [\d,]+$/);
+    } else {
+      await expect(result(page)).toHaveText(/^Time! 0 points/);
     }
 
     await page.locator('.drift__share').click();

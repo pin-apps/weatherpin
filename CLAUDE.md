@@ -481,7 +481,10 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   base64url zigzag varints, the name; odd links ignored). Opening one
   (`main.ts` → `openDriftLink`) gives that day's course in the run's own
   weather with the friend's run as a ghost ("Beat 3,420"); closing clears
-  the address. Night and fog flags come from the weather (not drawn yet).
+  the address. Night (`is_day` 0: dark but for the headlights) and fog
+  (codes 45/48: only a circle around the car) come from the weather there
+  and are drawn over the track; a windsock shows the wind (not in a
+  friend's link: day and clear).
   Texts side by side in `texts.ts`
 - `src/weather/solar.ts` — the sun's height for a place and moment (NOAA's
   simplified formulas), day length on a date, spans of sun heights

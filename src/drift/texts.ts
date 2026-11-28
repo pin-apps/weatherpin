@@ -206,6 +206,18 @@ const TEXTS = {
     sv: '{text} · +1 s',
     nb: '{text} · +1 s',
   },
+  night: {
+    en: 'Night: headlights only',
+    fi: 'Yö: vain ajovalot',
+    sv: 'Natt: bara strålkastarna',
+    nb: 'Natt: bare frontlysene',
+  },
+  fog: {
+    en: 'Fog',
+    fi: 'Sumua',
+    sv: 'Dimma',
+    nb: 'Tåke',
+  },
   beat: {
     en: 'Beat {score}: tap to start',
     fi: 'Voita {score}: napauta ja aloita',

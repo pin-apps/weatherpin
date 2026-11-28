@@ -459,6 +459,12 @@ class Game {
         ? d('counter', { points: Math.round(this.world.pending), combo: this.world.combo })
         : '',
       this.ghost(),
+      {
+        night: this.road.night,
+        fog: this.road.fog,
+        windSpeed: this.road.windSpeed,
+        windFrom: this.road.windFrom,
+      },
     );
   }
 
@@ -508,11 +514,17 @@ class Game {
 
   private roadText(): string {
     if (!this.hasWeather) return d('noWeather');
-    return d('road', {
-      surface: d(this.road.surface),
-      temperature: formatTemperature(this.road.temperature!),
-      grip: formatPercent((GRIP[this.road.surface] / GRIP.dry) * 100),
-    });
+    const extras = [this.road.night ? d('night') : '', this.road.fog ? d('fog') : ''].filter(
+      Boolean,
+    );
+    return [
+      d('road', {
+        surface: d(this.road.surface),
+        temperature: formatTemperature(this.road.temperature!),
+        grip: formatPercent((GRIP[this.road.surface] / GRIP.dry) * 100),
+      }),
+      ...extras,
+    ].join(' · ');
   }
 
   private windText(): string {

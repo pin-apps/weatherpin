@@ -188,6 +188,25 @@ test.describe('drift game', () => {
     await expect(page.locator('#drift')).toBeHidden();
   });
 
+  test('night and fog from the weather there', async ({ page }) => {
+    const dark = forecastFixture();
+    dark.current.is_day = 0;
+    dark.current.weather_code = 45;
+    await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+      const url = new URL(route.request().url());
+      if (!url.searchParams.get('hourly')?.startsWith('temperature_2m,weather_code,')) {
+        return route.fallback();
+      }
+      return route.fulfill({ json: dark });
+    });
+    await openDrift(page);
+    await expect(road(page)).toHaveText(/ · Night: headlights only · Fog$/);
+    // It plays in the dark (no errors drawing the headlights).
+    await page.keyboard.down('ArrowRight');
+    await expect(time(page)).not.toHaveText('30 s', { timeout: 3000 });
+    await page.keyboard.up('ArrowRight');
+  });
+
   test('black ice below zero after rain', async ({ page }) => {
     const icy = forecastFixture();
     icy.current.temperature_2m = -6;

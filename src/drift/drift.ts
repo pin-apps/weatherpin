@@ -46,6 +46,7 @@ import {
   playFanfare,
   playThud,
   setSound,
+  soundAwake,
   soundFrame,
 } from './sound';
 import { d, type TextName } from './texts';
@@ -282,6 +283,7 @@ class Game {
       passive: false,
     });
     stage.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    stage.addEventListener('touchend', () => this.wakeSound(), { signal });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
       stage.addEventListener(type, (event) => this.held.delete(event.pointerId), { signal });
     }
@@ -327,8 +329,18 @@ class Game {
     );
   }
 
+  /**
+   * Sound left on last time: browsers only let it start from a tap or a
+   * key, so the tap that starts the run starts it (an iPhone also wants
+   * the finger lifted: called on touchend too).
+   */
+  private wakeSound() {
+    if (loadSaved().sound === true && !soundAwake()) void setSound(true);
+  }
+
   /** Starts, resumes or restarts a run on a tap or key; true if it did. */
   private begin(): boolean {
+    this.wakeSound();
     if (this.phase === 'running') return false;
     if (this.phase === 'over') {
       if (performance.now() - this.overAt < RESTART_DELAY_MS) return true;

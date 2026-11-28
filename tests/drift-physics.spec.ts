@@ -82,6 +82,21 @@ test.describe('drift physics', () => {
     expect(world.vy).toBeGreaterThan(0);
     expect(world.endAt).toBe(RUN_STEPS - 120);
     expect(world.events).toContainEqual({ type: 'wall' });
+    // Driving into a wall: the car turns away from it, not stuck against it.
+    for (const [x, y, heading] of [
+      [12, 200, Math.PI],
+      [WIDTH - 12, 200, 0.2],
+      [190, 12, -Math.PI / 2],
+      [190, HEIGHT - 12, Math.PI / 2 - 0.3],
+    ]) {
+      const stuck = openTrack('dry');
+      Object.assign(stuck, { x, y, heading, vx: Math.cos(heading) * 3, vy: Math.sin(heading) * 3 });
+      run(stuck, 60);
+      const awayX = Math.min(stuck.x, WIDTH - stuck.x);
+      const awayY = Math.min(stuck.y, HEIGHT - stuck.y);
+      expect(Math.min(awayX, awayY), `${x},${y}`).toBeGreaterThan(40);
+      expect(stuck.endAt).toBe(RUN_STEPS - 120);
+    }
     const circling = openTrack('ice');
     run(circling, RUN_STEPS, 1);
     expect(circling.x).toBeGreaterThanOrEqual(0);

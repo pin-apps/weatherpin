@@ -290,16 +290,22 @@ export function finish(world: World): void {
 
 function bounceOffWalls(world: World) {
   let bounced = false;
+  // Like a bumper: the car bounces back *and turns away* from the wall
+  // (its heading mirrors off it), so it doesn't keep driving into it.
   if (world.x < CAR_RADIUS || world.x > WIDTH - CAR_RADIUS) {
-    world.x = Math.min(Math.max(world.x, CAR_RADIUS), WIDTH - CAR_RADIUS);
-    world.vx = -world.vx * WALL_BOUNCE;
+    const left = world.x < CAR_RADIUS;
+    world.x = left ? CAR_RADIUS + 1 : WIDTH - CAR_RADIUS - 1;
+    world.vx = (left ? 1 : -1) * Math.abs(world.vx) * WALL_BOUNCE;
     world.vy *= WALL_BOUNCE;
+    if (left === Math.cos(world.heading) < 0) world.heading = Math.PI - world.heading;
     bounced = true;
   }
   if (world.y < CAR_RADIUS || world.y > HEIGHT - CAR_RADIUS) {
-    world.y = Math.min(Math.max(world.y, CAR_RADIUS), HEIGHT - CAR_RADIUS);
-    world.vy = -world.vy * WALL_BOUNCE;
+    const top = world.y < CAR_RADIUS;
+    world.y = top ? CAR_RADIUS + 1 : HEIGHT - CAR_RADIUS - 1;
+    world.vy = (top ? 1 : -1) * Math.abs(world.vy) * WALL_BOUNCE;
     world.vx *= WALL_BOUNCE;
+    if (top === Math.sin(world.heading) < 0) world.heading = -world.heading;
     bounced = true;
   }
   // Scraping along a wall costs once, not every step.

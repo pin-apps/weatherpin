@@ -181,7 +181,7 @@ test.describe('drift game', () => {
     await expect(time(page)).not.toHaveText('30 s', { timeout: 3000 });
     await page.keyboard.up('ArrowLeft');
     // Your own race: the place opens, then the game in today's weather there.
-    await friend.getByRole('button', { name: "Drive here with today's weather" }).click();
+    await friend.getByRole('button', { name: 'Drive here in the current weather' }).click();
     await expect(page.locator('.panel__title')).toContainText('Tromsø');
     await expect(friend).toBeVisible();
     await expect(road(page)).toHaveText(/^Wet road, .?5 °C, grip 50 %$/);

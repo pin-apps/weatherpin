@@ -219,10 +219,10 @@ const TEXTS = {
     nb: 'Tåke',
   },
   today: {
-    en: "Drive here with today's weather",
-    fi: 'Aja täällä tämän päivän säässä',
-    sv: 'Kör här i dagens väder',
-    nb: 'Kjør her i dagens vær',
+    en: 'Drive here in the current weather',
+    fi: 'Aja täällä nykyisessä säässä',
+    sv: 'Kör här i det nuvarande vädret',
+    nb: 'Kjør her i det nåværende været',
   },
   beat: {
     en: 'Beat {score}: tap to start',

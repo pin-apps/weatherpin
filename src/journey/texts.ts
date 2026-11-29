@@ -507,6 +507,12 @@ const TEXTS = {
     sv: '📸 Dela mina rutor',
     nb: '📸 Del rutene mine',
   },
+  squaresHeading: {
+    en: 'My Weatherpin squares',
+    fi: 'Weatherpin-ruutuni',
+    sv: 'Mina Weatherpin-rutor',
+    nb: 'Weatherpin-rutene mine',
+  },
   squaresPicture: {
     en: '{squares} · {points}',
     fi: '{squares} · {points}',

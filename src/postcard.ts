@@ -196,6 +196,107 @@ export function drawLevelCard(card: LevelCard): Promise<Blob> {
   });
 }
 
+/** "📸 Share my squares": the map with the squares, made ready by journey/squares-picture.ts. */
+export interface SquaresCard {
+  /** "My Weatherpin squares" */
+  heading: string;
+  /** "12 squares · 412 points" */
+  summary: string;
+  /** "🏅 Out in thunder · Out in fog", or empty. */
+  badges: string;
+  /** Map tiles and squares, in pixels inside SQUARES_MAP (null tile: not loaded). */
+  tiles: { image: CanvasImageSource; x: number; y: number }[];
+  squares: { x: number; y: number; width: number; height: number; colour: string }[];
+  /** The place shown now: its sky, as on the level card. */
+  forecast?: Forecast;
+}
+
+/** Where the map goes on the squares picture. */
+export const SQUARES_MAP = { x: PAD, y: 150, width: SIZE - PAD * 2, height: 600 };
+const MAP_RADIUS = 24;
+
+/** The squares picture: the level card's sky, type and footer, the map in a rounded frame. */
+export function drawSquaresCard(card: SquaresCard): Promise<Blob> {
+  const now = card.forecast?.current;
+  const sky = now ? skyFor(now.weather_code, now.is_day === 1) : 'night';
+  return paint(sky, (ctx) => {
+    const width = SIZE - PAD * 2;
+    const box = SQUARES_MAP;
+    text(
+      ctx,
+      card.heading,
+      SIZE / 2,
+      106,
+      fittingSize(ctx, card.heading, width, 52, 32, 700),
+      700,
+      'center',
+    );
+
+    // The map, clipped to a rounded frame like a photo on the card.
+    ctx.save();
+    ctx.shadowColor = 'rgb(0 0 0 / 0.35)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#e8e4da';
+    ctx.beginPath();
+    ctx.roundRect(box.x, box.y, box.width, box.height, MAP_RADIUS);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(box.x, box.y, box.width, box.height, MAP_RADIUS);
+    ctx.clip();
+    for (const tile of card.tiles)
+      ctx.drawImage(tile.image, box.x + tile.x, box.y + tile.y, 256, 256);
+    for (const square of card.squares) {
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = square.colour;
+      ctx.fillRect(box.x + square.x, box.y + square.y, square.width, square.height);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = square.colour;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(box.x + square.x, box.y + square.y, square.width, square.height);
+    }
+    // OSM's licence: the credit on the map's corner.
+    ctx.font = `400 20px ${FONT}`;
+    const credit = '© OpenStreetMap contributors';
+    const creditWidth = ctx.measureText(credit).width;
+    ctx.fillStyle = 'rgb(255 255 255 / 0.85)';
+    ctx.fillRect(
+      box.x + box.width - creditWidth - 20,
+      box.y + box.height - 30,
+      creditWidth + 20,
+      30,
+    );
+    ctx.fillStyle = INK;
+    ctx.fillText(credit, box.x + box.width - creditWidth - 10, box.y + box.height - 9);
+    ctx.restore();
+    ctx.save();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(box.x, box.y, box.width, box.height, MAP_RADIUS);
+    ctx.stroke();
+    ctx.restore();
+
+    // Below, as on the level card: a darker band with the numbers.
+    const band = box.y + box.height + 40;
+    ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
+    ctx.fillRect(0, band, SIZE, SIZE - band);
+    text(
+      ctx,
+      card.summary,
+      PAD,
+      band + 70,
+      fittingSize(ctx, card.summary, width, 44, 28, 700),
+      700,
+    );
+    if (card.badges)
+      text(ctx, card.badges, PAD, band + 124, fittingSize(ctx, card.badges, width, 34, 22, 400));
+    text(ctx, `📍 ${APP_ADDRESS}`, SIZE - PAD, SIZE - PAD + 20, 36, 700, 'right');
+  });
+}
+
 /** "Helsinki: ☁️ 3 °C" and the next three days ("Tomorrow ⛅ 5° · Fri 🌧️ 4° …"). */
 function drawLevelWeather(
   ctx: CanvasRenderingContext2D,

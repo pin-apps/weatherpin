@@ -280,7 +280,7 @@ function beenThere(journey: Journey): HTMLElement[] {
     status.setAttribute('role', 'status');
     share.addEventListener('click', () => {
       void import('./squares-picture').then(
-        ({ shareSquares }) => shareSquares(statusLine(status).say),
+        ({ shareSquares }) => shareSquares(statusLine(status).say, weather()?.forecast),
         () => undefined,
       );
     });

@@ -2195,14 +2195,17 @@ body:has(.quiz[open]) {
   display: none;
 }
 
-.settings__actions {
-  margin: 24px 0 0;
-}
-
+/* Buttons in a row that wraps, with room between them however long the
+   language's words are. */
+.settings__actions,
 .settings__backup-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.settings__actions {
+  margin: 24px 0 0;
 }
 
 .settings__backup[hidden] {

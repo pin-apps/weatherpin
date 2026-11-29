@@ -44,6 +44,9 @@ const SURFACES: Surface[] = ['dry', 'rain', 'snow', 'ice', 'glare'];
 // A long run: 30 s plus bonuses, never more than ~3 minutes.
 const MAX_POINTS = 1200;
 const NAME_MAX = 60;
+// iPhone chat apps (Signal) stop treating ~1,000-character addresses as
+// links; longer runs lose the end of their ghost path to stay under this.
+const PATH_TEXT_MAX = 420;
 
 export const isDriftLink = (hash: string) => hash.startsWith(PREFIX);
 
@@ -67,7 +70,7 @@ export function driftHash(run: SharedRun): string {
     String(Math.round(run.windFrom) % 360),
     (run.night ? 'n' : '') + (run.fog ? 'f' : '') || '-',
     String(Math.round(run.score)),
-    encode(run.path, SHAPES[VERSION].scale),
+    shortEnough(run.path),
   ];
   const name = run.name ? cleanName(run.name) : '';
   if (name) parts.push(encodeURIComponent(name));
@@ -146,6 +149,16 @@ function cleanName(name: string): string {
     .slice(0, NAME_MAX)
     .join('')
     .trim();
+}
+
+function shortEnough(path: readonly number[]): string {
+  let points = Math.floor(path.length / 3);
+  let text = encode(path, SHAPES[VERSION].scale);
+  while (text.length > PATH_TEXT_MAX && points > 1) {
+    points = Math.floor((points * PATH_TEXT_MAX) / text.length);
+    text = encode(path.slice(0, points * 3), SHAPES[VERSION].scale);
+  }
+  return text;
 }
 
 function encode(path: readonly number[], scale: readonly number[]): string {

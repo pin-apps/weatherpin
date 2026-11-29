@@ -306,7 +306,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   been-there badges (`{ kind: 'checkin' }` in `award.ts`). "My squares" in
   the map layers menu (canvas, no requests, not kept on). Saved as
   `nordic-weather:squares` (one letter per square, 50,000 at most; in
-  About's privacy text). All on demand but the menu items and the dialog
+  About's privacy text). "Delete my squares" (levels card, and Settings
+  while there are squares; asks first) removes only the squares: points,
+  badges and the level stay. All on demand but the menu items and the dialog
   markup. Tested in `tests/checkin.spec.ts`
 - `src/records.ts` — weather records: a point near a record place (Vostok,
   Death Valley, Mawsynram, the Nordic national records…) gets a 🏆 line

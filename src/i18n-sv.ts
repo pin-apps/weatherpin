@@ -30,6 +30,10 @@ export const SWEDISH: Record<string, string> = {
   'Share as a picture': 'Dela som bild',
   'I was here': 'Jag var här',
   'My squares': 'Mina rutor',
+  'Delete my squares': 'Radera mina rutor',
+  'Delete your squares from I was here on this device? Your points and badges stay.':
+    'Radera dina rutor från Jag var här på den här enheten? Dina poäng och märken finns kvar.',
+  'Your squares were deleted.': 'Dina rutor raderades.',
   'Greetings from': 'Hälsningar från',
   'Today {temps}': 'I dag {temps}',
   'Today {temps} · rain {percent}': 'I dag {temps} · regn {percent}',

@@ -54,6 +54,19 @@ export function writeStored(key: string, data: unknown): boolean {
 }
 
 /** Removes everything the app saved on this device. */
+/** Removes one saved item; false if the browser wouldn't. */
+export function removeStored(key: string): boolean {
+  try {
+    const store = storage();
+    if (!store) return false;
+    store.removeItem(PREFIX + key);
+    notify(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function clearAllStored(): boolean {
   try {
     const store = storage();

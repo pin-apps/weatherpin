@@ -180,6 +180,57 @@ test.describe('I was here', () => {
   });
 });
 
+test.describe('deleting my squares', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem(
+        'nordic-weather:squares',
+        JSON.stringify({ version: 1, squares: { '6656:598': 'r', '6656:599': 't' } }),
+      );
+      localStorage.setItem(
+        'nordic-weather:journey',
+        JSON.stringify({ points: 40, badges: ['hereThunder'], reachedId: 'cloud' }),
+      );
+    });
+  });
+
+  const journeyPoints = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:journey')!).points);
+
+  test('from the levels card: squares go, points and badges stay', async ({ page }) => {
+    await openApp(page);
+    await page.locator('#level-button').click();
+    const journey = page.getByRole('dialog', { name: 'Your weather journey' });
+    await expect(journey).toContainText('📍 2 squares visited');
+    // Cancelled first: nothing deleted.
+    page.once('dialog', (dialog) => void dialog.dismiss());
+    await journey.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(journey).toContainText('📍 2 squares visited');
+    page.once('dialog', (dialog) => void dialog.accept());
+    await journey.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(journey).toContainText('📍 0 squares visited');
+    await expect(journey.getByRole('button', { name: 'Delete my squares' })).toHaveCount(0);
+    expect(await savedSquares(page)).toEqual({});
+    expect(await journeyPoints(page)).toBeGreaterThanOrEqual(40);
+  });
+
+  test('from Settings, only while there are squares', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    page.once('dialog', (dialog) => void dialog.accept());
+    await settings.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(settings).toContainText('Your squares were deleted.');
+    await expect(settings.getByRole('button', { name: 'Delete my squares' })).toBeHidden();
+    expect(await savedSquares(page)).toEqual({});
+    expect(await journeyPoints(page)).toBeGreaterThanOrEqual(40);
+    // Everything else kept: the app wasn't reset.
+    await expect(settings.getByRole('button', { name: 'Clear saved data' })).toBeVisible();
+  });
+});
+
 test.describe('I was here in Finnish', () => {
   test.use({
     locale: 'fi-FI',

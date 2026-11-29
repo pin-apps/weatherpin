@@ -31,6 +31,10 @@ export const FINNISH: Record<string, string> = {
   'Share as a picture': 'Jaa kuvana',
   'I was here': 'Olin täällä',
   'My squares': 'Omat ruutuni',
+  'Delete my squares': 'Poista ruutuni',
+  'Delete your squares from I was here on this device? Your points and badges stay.':
+    'Poistetaanko Olin täällä -ruutusi tältä laitteelta? Pisteesi ja merkkisi säilyvät.',
+  'Your squares were deleted.': 'Ruutusi poistettiin.',
   'Greetings from': 'Terveisiä täältä:',
   'Today {temps}': 'Tänään {temps}',
   'Today {temps} · rain {percent}': 'Tänään {temps} · sade {percent}',

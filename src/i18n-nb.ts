@@ -31,6 +31,10 @@ export const NORWEGIAN: Record<string, string> = {
   'Share as a picture': 'Del som bilde',
   'I was here': 'Jeg var her',
   'My squares': 'Rutene mine',
+  'Delete my squares': 'Slett rutene mine',
+  'Delete your squares from I was here on this device? Your points and badges stay.':
+    'Slette rutene dine fra Jeg var her på denne enheten? Poengene og merkene dine blir værende.',
+  'Your squares were deleted.': 'Rutene dine ble slettet.',
   'Greetings from': 'Hilsen fra',
   'Today {temps}': 'I dag {temps}',
   'Today {temps} · rain {percent}': 'I dag {temps} · regn {percent}',

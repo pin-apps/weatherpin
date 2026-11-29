@@ -272,6 +272,15 @@ test.describe('drift links', () => {
     );
     // A long run (30 s of steering here): short enough for chat apps.
     expect(hash.length).toBeLessThan(700);
+    // A wild 60 s run: the ghost ends early, the link stays short.
+    const wild = Array.from({ length: 1800 }, (_, i) => [
+      ((i * 37) % 380) + 0.4,
+      (i * 53) % 420,
+      (i % 7) - 3,
+    ]).flat();
+    const wildHash = driftHash({ ...run1, path: wild });
+    expect(wildHash.length).toBeLessThan(560);
+    expect(readDriftHash(wildHash)!.path.length).toBeGreaterThan(30);
     // Older links still open: version 2 (every 10 steps, 1 px) and 1 (no sky).
     const varints = (values: number[]) =>
       btoa(

@@ -55,7 +55,7 @@ export const FINNISH_ABOUT: Record<string, string> = {
   'html:privacy-sent':
     'Sään näyttämiseksi valitsemasi paikan koordinaatit lähetetään yllä mainituille sääpalveluille, ja napautetun paikan nimen hakemiseksi myös OpenStreetMapin Nominatimille. Toiminnossa Sää tiettynä päivänä Open-Meteolle lähetetään myös valitsemasi päivä, eikä sitä tallenneta. Kuten minkä tahansa verkkosivun kohdalla, ne, karttapalvelu ja sivustoa isännöivä Cloudflare näkevät IP-osoitteesi.',
   'html:privacy-location':
-    'Sijaintiasi käytetään vain, kun painat Oma sijainti -painiketta. Se tallennetaan vain, jos teet siitä paikasta aloituspaikkasi, sekä sen sään kanssa (yllä), noin 1 km:n tarkkuudella.',
+    'Sijaintiasi käytetään vain, kun painat Oma sijainti -painiketta. Se tallennetaan vain, jos teet siitä paikasta aloituspaikkasi, sekä sen sään kanssa (yllä), noin 1 km:n tarkkuudella. Kun painat 📍 Olin täällä, sijaintia kysytään vielä kerran, ja tälle laitteelle tallennetaan vain 1 km:n ruutu, jossa olit, sekä sen hetken säätyyppi. Paikan päällä -pisteet ovat kunniasanan varassa: sovellus ei tarkista, onko sijainti oikea.',
   'html:privacy-address':
     'Sivun osoite näyttää katsomasi paikan (noin 1 km:n tarkkuudella), joten sen voi lisätä kirjanmerkkeihin tai jakaa. Se pysyy selaimessasi, ellet jaa linkkiä.',
   'html:fun-disclaimer':

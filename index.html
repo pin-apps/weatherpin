@@ -331,6 +331,19 @@
           </svg>
           <span data-i18n>Weather symbols</span>
         </button>
+        <!-- The squares checked into with "I was here" (journey/squares-layer.ts). -->
+        <button type="button" id="squares-button" class="layers-menu__item" aria-pressed="false">
+          <svg class="layers-menu__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M3 3h8v8H3zM13 13h8v8h-8zM13 3h8v8h-8z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span data-i18n>My squares</span>
+        </button>
       </div>
 
       <aside id="panel" class="panel" aria-labelledby="panel-title" hidden>
@@ -384,6 +397,11 @@
             </button>
             <div id="panel-menu" class="panel__menu" hidden>
               <div class="panel__menu-group panel__menu-main">
+                <!-- Check in where you are, after My location (checkin-button.ts). -->
+                <button type="button" class="panel__menu-item panel__checkin" hidden>
+                  <span class="panel__menu-icon" aria-hidden="true">📍</span>
+                  <span data-i18n>I was here</span>
+                </button>
                 <button type="button" class="panel__menu-item panel__share" hidden>
                   <span class="panel__menu-icon" aria-hidden="true">↗</span>
                   <span data-i18n>Share this place</span>
@@ -603,7 +621,10 @@
           </li>
           <li data-i18n-html="privacy-location">
             Your location is used only when you press My location. It is saved only if you make that
-            place your start place, and with its weather (above), rounded to about 1 km.
+            place your start place, and with its weather (above), rounded to about 1 km. When you
+            press 📍 I was here, it's asked once more, and only the 1 km square you were in is saved
+            on this device, with the kind of weather there. Been-there points are on your honour:
+            the app doesn't check whether a location is real.
           </li>
           <li data-i18n-html="privacy-address">
             The page address shows the place you're looking at (rounded to about 1 km), so it can be

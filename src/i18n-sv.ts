@@ -28,6 +28,8 @@ export const SWEDISH: Record<string, string> = {
   'Close weather panel': 'Stäng vädervyn',
   'Share this place': 'Dela den här platsen',
   'Share as a picture': 'Dela som bild',
+  'I was here': 'Jag var här',
+  'My squares': 'Mina rutor',
   'Greetings from': 'Hälsningar från',
   'Today {temps}': 'I dag {temps}',
   'Today {temps} · rain {percent}': 'I dag {temps} · regn {percent}',

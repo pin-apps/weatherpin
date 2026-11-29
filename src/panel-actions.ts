@@ -4,6 +4,7 @@
 // with it (main.ts; start-up size budget): main.ts keeps the place and
 // weather shown until then and hands them over.
 
+import { setUpCheckinButton } from './checkin-button';
 import { setUpDriftButton } from './drift-button';
 import type { PickedPoint } from './map';
 import { setUpPastWeatherButton } from './past-weather-button';
@@ -19,7 +20,10 @@ export interface PanelActions {
   hide(): void;
 }
 
-export function setUpPanelActions(status: HTMLElement): PanelActions {
+export function setUpPanelActions(
+  status: HTMLElement,
+  userPosition: () => PickedPoint | undefined,
+): PanelActions {
   const button = (selector: string) => document.querySelector<HTMLButtonElement>(selector)!;
   const startPlace = setUpStartPlaceButton(
     button('.panel__start'),
@@ -36,8 +40,9 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
   );
   const drift = setUpDriftButton(button('.panel__drift'), status);
   const past = setUpPastWeatherButton(button('.panel__past'), status);
+  const checkin = setUpCheckinButton(button('.panel__checkin'), status, userPosition);
   // These draw from the weather, so they show only once it's there.
-  const withWeather = [postcard, quips, drift, past];
+  const withWeather = [checkin, postcard, quips, drift, past];
 
   return {
     show(point, forecast) {

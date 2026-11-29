@@ -227,6 +227,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 📍 I was here: check in at your 1 km square after My location (points ×2/×3 in harsh weather, once per square, top-up in harsher weather, been-there badges, honour system); "My squares" map layer and picture. Next: export/import (move to a new device), maybe a counts-only leaderboard (decide the GDPR side first)
 - 🚗 Drift: night (headlights) and fog from the weather, a windsock; share links to race a friend's ghost; drift gates by the combo and +2 s
 - 🚗 Drift: the daily gate course, banked drift points, hits cost time, glare ice, sound (tuned in the drift lab)
 - 🚗 Drift here (Beta): a 20 s drift game on the weather's road (grip, wind), best score per road

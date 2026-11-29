@@ -43,6 +43,8 @@ export type JourneyEvent =
   | { kind: 'country'; code: string }
   /** An easter egg found (secret badges: sauna, santa, record). */
   | { kind: 'secret'; id: string }
+  /** "I was here": points worked out by squares.ts, and the been-there badges earned. */
+  | { kind: 'checkin'; points: number; badges: string[] }
   /** A first step done (award.ts lists them). */
   | { kind: 'task'; id: string }
   | {

@@ -1152,6 +1152,15 @@ body:has(.quiz[open]) {
   line-height: 1.4;
 }
 
+/* "I was here": a few short lines; the honour note smaller. */
+.checkin__lines p {
+  margin: 0 0 6px;
+}
+
+.checkin__honour {
+  font-size: 0.875rem;
+}
+
 /* A haiku: three lines as written. */
 .quip__text--poem {
   white-space: pre-line;

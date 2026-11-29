@@ -249,6 +249,45 @@ test.describe('deleting my squares', () => {
   });
 });
 
+test.describe('Settings buttons in Finnish', () => {
+  test.use({ locale: 'fi-FI' });
+
+  test('room between the delete buttons', { tag: '@layout' }, async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'nordic-weather:squares',
+        JSON.stringify({ version: 1, squares: { '1:1': 'r' } }),
+      ),
+    );
+    await openApp(page);
+    await page.getByRole('button', { name: 'Asetukset' }).click();
+    const settings = page.getByRole('dialog', { name: 'Asetukset' });
+    const boxes = [];
+    for (const name of [
+      'Poista ruutuni',
+      'Poista tallennetut tiedot',
+      '📤 Vie tietoni',
+      '📥 Tuo tiedot',
+    ]) {
+      const button = settings.getByRole('button', { name });
+      await button.scrollIntoViewIfNeeded();
+      boxes.push((await button.boundingBox())!);
+    }
+    // Any two buttons: apart by at least 8 px one way or the other.
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const [a, b] = [boxes[i], boxes[j]];
+        const apart = Math.max(
+          b.x - (a.x + a.width),
+          a.x - (b.x + b.width),
+          b.y - (a.y + a.height),
+          a.y - (b.y + b.height),
+        );
+        expect(apart, `buttons ${i} and ${j}`).toBeGreaterThanOrEqual(7.5);
+      }
+  });
+});
+
 test.describe('I was here in Finnish', () => {
   test.use({
     locale: 'fi-FI',

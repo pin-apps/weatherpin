@@ -83,8 +83,10 @@ export function setUpSquaresLayer(map: L.Map, button: HTMLButtonElement): Square
   }
 
   // Deleted (or added) elsewhere: drawn again at once.
-  onStoredChange('squares', () => {
+  const redraw = () => {
     if (on) draw();
-  });
+  };
+  onStoredChange('squares', redraw);
+  window.addEventListener('weatherpin:stored', redraw);
   return { toggle: () => set(!on) };
 }

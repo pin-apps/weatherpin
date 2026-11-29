@@ -209,7 +209,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/weather/saved.ts` — the last 3 forecasts shown, kept on the device;
   `api.ts` falls back to them when the network fails, and the panel says
   "No connection · weather from 14:05" (refreshes as soon as it's back)
-- `src/storage.ts` — the only code that touches `localStorage`; safe when
+- `src/storage.ts` — the only code that touches `localStorage` (with
+  `storage-more.ts` for rarer jobs); safe when
   the browser blocks it
 - `src/units.ts` — °C/°F setting and wind/rain/pressure units of one's
   own (saved; the rest Automatic), and the clock/date style from the
@@ -321,6 +322,17 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   search box: a random point on land (equal area, 75° N to 60° S) from a
   rough 0.5° land map (`scripts/make-land-mask.py`, Natural Earth, public
   domain); loaded only when pressed
+- `src/backup.ts` + `src/storage-more.ts` — "Move to another device" in
+  Settings (loaded on the first press): "📤 Export my data" puts the app's
+  own items (favourites, start place, units, language, theme, skin, layer
+  choices, folded sections, levels, squares, quiz, balloon, drift; no
+  caches) in `weatherpin-backup-<date>.json` (`{ app, version: 1, saved }`;
+  the share sheet, else a download); "📥 Import data" reads one (≤ 2 MB,
+  only known keys, each checked again when read), asks, replaces those
+  items but combines the level (higher numbers, both badge lists) and the
+  squares (both, the harsher weather), then reopens the app. No server.
+  `storage-more.ts`: the rarer storage jobs (all items, removing one) apart
+  from start-up code; a removal fires `weatherpin:stored`
 - `src/start-place.ts` — the start place the app opens at (only if the user
   chose one; saved rounded to ~1 km)
 - `src/start-place-button.ts` — "Start here" in the panel's ⋯ menu (says
@@ -744,6 +756,8 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
 - `tests/fixtures/` — sample forecast, air quality (Europe, Toronto),
   geocoding results, radar frames, test tile
 - `scripts/check-size.mjs` — size budget for the built JS and CSS
+- `vite.config.ts` — only one change from Vite's defaults: no modulepreload
+  polyfill (all supported browsers preload modules; saves start-up size)
 - `wrangler.jsonc` — Cloudflare Workers config: static assets from `dist/`
   (served by Cloudflare directly, free), and the Worker script
   `worker/index.ts` for `/api/*` only (`run_worker_first`). Free plan only:

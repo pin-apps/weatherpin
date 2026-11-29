@@ -2199,6 +2199,16 @@ body:has(.quiz[open]) {
   margin: 24px 0 0;
 }
 
+.settings__backup-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings__backup[hidden] {
+  display: none;
+}
+
 /* A live region: empty it takes no space but stays in the page, so screen
    readers keep listening to it. */
 .settings__message:empty {

@@ -227,6 +227,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 📤 Move to another device: export/import a backup file in Settings (no server; level and squares combined)
 - 📍 Delete my squares (levels card and Settings): only the squares; points, badges and level stay
 - 📍 I was here, its own card: ask → preview (mini map, weather, points) → record; no My location needed first; a hint where My squares are
 - 📍 I was here: check in at your 1 km square after My location (points ×2/×3 in harsh weather, once per square, top-up in harsher weather, been-there badges, honour system); "My squares" map layer and picture. Next: export/import (move to a new device), maybe a counts-only leaderboard (decide the GDPR side first)

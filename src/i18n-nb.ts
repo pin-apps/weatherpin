@@ -32,6 +32,17 @@ export const NORWEGIAN: Record<string, string> = {
   'I was here': 'Jeg var her',
   'My squares': 'Rutene mine',
   'Delete my squares': 'Slett rutene mine',
+  'Move to another device': 'Flytt til en annen enhet',
+  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
+    'Lagre favorittene, innstillingene, nivået og rutene dine i en fil, og åpne den på den andre enheten. Ingenting sendes noe sted. Filen viser stedene du har lagret og vært på.',
+  '📤 Export my data': '📤 Eksporter dataene mine',
+  '📥 Import data': '📥 Importer data',
+  'Backup file': 'Sikkerhetskopi',
+  'Backup saved': 'Sikkerhetskopien er lagret',
+  "That file isn't a Weatherpin backup.": 'Filen er ikke en sikkerhetskopi fra Weatherpin.',
+  "Replace this device's favourites and settings with the ones in the file? Your level and squares are combined.":
+    'Erstatte favorittene og innstillingene på denne enheten med dem i filen? Nivået og rutene dine slås sammen.',
+  "This browser didn't let the app save the data.": 'Nettleseren lot ikke appen lagre dataene.',
   'Delete your squares from I was here on this device? Your points and badges stay.':
     'Slette rutene dine fra Jeg var her på denne enheten? Poengene og merkene dine blir værende.',
   'Your squares were deleted.': 'Rutene dine ble slettet.',

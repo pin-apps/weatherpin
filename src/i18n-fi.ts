@@ -32,6 +32,18 @@ export const FINNISH: Record<string, string> = {
   'I was here': 'Olin täällä',
   'My squares': 'Omat ruutuni',
   'Delete my squares': 'Poista ruutuni',
+  'Move to another device': 'Siirrä toiseen laitteeseen',
+  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
+    'Tallenna suosikkisi, asetuksesi, tasosi ja ruutusi tiedostoon ja avaa se toisella laitteella. Mitään ei lähetetä minnekään. Tiedostossa ovat tallentamasi paikat ja paikat, joissa olet käynyt.',
+  '📤 Export my data': '📤 Vie tietoni',
+  '📥 Import data': '📥 Tuo tiedot',
+  'Backup file': 'Varmuuskopiotiedosto',
+  'Backup saved': 'Varmuuskopio tallennettu',
+  "That file isn't a Weatherpin backup.": 'Tiedosto ei ole Weatherpinin varmuuskopio.',
+  "Replace this device's favourites and settings with the ones in the file? Your level and squares are combined.":
+    'Korvataanko tämän laitteen suosikit ja asetukset tiedoston tiedoilla? Tasosi ja ruutusi yhdistetään.',
+  "This browser didn't let the app save the data.":
+    'Selain ei antanut sovelluksen tallentaa tietoja.',
   'Delete your squares from I was here on this device? Your points and badges stay.':
     'Poistetaanko Olin täällä -ruutusi tältä laitteelta? Pisteesi ja merkkisi säilyvät.',
   'Your squares were deleted.': 'Ruutusi poistettiin.',

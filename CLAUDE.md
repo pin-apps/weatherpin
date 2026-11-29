@@ -298,7 +298,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   outlined, earlier squares and the accuracy circle; the weather there:
   the forecast shown if within 2 km, else one forecast request; the points
   it would give; nothing saved), Done after "Record this square" (points,
-  badges, honour line the first time, Share, "🗺️ Show my squares", a hint
+  badges, honour line the first time, 📸 Share: a picture of this check-in
+  in the same style, the square outlined on the map, the weather, the points, "🗺️ Show my squares", a hint
   that the layers button → My squares shows them). 1 km squares (rows of
   0.009°, columns about as wide; `"row:col"`): a new square 3 points × the
   weather (×2 rain, snow, gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder),

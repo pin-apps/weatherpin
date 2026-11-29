@@ -10,7 +10,7 @@ import { sharePicture } from '../share-picture';
 import type { Forecast } from '../weather/api';
 import { savedJourney } from './award';
 import { KIND_COLOUR } from './squares-layer';
-import { HERE_BADGES, squareBounds, type Bounds } from './squares';
+import { HERE_BADGES, squareAt, squareBounds, type Bounds } from './squares';
 import { savedSquares } from './squares-store';
 import { counted, journeyText, type TextName } from './texts';
 
@@ -56,7 +56,17 @@ function extent(all: Bounds[]): Bounds {
   };
 }
 
-export async function drawSquaresPicture(forecast?: Forecast): Promise<Blob> {
+/** One check-in's picture: its square outlined, the map close around it. */
+export interface Focus {
+  lat: number;
+  lng: number;
+  heading: string;
+  summary: string;
+  /** The weather then, under the summary. */
+  line: string;
+}
+
+export async function drawSquaresPicture(forecast?: Forecast, focus?: Focus): Promise<Blob> {
   const { drawSquaresCard, SQUARES_MAP: box } = await import('../postcard');
   const squares = [...savedSquares()].flatMap(([id, kind]) => {
     const b = squareBounds(id);
@@ -65,9 +75,11 @@ export async function drawSquaresPicture(forecast?: Forecast): Promise<Blob> {
   const journey = savedJourney();
   const tiles: { image: HTMLImageElement; x: number; y: number }[] = [];
   const shapes: { x: number; y: number; width: number; height: number; colour: string }[] = [];
+  const focusSquare = focus && squareBounds(squareAt(focus.lat, focus.lng));
+  let highlight: { x: number; y: number; width: number; height: number } | undefined;
 
-  if (squares.length > 0) {
-    const area = extent(squares.map((s) => s.b));
+  if (squares.length > 0 || focusSquare) {
+    const area = extent(focusSquare ? [focusSquare] : squares.map((s) => s.b));
     // The closest zoom where every square fits in the box.
     let zoom = MAX_ZOOM;
     for (; zoom > 1; zoom--) {
@@ -95,22 +107,44 @@ export async function drawSquaresPicture(forecast?: Forecast): Promise<Blob> {
       }
     }
     await Promise.all(loads);
-    for (const { b, kind } of squares) {
+    const place = (b: Bounds) => {
       const a = project(b.north, b.west, zoom);
       const c = project(b.south, b.east, zoom);
-      shapes.push({
+      return {
         x: a.x - left,
         y: a.y - top,
         width: Math.max(c.x - a.x, 4),
         height: Math.max(c.y - a.y, 4),
-        colour: KIND_COLOUR[kind],
-      });
+      };
+    };
+    for (const { b, kind } of squares) {
+      const shape = place(b);
+      // Only those on the map (a check-in's picture shows its neighbourhood).
+      if (
+        shape.x > box.width ||
+        shape.y > box.height ||
+        shape.x + shape.width < 0 ||
+        shape.y + shape.height < 0
+      )
+        continue;
+      shapes.push({ ...shape, colour: KIND_COLOUR[kind] });
     }
+    if (focusSquare) highlight = place(focusSquare);
   }
 
   const badges = HERE_BADGES.filter((id) => journey.badges.includes(id)).map((id) =>
     journeyText(id as TextName),
   );
+  if (focus)
+    return drawSquaresCard({
+      heading: focus.heading,
+      summary: focus.summary,
+      badges: focus.line,
+      tiles,
+      squares: shapes,
+      highlight,
+      forecast,
+    });
   return drawSquaresCard({
     heading: journeyText('squaresHeading'),
     summary: journeyText('squaresPicture', {
@@ -127,13 +161,15 @@ export async function drawSquaresPicture(forecast?: Forecast): Promise<Blob> {
 export async function shareSquares(
   say: (text: string) => void,
   forecast?: Forecast,
+  focus?: Focus,
 ): Promise<void> {
   let picture: Blob;
   try {
-    picture = await drawSquaresPicture(forecast);
+    picture = await drawSquaresPicture(forecast, focus);
   } catch {
     say(journeyText('pictureFailed'));
     return;
   }
-  await sharePicture(picture, 'weatherpin-my-squares.png', journeyText('squaresHeading'), say);
+  const name = focus ? 'weatherpin-i-was-here.png' : 'weatherpin-my-squares.png';
+  await sharePicture(picture, name, focus?.heading ?? journeyText('squaresHeading'), say);
 }

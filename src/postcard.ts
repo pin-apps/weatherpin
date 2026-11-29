@@ -207,6 +207,8 @@ export interface SquaresCard {
   /** Map tiles and squares, in pixels inside SQUARES_MAP (null tile: not loaded). */
   tiles: { image: CanvasImageSource; x: number; y: number }[];
   squares: { x: number; y: number; width: number; height: number; colour: string }[];
+  /** A square to outline (this check-in's). */
+  highlight?: { x: number; y: number; width: number; height: number };
   /** The place shown now: its sky, as on the level card. */
   forecast?: Forecast;
 }
@@ -256,6 +258,14 @@ export function drawSquaresCard(card: SquaresCard): Promise<Blob> {
       ctx.strokeStyle = square.colour;
       ctx.lineWidth = 3;
       ctx.strokeRect(box.x + square.x, box.y + square.y, square.width, square.height);
+    }
+    if (card.highlight) {
+      const h = card.highlight;
+      ctx.setLineDash([14, 8]);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#d6336c';
+      ctx.strokeRect(box.x + h.x, box.y + h.y, h.width, h.height);
+      ctx.setLineDash([]);
     }
     // OSM's licence: the credit on the map's corner.
     ctx.font = `400 20px ${FONT}`;

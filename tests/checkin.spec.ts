@@ -74,6 +74,15 @@ test.describe('I was here', () => {
       )
       .toBeGreaterThanOrEqual(6);
 
+    // Share: a picture of this check-in (the map, the weather, the points).
+    const download = page.waitForEvent('download');
+    await card(page).getByRole('button', { name: '📸 Share' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('weatherpin-i-was-here.png');
+    await test
+      .info()
+      .attach('this check-in', { path: await file.path(), contentType: 'image/png' });
+
     // "Show my squares" closes the card and turns the layer on.
     await card(page).getByRole('button', { name: '🗺️ Show my squares' }).click();
     await expect(card(page)).toBeHidden();

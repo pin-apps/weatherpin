@@ -409,12 +409,6 @@ const TEXTS = {
     sv: '🤞 Hedersord: en telefons position kan fejkas, och vi kontrollerar inte det. Bara du vet om du verkligen var ute i stormen.',
     nb: '🤞 Æresord: posisjonen til en telefon kan forfalskes, og vi sjekker det ikke. Bare du vet om du virkelig var ute i stormen.',
   },
-  hereShare: {
-    en: '📍 I was out in it at {place}: {weather}',
-    fi: '📍 Olin ulkona säässä, {place}: {weather}',
-    sv: '📍 Jag var ute i vädret, {place}: {weather}',
-    nb: '📍 Jeg var ute i været, {place}: {weather}',
-  },
   beenThere: { en: 'Been there', fi: 'Paikan päällä', sv: 'På plats', nb: 'På stedet' },
   squaresCount: {
     en: '📍 {count} squares visited',

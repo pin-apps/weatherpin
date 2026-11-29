@@ -4,8 +4,8 @@
 //   1. Ask: what happens. No location is used before "Find my square".
 //   2. Preview: one fresh, accurate position; a small map with the square,
 //      the weather there now and the points it would give. Nothing saved.
-//   3. Done, after "Record this square": the points, badges, Share and
-//      "Show my squares".
+//   3. Done, after "Record this square": the points, badges, Share (a
+//      picture of this check-in, squares-picture.ts) and "Show my squares".
 // The weather is the forecast shown when that's within 2 km, else one
 // forecast request for the position (cached by api.ts). Only the square
 // is saved, on this device (squares-store.ts); nothing is sent.
@@ -17,7 +17,6 @@ import { formatTemperature, formatWindSpeed } from '../format';
 import { getCurrentPosition, LocationError } from '../geolocation';
 import { t } from '../i18n';
 import { normaliseLongitude, OSM_ATTRIBUTION, type PickedPoint } from '../map';
-import { placeUrl } from '../place-link';
 import { fetchForecast, type Forecast } from '../weather/api';
 import { describeWeather } from '../weather/wmo';
 import { savedJourney } from './award';
@@ -239,12 +238,29 @@ function doneStep(here: Here, forecast: Forecast, place: PickedPoint) {
   if (result.points > 0 || badges.length > 0)
     noteJourney({ kind: 'checkin', points: result.points, badges });
 
-  const share = button(`↗ ${t('Share')}`);
+  const share = button(`📸 ${t('Share')}`);
   const squares = button(journeyText('showSquares'), true);
   const close = button(t('Close'));
   const status = el('p', 'checkin__status');
   status.setAttribute('role', 'status');
-  share.addEventListener('click', () => void shareText(place, forecast, status));
+  // A picture of this check-in: the square on the map, the weather, the points.
+  share.addEventListener('click', () => {
+    const name = place.name?.split(',')[0];
+    const heading = name
+      ? `📍 ${journeyText('hereTitle')} · ${name}`
+      : `📍 ${journeyText('hereTitle')}`;
+    void import('./squares-picture').then(
+      ({ shareSquares }) =>
+        shareSquares((text) => (status.textContent = text), forecast, {
+          lat: here.lat,
+          lng: here.lng,
+          heading,
+          summary: pointsLine(result, false),
+          line: weatherText(forecast),
+        }),
+      () => (status.textContent = journeyText('pictureFailed')),
+    );
+  });
   squares.addEventListener('click', () => {
     dialog.close();
     const layer = document.querySelector<HTMLButtonElement>('#squares-button');
@@ -261,29 +277,6 @@ function doneStep(here: Here, forecast: Forecast, place: PickedPoint) {
     status,
     hint(),
   );
-}
-
-async function shareText(place: PickedPoint, forecast: Forecast, status: HTMLElement) {
-  const name = place.name?.split(',')[0] ?? journeyText('hereTitle');
-  const text = journeyText('hereShare', { place: name, weather: weatherText(forecast, false) });
-  const message = `${text}\n${placeUrl(place)}`;
-  if (typeof navigator.share === 'function') {
-    try {
-      await navigator.share({ text: message });
-      window.dispatchEvent(new Event('weatherpin:shared'));
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(message);
-    status.textContent = t('Copied');
-    window.dispatchEvent(new Event('weatherpin:shared'));
-  } catch {
-    // No clipboard: the text is on screen to copy by hand.
-    status.textContent = message;
-  }
 }
 
 /** A small, still map: the square outlined, earlier squares coloured, you and the accuracy circle. */

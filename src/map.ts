@@ -72,7 +72,7 @@ const REVEAL_MARGIN = 32;
 // marker clear of the panel.
 const MAX_REVEAL_ZOOM_STEPS = 4;
 
-const OSM_ATTRIBUTION =
+export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 // Kept short so the bar fits on phones. The full Open-Meteo licence link
 // (CC BY 4.0) is in the weather panel, next to the data.

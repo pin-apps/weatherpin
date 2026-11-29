@@ -1,8 +1,8 @@
-// "📍 I was here" (src/journey/checkin.ts, squares.ts): only after My
-// location, the points for a new 1 km square in the test weather (rain ×2),
-// once per square, a top-up in harsher weather, a rough or far position
-// refused, the "My squares" layer, the levels card and its picture, the
-// grid maths, Finnish.
+// "📍 I was here" (src/journey/checkin.ts, squares.ts): the card asks
+// first, previews the square (map, weather, points) and saves only on
+// Record; once per square, a top-up in harsher weather, a rough position,
+// a place away from the one shown, the "My squares" layer, the levels card
+// and its picture, the grid maths, Finnish.
 
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
@@ -10,64 +10,92 @@ import { hereBadges, squareAt, squareBounds, weatherKind } from '../src/journey/
 import { chooseLayer, expect, openApp, placeAction, test } from './helpers';
 
 const HOME = { latitude: 59.91, longitude: 10.75 };
-const card = (page: Page) => page.locator('.checkin');
-const status = (page: Page) => page.locator('.panel__action-status');
+const card = (page: Page) => page.getByRole('dialog', { name: 'I was here' });
 
-async function locate(page: Page) {
+async function openCard(page: Page) {
   await openApp(page);
-  await page.locator('#locate-button').click();
+  await page.locator('#search-input').fill('Oslo');
+  await page.getByRole('listbox', { name: 'Places' }).getByRole('option').first().click();
   await expect(page.locator('.current__temp')).toBeVisible();
+  await placeAction(page, 'I was here');
+  await expect(card(page)).toBeVisible();
 }
 
 const savedSquares = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:squares') ?? '{}'));
 
+/** Counts forecast requests from now on. */
+function countForecasts(page: Page): () => number {
+  let count = 0;
+  page.on('request', (request) => {
+    if (request.url().includes('api.open-meteo.com/v1/forecast')) count++;
+  });
+  return () => count;
+}
+
 test.describe('I was here', () => {
   test.use({ permissions: ['geolocation'], geolocation: { ...HOME, accuracy: 30 } });
 
-  test('only for the place you are at, after My location', async ({ page }) => {
-    await openApp(page);
-    await page.locator('#search-input').fill('Oslo');
-    await page.getByRole('listbox', { name: 'Places' }).getByRole('option').first().click();
-    await expect(page.locator('.current__temp')).toBeVisible();
-    await page.getByRole('button', { name: 'More actions' }).click();
-    await expect(page.locator('.panel__checkin')).toBeHidden();
-    await page.keyboard.press('Escape');
+  test('asks first, previews, records only on Record', async ({ page }) => {
+    await openCard(page);
+    // Step 1: says what happens; no position used yet.
+    await expect(card(page)).toContainText('Your location is used once, now');
+    await expect(card(page)).toContainText('📍 0 squares visited');
+    await expect(card(page)).toContainText('layers button');
+    expect(await new AxeBuilder({ page }).include('#checkin').analyze()).toHaveProperty(
+      'violations',
+      [],
+    );
 
-    await page.locator('#locate-button').click();
-    await expect(page.locator('#panel-title')).toHaveText('59.91° N, 10.75° E');
-    await page.getByRole('button', { name: 'More actions' }).click();
-    await expect(page.locator('.panel__checkin')).toBeVisible();
-  });
+    // Step 2: the map, the weather and the points; nothing saved.
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page).locator('.checkin__weather')).toContainText('5 °C, slight rain');
+    await expect(card(page).locator('.checkin__map .leaflet-tile-pane')).toBeAttached();
+    await expect(card(page)).toContainText('New square: +6 points (weather ×2)');
+    expect(await savedSquares(page)).toEqual({});
+    expect(await new AxeBuilder({ page }).include('#checkin').analyze()).toHaveProperty(
+      'violations',
+      [],
+    );
 
-  test('a new square: points for the rain, then once only', async ({ page }) => {
-    await locate(page);
-    await placeAction(page, 'I was here');
-    await expect(card(page)).toContainText("You're out in it: 5 °C, slight rain");
+    // Step 3: saved, points, the honour line, the layers hint.
+    await card(page).getByRole('button', { name: 'Record this square' }).click();
     await expect(card(page)).toContainText('+6 points: your square no. 1, weather ×2');
     await expect(card(page)).toContainText('Honour system');
-    await expect(card(page).locator('.quip__text')).toBeFocused();
     expect(await savedSquares(page)).toEqual({
       version: 1,
       squares: { [squareAt(HOME.latitude, HOME.longitude)]: 'r' },
     });
-    const points = () =>
-      page.evaluate(
-        () => JSON.parse(localStorage.getItem('nordic-weather:journey') ?? '{}').points as number,
-      );
-    await expect.poll(points).toBeGreaterThanOrEqual(6);
-    const after = await points();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => JSON.parse(localStorage.getItem('nordic-weather:journey') ?? '{}').points as number,
+        ),
+      )
+      .toBeGreaterThanOrEqual(6);
 
-    // The same square in the same weather: nothing more, and no honour line again.
+    // "Show my squares" closes the card and turns the layer on.
+    await card(page).getByRole('button', { name: '🗺️ Show my squares' }).click();
+    await expect(card(page)).toBeHidden();
+    await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.leaflet-overlay-pane canvas')).toBeVisible();
+
+    // Again in the same weather: nothing more to get.
     await placeAction(page, 'I was here');
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
     await expect(card(page)).toContainText("You've been here already");
-    await expect(card(page)).not.toContainText('Honour system');
-    expect(await points()).toBe(after);
+  });
 
-    expect(await new AxeBuilder({ page }).include('.checkin').analyze()).toHaveProperty(
-      'violations',
-      [],
-    );
+  test('Cancel and Escape save nothing', async ({ page }) => {
+    await openCard(page);
+    await card(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(card(page)).toBeHidden();
+    await placeAction(page, 'I was here');
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page)).toContainText('New square');
+    await page.keyboard.press('Escape');
+    await expect(card(page)).toBeHidden();
+    expect(await savedSquares(page)).toEqual({});
   });
 
   test('back in harsher weather tops the square up', async ({ page }) => {
@@ -80,50 +108,75 @@ test.describe('I was here', () => {
         ),
       id,
     );
-    await locate(page);
-    await placeAction(page, 'I was here');
+    await openCard(page);
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page)).toContainText(
+      'Visited before in milder weather: +3 points now (×1 → ×2)',
+    );
+    await card(page).getByRole('button', { name: 'Record this square' }).click();
     await expect(card(page)).toContainText('+3 points: back in harsher weather (×1 → ×2)');
     expect((await savedSquares(page)).squares[id]).toBe('r');
   });
 
-  test('a rough position is refused', async ({ page, context }) => {
-    await locate(page);
+  test('a rough position: Try again', async ({ page, context }) => {
     await context.setGeolocation({ ...HOME, accuracy: 900 });
-    await placeAction(page, 'I was here');
-    await expect(status(page)).toHaveText(
+    await openCard(page);
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page)).toContainText(
       'Your location is too rough (±900 m). Try again outdoors.',
     );
-    await expect(card(page)).toHaveCount(0);
+    await expect(card(page).locator('.checkin__map')).toBeVisible();
+    await context.setGeolocation({ ...HOME, accuracy: 20 });
+    await card(page).getByRole('button', { name: 'Try again' }).click();
+    await expect(card(page)).toContainText('New square');
     expect(await savedSquares(page)).toEqual({});
   });
 
-  test('moved away from the place shown', async ({ page, context }) => {
-    await locate(page);
+  test('away from the place shown: its own weather, one request', async ({ page, context }) => {
     await context.setGeolocation({ latitude: 60.17, longitude: 24.94, accuracy: 20 });
-    await placeAction(page, 'I was here');
-    await expect(status(page)).toHaveText(
-      "You're no longer at the place shown. Press My location again.",
-    );
-    expect(await savedSquares(page)).toEqual({});
+    await openCard(page);
+    const forecasts = countForecasts(page);
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page)).toContainText('New square');
+    expect(forecasts()).toBe(1);
   });
 
-  test('My squares on the map, in the levels card and as a picture', async ({ page }) => {
-    await locate(page);
-    await placeAction(page, 'I was here');
-    await expect(card(page)).toBeVisible();
+  test('fits the screen', { tag: '@layout' }, async ({ page }) => {
+    await openCard(page);
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await expect(card(page)).toContainText('New square');
+    const box = (await card(page).boundingBox())!;
+    const viewport = page.viewportSize()!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
+    await expect(card(page).getByRole('button', { name: 'Record this square' })).toBeInViewport();
+  });
 
-    await chooseLayer(page, 'My squares');
-    await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.leaflet-overlay-pane canvas')).toBeVisible();
-    await chooseLayer(page, 'My squares');
-    await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'false');
-
+  test('from the levels card, with a picture of the squares', async ({ page }) => {
+    await openApp(page);
     await page.locator('#level-button').click();
     const journey = page.getByRole('dialog', { name: 'Your weather journey' });
+    await expect(journey).toContainText('📍 0 squares visited');
+    await journey.getByRole('button', { name: '📍 Check in now' }).click();
+    await expect(card(page)).toBeVisible();
+    await card(page).getByRole('button', { name: '📍 Find my square' }).click();
+    await card(page).getByRole('button', { name: 'Record this square' }).click();
+    await card(page).getByRole('button', { name: 'Close' }).last().click();
+
+    await page.locator('#level-button').click();
     await expect(journey).toContainText('📍 1 square visited');
     const download = page.waitForEvent('download');
     await journey.getByRole('button', { name: '📸 Share my squares' }).click();
     expect((await download).suggestedFilename()).toBe('weatherpin-my-squares.png');
+  });
+
+  test('My squares layer on and off', async ({ page }) => {
+    await openApp(page);
+    await chooseLayer(page, 'My squares');
+    await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'true');
+    await chooseLayer(page, 'My squares');
+    await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'false');
   });
 });
 
@@ -135,11 +188,18 @@ test.describe('I was here in Finnish', () => {
   });
 
   test('the card in Finnish', async ({ page }) => {
-    await locate(page);
+    await openApp(page);
+    await page.locator('#search-input').fill('Oslo');
+    await page.getByRole('listbox').getByRole('option').first().click();
+    await expect(page.locator('.current__temp')).toBeVisible();
     await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
     await page.locator('#panel-menu').getByRole('button', { name: 'Olin täällä' }).click();
-    await expect(card(page)).toContainText('+6 pistettä: ruutusi nro 1, sää ×2');
-    await expect(card(page)).toContainText('Kunniasana');
+    const finnish = page.getByRole('dialog', { name: 'Olin täällä' });
+    await expect(finnish).toContainText('Sijaintiasi käytetään kerran, nyt');
+    await finnish.getByRole('button', { name: '📍 Etsi ruutuni' }).click();
+    await expect(finnish).toContainText('Uusi ruutu: +6 pistettä (sää ×2)');
+    await finnish.getByRole('button', { name: 'Tallenna tämä ruutu' }).click();
+    await expect(finnish).toContainText('Kunniasana');
   });
 });
 

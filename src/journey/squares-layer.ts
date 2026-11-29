@@ -23,6 +23,38 @@ export const KIND_COLOUR: Record<Kind, string> = {
 /** Squares drawn at once: plenty for any view, light for a phone. */
 const MAX_DRAWN = 5000;
 
+/** Draws the saved squares that fall in `view` into `group` (also the check-in card's map). */
+export function drawSquares(group: L.LayerGroup, renderer: L.Renderer, view: L.LatLngBounds) {
+  group.clearLayers();
+  let drawn = 0;
+  for (const [id, kind] of savedSquares()) {
+    const b = squareBounds(id);
+    if (
+      !b ||
+      !view.intersects([
+        [b.south, b.west],
+        [b.north, b.east],
+      ])
+    )
+      continue;
+    L.rectangle(
+      [
+        [b.south, b.west],
+        [b.north, b.east],
+      ],
+      {
+        renderer,
+        interactive: false,
+        weight: 1,
+        color: KIND_COLOUR[kind],
+        fillColor: KIND_COLOUR[kind],
+        fillOpacity: 0.45,
+      },
+    ).addTo(group);
+    if (++drawn >= MAX_DRAWN) break;
+  }
+}
+
 export interface SquaresLayer {
   toggle(): void;
 }
@@ -33,35 +65,7 @@ export function setUpSquaresLayer(map: L.Map, button: HTMLButtonElement): Square
   let on = false;
 
   function draw() {
-    group.clearLayers();
-    const view = map.getBounds().pad(0.2);
-    let drawn = 0;
-    for (const [id, kind] of savedSquares()) {
-      const b = squareBounds(id);
-      if (
-        !b ||
-        !view.intersects([
-          [b.south, b.west],
-          [b.north, b.east],
-        ])
-      )
-        continue;
-      L.rectangle(
-        [
-          [b.south, b.west],
-          [b.north, b.east],
-        ],
-        {
-          renderer,
-          interactive: false,
-          weight: 1,
-          color: KIND_COLOUR[kind],
-          fillColor: KIND_COLOUR[kind],
-          fillOpacity: 0.45,
-        },
-      ).addTo(group);
-      if (++drawn >= MAX_DRAWN) break;
-    }
+    drawSquares(group, renderer, map.getBounds().pad(0.2));
   }
 
   function set(value: boolean) {

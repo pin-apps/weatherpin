@@ -1,0 +1,72 @@
+/* The "I was here" card (journey/checkin.ts; loaded with it): a modal card
+   like the drift game's, with a small map of the square. */
+.checkin {
+  width: min(28rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+
+.checkin::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.checkin__content {
+  padding: 4px 16px 16px;
+}
+
+.checkin__body p {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+
+.checkin__lead {
+  font-size: 1.0625rem;
+}
+
+.checkin__lead:focus {
+  outline: none;
+}
+
+.checkin__weather,
+.checkin__points {
+  font-weight: 600;
+}
+
+.checkin__count {
+  font-weight: 600;
+}
+
+.checkin__note,
+.checkin__hint,
+.checkin__status {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.checkin__problem {
+  color: var(--color-text);
+}
+
+.checkin__map {
+  height: min(13rem, 32dvh);
+  margin: 8px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.checkin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.checkin__primary {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}

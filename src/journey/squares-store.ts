@@ -51,6 +51,25 @@ export interface CheckIn {
   saved: boolean;
 }
 
+/** What checking in here would give, without saving anything. */
+export function previewSquare(lat: number, lng: number, weather: WeatherNow): CheckIn {
+  const squares = savedSquares();
+  const square = squareAt(lat, lng);
+  const before = squares.get(square);
+  const from = before ? MULTIPLIER[before] : 0;
+  const to = Math.max(from, MULTIPLIER[weatherKind(weather)]);
+  const full = !before && squares.size >= MAX_SQUARES;
+  return {
+    square,
+    kind: weatherKind(weather),
+    points: full ? 0 : SQUARE_POINTS * (to - from),
+    from,
+    to,
+    count: squares.size + (before || full ? 0 : 1),
+    saved: !full,
+  };
+}
+
 /** Checks in at a point in this weather: saves the square and works out the points. */
 export function checkIn(lat: number, lng: number, weather: WeatherNow): CheckIn {
   const squares = savedSquares();

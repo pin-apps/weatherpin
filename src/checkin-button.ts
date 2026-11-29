@@ -1,9 +1,11 @@
-// "📍 I was here" in the weather panel's ⋯ menu: shown only while the
-// panel shows the place the user is at (within 2 km of the blue dot from
-// My location), with its weather. The check-in itself (journey/checkin.ts)
-// loads on the first press.
+// "📍 I was here" in the weather panel's ⋯ menu, shown with the weather:
+// opens the check-in card (journey/checkin.ts, fetched the first time),
+// which asks for the phone's own position. The place and weather shown
+// are handed over: when the user is there, no new weather request.
 
+import { t } from './i18n';
 import type { PickedPoint } from './map';
+import { statusLine } from './status-line';
 import type { Forecast } from './weather/api';
 
 export interface CheckinButton {
@@ -11,35 +13,20 @@ export interface CheckinButton {
   hide(): void;
 }
 
-const NEAR_KM = 2;
-
-function near(a: PickedPoint, b: PickedPoint): boolean {
-  const rad = Math.PI / 180;
-  const h =
-    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(h))) <= NEAR_KM;
-}
-
-export function setUpCheckinButton(
-  button: HTMLButtonElement,
-  status: HTMLElement,
-  userPosition: () => PickedPoint | undefined,
-): CheckinButton {
+export function setUpCheckinButton(button: HTMLButtonElement, status: HTMLElement): CheckinButton {
   let shown: { point: PickedPoint; forecast: Forecast } | undefined;
+  const { say } = statusLine(status);
   button.addEventListener('click', () => {
-    if (!shown) return;
-    const { point, forecast } = shown;
-    void import('./journey/checkin').then(
-      ({ checkInHere }) => checkInHere(point, forecast, status),
-      () => undefined,
+    const now = shown;
+    import('./journey/checkin').then(
+      ({ openCheckin }) => openCheckin(now),
+      () => say(t("Couldn't open it. Check your connection.")),
     );
   });
   return {
     showFor(point, forecast) {
-      const user = userPosition();
       shown = { point, forecast };
-      button.hidden = !user || !near(user, point);
+      button.hidden = false;
     },
     hide() {
       shown = undefined;

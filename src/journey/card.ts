@@ -286,9 +286,21 @@ function beenThere(journey: Journey): HTMLElement[] {
     });
     parts.push(share, status);
   }
+  const checkin = el('button', 'button journey__checkin', journeyText('checkinNow'));
+  checkin.type = 'button';
+  checkin.addEventListener('click', () => {
+    const now = weather();
+    dialog?.close();
+    void import('./checkin').then(
+      ({ openCheckin }) => openCheckin(now),
+      () => undefined,
+    );
+  });
   parts.push(
+    checkin,
     badges,
     el('p', 'settings__hint', journeyText('hereHow')),
+    el('p', 'settings__hint', journeyText('layersHint')),
     el('p', 'settings__hint', journeyText('hereHonour')),
   );
   return parts;

@@ -97,8 +97,6 @@ window.addEventListener('weatherpin:quiz', (event) => {
 // with it (start-up size budget). Until they're here, the place and
 // weather shown are kept and handed over when they arrive.
 let panelActions: PanelActions | undefined;
-// Where My location found the user (memory only): "I was here" shows near it.
-let userPosition: PickedPoint | undefined;
 let actionsFor: [PickedPoint, Forecast?] | undefined;
 function showActions(point?: PickedPoint, forecast?: Forecast) {
   actionsFor = point && [point, forecast];
@@ -107,10 +105,7 @@ function showActions(point?: PickedPoint, forecast?: Forecast) {
 }
 void import('./panel-actions').then(
   ({ setUpPanelActions }) => {
-    panelActions = setUpPanelActions(
-      document.querySelector<HTMLElement>('.panel__action-status')!,
-      () => userPosition,
-    );
+    panelActions = setUpPanelActions(document.querySelector<HTMLElement>('.panel__action-status')!);
     if (actionsFor) showActions(...actionsFor);
   },
   () => undefined,
@@ -221,7 +216,6 @@ setUpLocateButton(
     const point = { lat: position.lat, lng: normaliseLongitude(position.lng) };
     // A dot that stays there while other places are looked at.
     worldMap.showUserPosition(point);
-    userPosition = point;
     // Open the panel first, so the map knows how much space it takes.
     void loadWeather(point);
     worldMap.goTo(point, panelCoveredArea());

@@ -303,7 +303,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   0.009°, columns about as wide; `"row:col"`): a new square 3 points × the
   weather (×2 rain, snow, gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder),
   each square once, back in harsher weather tops it up; no daily limit;
-  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "My squares" in
+  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "📸 Share my squares" (levels card): a 1080×1080 picture, the squares on
+  an OSM map (a few standard tiles per press, CORS allowed, credited on
+  it; plain background offline). "My squares" in
   the map layers menu (canvas, no requests, not kept on). Saved as
   `nordic-weather:squares` (one letter per square, 50,000 at most; in
   About's privacy text). "Delete my squares" (levels card, and Settings

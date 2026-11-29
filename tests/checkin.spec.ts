@@ -166,9 +166,18 @@ test.describe('I was here', () => {
 
     await page.locator('#level-button').click();
     await expect(journey).toContainText('📍 1 square visited');
+    // The picture has the map behind the squares: a few tiles, once.
+    let tiles = 0;
+    page.on('request', (request) => {
+      if (request.url().startsWith('https://tile.openstreetmap.org/')) tiles++;
+    });
     const download = page.waitForEvent('download');
     await journey.getByRole('button', { name: '📸 Share my squares' }).click();
-    expect((await download).suggestedFilename()).toBe('weatherpin-my-squares.png');
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('weatherpin-my-squares.png');
+    expect(tiles).toBeGreaterThan(0);
+    expect(tiles).toBeLessThanOrEqual(30);
+    await test.info().attach('my squares', { path: await file.path(), contentType: 'image/png' });
   });
 
   test('My squares layer on and off', async ({ page }) => {

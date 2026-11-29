@@ -1,7 +1,8 @@
 // The squares checked into with "I was here" (rules in squares.ts), saved
 // on the device only as one letter per square: never sent anywhere.
 
-import { readStored, removeStored, writeStored } from '../storage';
+import { readStored, writeStored } from '../storage';
+import { removeStored } from '../storage-more';
 import {
   KIND_OF,
   KINDS,

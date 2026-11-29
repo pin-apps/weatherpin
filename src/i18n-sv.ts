@@ -31,6 +31,17 @@ export const SWEDISH: Record<string, string> = {
   'I was here': 'Jag var här',
   'My squares': 'Mina rutor',
   'Delete my squares': 'Radera mina rutor',
+  'Move to another device': 'Flytta till en annan enhet',
+  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
+    'Spara dina favoriter, inställningar, din nivå och dina rutor i en fil och öppna den på den andra enheten. Inget skickas någonstans. Filen innehåller platserna du har sparat och varit på.',
+  '📤 Export my data': '📤 Exportera mina data',
+  '📥 Import data': '📥 Importera data',
+  'Backup file': 'Säkerhetskopia',
+  'Backup saved': 'Säkerhetskopian sparades',
+  "That file isn't a Weatherpin backup.": 'Filen är inte en säkerhetskopia från Weatherpin.',
+  "Replace this device's favourites and settings with the ones in the file? Your level and squares are combined.":
+    'Ersätta den här enhetens favoriter och inställningar med dem i filen? Din nivå och dina rutor slås ihop.',
+  "This browser didn't let the app save the data.": 'Webbläsaren lät inte appen spara uppgifterna.',
   'Delete your squares from I was here on this device? Your points and badges stay.':
     'Radera dina rutor från Jag var här på den här enheten? Dina poäng och märken finns kvar.',
   'Your squares were deleted.': 'Dina rutor raderades.',

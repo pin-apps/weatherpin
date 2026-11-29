@@ -610,7 +610,8 @@
             which roughly 50 km areas, countries and continents you've looked at. So is the weather
             of the last three places you looked at (rounded to about 1 km), so it can be shown
             without a connection, and for two hours the weather at the cities the weather symbols
-            showed.
+            showed. Export my data (Settings) copies them into a file on your device, for moving to
+            another device; nothing is sent anywhere.
           </li>
           <li data-i18n-html="privacy-sent">
             To show the weather, the coordinates of the place you pick are sent to the weather
@@ -907,6 +908,29 @@
           <button type="button" class="button settings__start-remove" hidden data-i18n>
             Remove start place
           </button>
+        </section>
+
+        <!-- Export and import (backup.ts): move to another device, no server. -->
+        <section class="settings__backup" aria-labelledby="settings-backup">
+          <h3 id="settings-backup" data-i18n>Move to another device</h3>
+          <p class="settings__hint" data-i18n>
+            Save your favourites, settings, level and squares in a file, then open it on the other
+            device. Nothing is sent anywhere. The file lists the places you've saved and been.
+          </p>
+          <p class="settings__backup-buttons">
+            <button type="button" class="button settings__export" data-i18n>
+              📤 Export my data
+            </button>
+            <button type="button" class="button settings__import" data-i18n>📥 Import data</button>
+            <input
+              type="file"
+              class="settings__import-file"
+              accept=".json,application/json"
+              aria-label="Backup file"
+              data-i18n-attrs="aria-label"
+              hidden
+            />
+          </p>
         </section>
 
         <p class="settings__actions">

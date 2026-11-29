@@ -31,6 +31,10 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   const startRemove = dialog.querySelector<HTMLButtonElement>('.settings__start-remove')!;
   const clearButton = dialog.querySelector<HTMLButtonElement>('.settings__clear')!;
   const squaresButton = dialog.querySelector<HTMLButtonElement>('.settings__squares')!;
+  const backupSection = dialog.querySelector<HTMLElement>('.settings__backup')!;
+  const exportButton = dialog.querySelector<HTMLButtonElement>('.settings__export')!;
+  const importButton = dialog.querySelector<HTMLButtonElement>('.settings__import')!;
+  const importFile = dialog.querySelector<HTMLInputElement>('.settings__import-file')!;
   const unitsHint = dialog.querySelector<HTMLElement>('.settings__units-hint')!;
   const moreUnits = dialog.querySelector<HTMLDetailsElement>('.settings__more')!;
   const installButton = dialog.querySelector<HTMLButtonElement>('.settings__install')!;
@@ -88,6 +92,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     const canSave = storageAvailable();
     startSection.hidden = !canSave;
     clearButton.hidden = !canSave;
+    backupSection.hidden = !canSave;
     // Only when there are squares from "I was here" to delete.
     squaresButton.hidden = !canSave || readStored('squares') === undefined;
   }
@@ -184,6 +189,44 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
       squaresButton.hidden = true;
       message.textContent = t('Your squares were deleted.');
     });
+  });
+
+  exportButton.addEventListener('click', async () => {
+    message.textContent = '';
+    // Loaded when needed: few visits use it (and its imports stay out of
+    // the start-up code's list of what Settings needs).
+    const { exportBackup } = await import('./backup');
+    const done = await exportBackup();
+    if (done === 'downloaded') message.textContent = t('Backup saved');
+  });
+  importButton.addEventListener('click', () => {
+    message.textContent = '';
+    importFile.value = '';
+    importFile.click();
+  });
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    const { importBackup, MAX_FILE_BYTES, readBackup } = await import('./backup');
+    const notBackup = t("That file isn't a Weatherpin backup.");
+    if (file.size > MAX_FILE_BYTES) {
+      message.textContent = notBackup;
+      return;
+    }
+    const saved = readBackup(await file.text());
+    if (!saved) {
+      message.textContent = notBackup;
+      return;
+    }
+    const sure = window.confirm(
+      t(
+        "Replace this device's favourites and settings with the ones in the file? Your level and squares are combined.",
+      ),
+    );
+    if (!sure) return;
+    // Opens again as on a first visit, with the imported choices.
+    if (importBackup(saved)) window.location.assign(window.location.pathname);
+    else message.textContent = t("This browser didn't let the app save the data.");
   });
 
   clearButton.addEventListener('click', () => {

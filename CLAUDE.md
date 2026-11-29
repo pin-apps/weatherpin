@@ -298,15 +298,20 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   outlined, earlier squares and the accuracy circle; the weather there:
   the forecast shown if within 2 km, else one forecast request; the points
   it would give; nothing saved), Done after "Record this square" (points,
-  badges, honour line the first time, Share, "🗺️ Show my squares", a hint
+  badges, honour line the first time, 📸 Share: a picture of this check-in
+  in the same style, the square outlined on the map, the weather, the points, "🗺️ Show my squares", a hint
   that the layers button → My squares shows them). 1 km squares (rows of
   0.009°, columns about as wide; `"row:col"`): a new square 3 points × the
   weather (×2 rain, snow, gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder),
   each square once, back in harsher weather tops it up; no daily limit;
-  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "My squares" in
+  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "📸 Share my squares" (levels card): a 1080×1080 picture, the squares on
+  an OSM map (a few standard tiles per press, CORS allowed, credited on
+  it; plain background offline). "My squares" in
   the map layers menu (canvas, no requests, not kept on). Saved as
   `nordic-weather:squares` (one letter per square, 50,000 at most; in
-  About's privacy text). All on demand but the menu items and the dialog
+  About's privacy text). "Delete my squares" (levels card, and Settings
+  while there are squares; asks first) removes only the squares: points,
+  badges and the level stay. All on demand but the menu items and the dialog
   markup. Tested in `tests/checkin.spec.ts`
 - `src/records.ts` — weather records: a point near a record place (Vostok,
   Death Valley, Mawsynram, the Nordic national records…) gets a 🏆 line

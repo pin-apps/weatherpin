@@ -206,7 +206,12 @@ async function fakeNetwork(
 
     // Map tiles: one plain test tile for every position (no load on OSM).
     if (url.hostname === 'tile.openstreetmap.org') {
-      return route.fulfill({ contentType: 'image/png', body: TILE_PNG });
+      // OSM sends this too: tiles can be drawn on a picture (squares-picture.ts).
+      return route.fulfill({
+        contentType: 'image/png',
+        body: TILE_PNG,
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      });
     }
 
     if (url.hostname === 'api.open-meteo.com' && url.pathname === '/v1/forecast') {

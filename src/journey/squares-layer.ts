@@ -5,6 +5,7 @@
 
 import L from 'leaflet';
 import { squareBounds, type Kind } from './squares';
+import { onStoredChange } from '../storage';
 import { savedSquares } from './squares-store';
 
 /** Colours that read on both the light and the dark map. */
@@ -81,5 +82,9 @@ export function setUpSquaresLayer(map: L.Map, button: HTMLButtonElement): Square
     }
   }
 
+  // Deleted (or added) elsewhere: drawn again at once.
+  onStoredChange('squares', () => {
+    if (on) draw();
+  });
   return { toggle: () => set(!on) };
 }

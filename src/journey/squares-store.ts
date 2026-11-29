@@ -1,7 +1,7 @@
 // The squares checked into with "I was here" (rules in squares.ts), saved
 // on the device only as one letter per square: never sent anywhere.
 
-import { readStored, writeStored } from '../storage';
+import { readStored, removeStored, writeStored } from '../storage';
 import {
   KIND_OF,
   KINDS,
@@ -90,4 +90,14 @@ export function checkIn(lat: number, lng: number, weather: WeatherNow): CheckIn 
     count: squares.size,
     saved,
   };
+}
+
+/**
+ * "Delete my squares" (levels card, Settings): asks first, then removes the
+ * squares only. Points, badges and the level stay (levels never go down).
+ * True when they were deleted.
+ */
+export function deleteSquares(confirmText: string): boolean {
+  if (!window.confirm(confirmText)) return false;
+  return removeStored(KEY);
 }

@@ -12,7 +12,7 @@ import type { ShownWeather } from './chip';
 import { SECRETS, TASKS, savedJourney, type AwardNews, type Journey } from './award';
 import { LEVELS, levelIndex, progressToNext, type JourneyTotals, type Level } from './levels';
 import { HERE_BADGES } from './squares';
-import { savedSquares } from './squares-store';
+import { deleteSquares, savedSquares } from './squares-store';
 import { counted, exploredText, journeyText, levelName, type TextName } from './texts';
 
 const BADGES: [id: TextName, emoji: string][] = [
@@ -280,11 +280,21 @@ function beenThere(journey: Journey): HTMLElement[] {
     status.setAttribute('role', 'status');
     share.addEventListener('click', () => {
       void import('./squares-picture').then(
-        ({ shareSquares }) => shareSquares(statusLine(status).say),
+        ({ shareSquares }) => shareSquares(statusLine(status).say, weather()?.forecast),
         () => undefined,
       );
     });
-    parts.push(share, status);
+    const remove = el('button', 'button journey__delete-squares', t('Delete my squares'));
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      if (
+        deleteSquares(
+          t('Delete your squares from I was here on this device? Your points and badges stay.'),
+        )
+      )
+        fill(dialog!.querySelector<HTMLElement>('.journey__body')!);
+    });
+    parts.push(share, status, remove);
   }
   const checkin = el('button', 'button journey__checkin', journeyText('checkinNow'));
   checkin.type = 'button';

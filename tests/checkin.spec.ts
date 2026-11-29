@@ -74,6 +74,15 @@ test.describe('I was here', () => {
       )
       .toBeGreaterThanOrEqual(6);
 
+    // Share: a picture of this check-in (the map, the weather, the points).
+    const download = page.waitForEvent('download');
+    await card(page).getByRole('button', { name: '📸 Share' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('weatherpin-i-was-here.png');
+    await test
+      .info()
+      .attach('this check-in', { path: await file.path(), contentType: 'image/png' });
+
     // "Show my squares" closes the card and turns the layer on.
     await card(page).getByRole('button', { name: '🗺️ Show my squares' }).click();
     await expect(card(page)).toBeHidden();
@@ -166,9 +175,18 @@ test.describe('I was here', () => {
 
     await page.locator('#level-button').click();
     await expect(journey).toContainText('📍 1 square visited');
+    // The picture has the map behind the squares: a few tiles, once.
+    let tiles = 0;
+    page.on('request', (request) => {
+      if (request.url().startsWith('https://tile.openstreetmap.org/')) tiles++;
+    });
     const download = page.waitForEvent('download');
     await journey.getByRole('button', { name: '📸 Share my squares' }).click();
-    expect((await download).suggestedFilename()).toBe('weatherpin-my-squares.png');
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('weatherpin-my-squares.png');
+    expect(tiles).toBeGreaterThan(0);
+    expect(tiles).toBeLessThanOrEqual(30);
+    await test.info().attach('my squares', { path: await file.path(), contentType: 'image/png' });
   });
 
   test('My squares layer on and off', async ({ page }) => {
@@ -177,6 +195,57 @@ test.describe('I was here', () => {
     await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'true');
     await chooseLayer(page, 'My squares');
     await expect(page.locator('#squares-button')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+test.describe('deleting my squares', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem(
+        'nordic-weather:squares',
+        JSON.stringify({ version: 1, squares: { '6656:598': 'r', '6656:599': 't' } }),
+      );
+      localStorage.setItem(
+        'nordic-weather:journey',
+        JSON.stringify({ points: 40, badges: ['hereThunder'], reachedId: 'cloud' }),
+      );
+    });
+  });
+
+  const journeyPoints = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:journey')!).points);
+
+  test('from the levels card: squares go, points and badges stay', async ({ page }) => {
+    await openApp(page);
+    await page.locator('#level-button').click();
+    const journey = page.getByRole('dialog', { name: 'Your weather journey' });
+    await expect(journey).toContainText('📍 2 squares visited');
+    // Cancelled first: nothing deleted.
+    page.once('dialog', (dialog) => void dialog.dismiss());
+    await journey.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(journey).toContainText('📍 2 squares visited');
+    page.once('dialog', (dialog) => void dialog.accept());
+    await journey.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(journey).toContainText('📍 0 squares visited');
+    await expect(journey.getByRole('button', { name: 'Delete my squares' })).toHaveCount(0);
+    expect(await savedSquares(page)).toEqual({});
+    expect(await journeyPoints(page)).toBeGreaterThanOrEqual(40);
+  });
+
+  test('from Settings, only while there are squares', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    page.once('dialog', (dialog) => void dialog.accept());
+    await settings.getByRole('button', { name: 'Delete my squares' }).click();
+    await expect(settings).toContainText('Your squares were deleted.');
+    await expect(settings.getByRole('button', { name: 'Delete my squares' })).toBeHidden();
+    expect(await savedSquares(page)).toEqual({});
+    expect(await journeyPoints(page)).toBeGreaterThanOrEqual(40);
+    // Everything else kept: the app wasn't reset.
+    await expect(settings.getByRole('button', { name: 'Clear saved data' })).toBeVisible();
   });
 });
 

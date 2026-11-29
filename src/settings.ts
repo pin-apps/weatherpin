@@ -9,7 +9,7 @@ import { formatCoordinates } from './format';
 import { installPrompt, promptUsed, runsInstalled } from './install-prompt';
 import { currentLanguage, saveLanguage, t, type Language } from './i18n';
 import { clearStartPlace, loadStartPlace, onStartPlaceChange } from './start-place';
-import { clearAllStored, storageAvailable } from './storage';
+import { clearAllStored, readStored, storageAvailable } from './storage';
 import { currentSkin, currentTheme, setSkin, setTheme, type Skin, type Theme } from './theme';
 import {
   automaticUnits,
@@ -30,6 +30,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   const startText = dialog.querySelector<HTMLElement>('.settings__start-text')!;
   const startRemove = dialog.querySelector<HTMLButtonElement>('.settings__start-remove')!;
   const clearButton = dialog.querySelector<HTMLButtonElement>('.settings__clear')!;
+  const squaresButton = dialog.querySelector<HTMLButtonElement>('.settings__squares')!;
   const unitsHint = dialog.querySelector<HTMLElement>('.settings__units-hint')!;
   const moreUnits = dialog.querySelector<HTMLDetailsElement>('.settings__more')!;
   const installButton = dialog.querySelector<HTMLButtonElement>('.settings__install')!;
@@ -87,6 +88,8 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     const canSave = storageAvailable();
     startSection.hidden = !canSave;
     clearButton.hidden = !canSave;
+    // Only when there are squares from "I was here" to delete.
+    squaresButton.hidden = !canSave || readStored('squares') === undefined;
   }
 
   function open() {
@@ -171,6 +174,17 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   });
   // Also when "Start here" is pressed, or in another tab.
   onStartPlaceChange(renderStartPlace);
+
+  squaresButton.addEventListener('click', () => {
+    void import('./journey/squares-store').then(({ deleteSquares }) => {
+      const text = t(
+        'Delete your squares from I was here on this device? Your points and badges stay.',
+      );
+      if (!deleteSquares(text)) return;
+      squaresButton.hidden = true;
+      message.textContent = t('Your squares were deleted.');
+    });
+  });
 
   clearButton.addEventListener('click', () => {
     const sure = window.confirm(

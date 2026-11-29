@@ -288,23 +288,26 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   window events (`weatherpin:shared`, `weatherpin:quiz`,
   `weatherpin:aurora`); `main.ts` passes them on. Saved as
   `nordic-weather:journey` (in About's privacy text)
-- `src/checkin-button.ts` + `src/journey/checkin.ts`, `squares.ts`,
-  `squares-store.ts`, `squares-layer.ts`, `squares-picture.ts` — "📍 I was
-  here" (first in the ⋯ menu, only while the panel shows the place within
-  2 km of the blue dot from My location): a fresh accurate fix (≤ 250 m,
-  still within 2 km), then the 1 km square (rows of 0.009°, columns about
-  as wide; `"row:col"`) is saved with the kind of weather now (the forecast
-  shown, no request): a new square 3 points × the weather (×2 rain, snow,
-  gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder), each square once, back in
-  harsher weather tops it up; no daily limit; been-there badges (thunder,
-  snowstorm, −20°, +30°, gale, fog, polar night, midnight sun, 10/100/500
-  squares; `{ kind: 'checkin' }` in `award.ts`). A card like the excuse's;
-  the honour-system line on the first check-in, in the levels card ("Been
-  there", "📸 Share my squares": a 1080×1080 picture, no coordinates) and in
-  About. "My squares" in the map layers menu draws them (canvas, no
-  requests, not kept on). Saved as `nordic-weather:squares` (one letter per
-  square, 50,000 at most; in About's privacy text). All on demand but the
-  menu items. Tested in `tests/checkin.spec.ts`
+- `src/checkin-button.ts` + `src/journey/checkin.ts` (+ `checkin.css`),
+  `squares.ts` (rules, pure), `squares-store.ts` (saved list),
+  `squares-layer.ts`, `squares-picture.ts` — "📍 I was here": first in the
+  ⋯ menu whenever weather is shown, and "📍 Check in now" in the levels
+  card. A modal card (`#checkin` in `index.html`, the drift card's look) in
+  three steps: Ask (what happens; no location used before "📍 Find my
+  square"), Preview (a fresh fix ≤ 250 m; a still mini map with the square
+  outlined, earlier squares and the accuracy circle; the weather there:
+  the forecast shown if within 2 km, else one forecast request; the points
+  it would give; nothing saved), Done after "Record this square" (points,
+  badges, honour line the first time, Share, "🗺️ Show my squares", a hint
+  that the layers button → My squares shows them). 1 km squares (rows of
+  0.009°, columns about as wide; `"row:col"`): a new square 3 points × the
+  weather (×2 rain, snow, gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder),
+  each square once, back in harsher weather tops it up; no daily limit;
+  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "My squares" in
+  the map layers menu (canvas, no requests, not kept on). Saved as
+  `nordic-weather:squares` (one letter per square, 50,000 at most; in
+  About's privacy text). All on demand but the menu items and the dialog
+  markup. Tested in `tests/checkin.spec.ts`
 - `src/records.ts` — weather records: a point near a record place (Vostok,
   Death Valley, Mawsynram, the Nordic national records…) gets a 🏆 line
   above the real weather; facts built in (WMO's extremes archive and the

@@ -11,6 +11,8 @@ import { statusLine } from '../status-line';
 import type { ShownWeather } from './chip';
 import { SECRETS, TASKS, savedJourney, type AwardNews, type Journey } from './award';
 import { LEVELS, levelIndex, progressToNext, type JourneyTotals, type Level } from './levels';
+import { HERE_BADGES } from './squares';
+import { savedSquares } from './squares-store';
 import { counted, exploredText, journeyText, levelName, type TextName } from './texts';
 
 const BADGES: [id: TextName, emoji: string][] = [
@@ -234,6 +236,7 @@ function fill(body: HTMLElement) {
   status.setAttribute('role', 'status');
   share.addEventListener('click', () => void shareLevel(statusLine(status).say));
   parts.push(share, status, ...firstSteps(journey));
+  parts.push(...beenThere(journey));
   parts.push(
     el('h3', undefined, journeyText('badges')),
     badges,
@@ -253,6 +256,42 @@ function fill(body: HTMLElement) {
     el('p', 'settings__hint', journeyText('device')),
   );
   body.replaceChildren(...parts);
+}
+
+/** "I was here": squares visited, the been-there badges and sharing the squares. */
+function beenThere(journey: Journey): HTMLElement[] {
+  const count = savedSquares().size;
+  const badges = el('ul', 'journey__badges');
+  for (const id of HERE_BADGES) {
+    const earned = journey.badges.includes(id);
+    const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
+    item.append(iconEl('📍', 'journey__badge-icon'), ` ${journeyText(id)}`);
+    if (!earned) item.append(el('span', 'journey__not-yet', ` · ${journeyText('notYet')}`));
+    badges.append(item);
+  }
+  const parts: HTMLElement[] = [
+    el('h3', undefined, journeyText('beenThere')),
+    el('p', 'journey__squares', counted('squaresCount', 'squaresCountOne', count)),
+  ];
+  if (count > 0) {
+    const share = el('button', 'button journey__share-squares', journeyText('shareSquares'));
+    share.type = 'button';
+    const status = el('p', 'settings__hint journey__status');
+    status.setAttribute('role', 'status');
+    share.addEventListener('click', () => {
+      void import('./squares-picture').then(
+        ({ shareSquares }) => shareSquares(statusLine(status).say),
+        () => undefined,
+      );
+    });
+    parts.push(share, status);
+  }
+  parts.push(
+    badges,
+    el('p', 'settings__hint', journeyText('hereHow')),
+    el('p', 'settings__hint', journeyText('hereHonour')),
+  );
+  return parts;
 }
 
 /** The level as a picture (postcard.ts), to the share sheet or downloaded. */

@@ -29,6 +29,8 @@ export const NORWEGIAN: Record<string, string> = {
   'Close weather panel': 'Lukk værvisningen',
   'Share this place': 'Del dette stedet',
   'Share as a picture': 'Del som bilde',
+  'I was here': 'Jeg var her',
+  'My squares': 'Rutene mine',
   'Greetings from': 'Hilsen fra',
   'Today {temps}': 'I dag {temps}',
   'Today {temps} · rain {percent}': 'I dag {temps} · regn {percent}',

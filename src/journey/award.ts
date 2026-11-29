@@ -5,6 +5,7 @@
 // badges for having looked at a place in extreme weather.
 
 import { readStored, writeStored } from '../storage';
+import { HERE_BADGES } from './squares';
 import { JOURNEY_KEY, LEVELS, levelIndex, savedTotals, type JourneyEvent } from './levels';
 
 const POINTS = {
@@ -236,6 +237,10 @@ export function award(event: JourneyEvent): AwardNews[] {
       break;
     case 'task':
       task(event.id);
+      break;
+    case 'checkin':
+      journey.points += Math.max(0, Math.round(event.points));
+      event.badges.filter((id) => HERE_BADGES.includes(id as never)).forEach(badge);
       break;
     case 'secret':
       if (!SECRETS.includes(event.id) || journey.badges.includes(event.id)) break;

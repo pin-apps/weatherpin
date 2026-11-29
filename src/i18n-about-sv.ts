@@ -55,7 +55,7 @@ export const SWEDISH_ABOUT: Record<string, string> = {
   'html:privacy-sent':
     'För att visa vädret skickas koordinaterna för den plats du väljer till vädertjänsterna ovan, och för en plats du trycker på även till OpenStreetMaps Nominatim, för dess namn. För Vädret en viss dag skickas även dagen du väljer till Open-Meteo, och den sparas inte. Som för alla webbplatser ser de, liksom karttjänsten och Cloudflare (webbplatsens värdtjänst), din IP-adress.',
   'html:privacy-location':
-    'Din position används bara när du trycker på Min position. Den sparas bara om du gör platsen till din startplats, och med dess väder (ovan), avrundad till ungefär 1 km.',
+    'Din position används bara när du trycker på Min position. Den sparas bara om du gör platsen till din startplats, och med dess väder (ovan), avrundad till ungefär 1 km. När du trycker på 📍 Jag var här frågas den en gång till, och bara rutan på 1 km där du var sparas på den här enheten, med vilken sorts väder det var. Poängen för På plats bygger på hedersord: appen kontrollerar inte om en position är äkta.',
   'html:privacy-address':
     'Sidans adress visar platsen du tittar på (avrundad till ungefär 1 km), så att den kan sparas som bokmärke eller delas. Den stannar i din webbläsare om du inte delar länken.',
   'html:fun-disclaimer':

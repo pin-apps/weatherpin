@@ -363,7 +363,10 @@ async function fakeNetwork(
  * Turns a map layer on or off: the layers button (by My location) opens
  * its menu, the item toggles that layer (and the menu closes).
  */
-export async function chooseLayer(page: Page, name: 'Rain radar' | 'Weather symbols') {
+export async function chooseLayer(
+  page: Page,
+  name: 'Rain radar' | 'Weather symbols' | 'My squares',
+) {
   const menu = page.locator('#layers-menu');
   if (await menu.isHidden()) await page.getByRole('button', { name: 'Map layers' }).click();
   await menu.getByRole('button', { name }).click();
@@ -375,6 +378,7 @@ const GAMES: string[] = ['Launch a balloon', 'Drift here'];
 export async function placeAction(
   page: Page,
   name:
+    | 'I was here'
     | 'Share this place'
     | 'Share as a picture'
     | 'Weather excuse'

@@ -29,6 +29,8 @@ export const FINNISH: Record<string, string> = {
   'Close weather panel': 'Sulje säänäkymä',
   'Share this place': 'Jaa tämä paikka',
   'Share as a picture': 'Jaa kuvana',
+  'I was here': 'Olin täällä',
+  'My squares': 'Omat ruutuni',
   'Greetings from': 'Terveisiä täältä:',
   'Today {temps}': 'Tänään {temps}',
   'Today {temps} · rain {percent}': 'Tänään {temps} · sade {percent}',

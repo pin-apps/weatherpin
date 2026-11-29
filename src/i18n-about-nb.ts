@@ -55,7 +55,7 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
   'html:privacy-sent':
     'For å vise været sendes koordinatene for stedet du velger til værtjenestene ovenfor, og for et sted du trykker på også til OpenStreetMaps Nominatim, for navnet. For Været en bestemt dag sendes også dagen du velger til Open-Meteo, og den lagres ikke. Som for alle nettsteder ser de, kartjenesten og Cloudflare (som er vert for nettstedet) IP-adressen din.',
   'html:privacy-location':
-    'Posisjonen din brukes bare når du trykker på Min posisjon. Den lagres bare hvis du gjør stedet til startsted, og sammen med været der (ovenfor), avrundet til omtrent 1 km.',
+    'Posisjonen din brukes bare når du trykker på Min posisjon. Den lagres bare hvis du gjør stedet til startsted, og sammen med været der (ovenfor), avrundet til omtrent 1 km. Når du trykker på 📍 Jeg var her, spørres den én gang til, og bare ruten på 1 km der du var lagres på denne enheten, med hva slags vær det var. Poengene for På stedet bygger på æresord: appen sjekker ikke om en posisjon er ekte.',
   'html:privacy-address':
     'Adressen til siden viser stedet du ser på (avrundet til omtrent 1 km), slik at den kan lagres som bokmerke eller deles. Den blir i nettleseren din med mindre du deler lenken.',
   'html:fun-disclaimer':

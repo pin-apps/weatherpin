@@ -4,6 +4,8 @@ import { t } from './i18n';
 export interface Coordinates {
   lat: number;
   lng: number;
+  /** How far off the position may be, in metres. */
+  accuracy?: number;
 }
 
 export class LocationError extends Error {}
@@ -33,7 +35,7 @@ function messageFor(error: GeolocationPositionError): string {
 }
 
 /** Asks the browser for the user's position (it may show a permission prompt). */
-export function getCurrentPosition(): Promise<Coordinates> {
+export function getCurrentPosition(options: PositionOptions = OPTIONS): Promise<Coordinates> {
   return new Promise((resolve, reject) => {
     // Browsers only offer geolocation on https:// pages and localhost.
     if (!window.isSecureContext) {
@@ -48,9 +50,14 @@ export function getCurrentPosition(): Promise<Coordinates> {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+      (position) =>
+        resolve({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        }),
       (error) => reject(new LocationError(messageFor(error))),
-      OPTIONS,
+      options,
     );
   });
 }

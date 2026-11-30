@@ -98,7 +98,7 @@ test.describe('weather levels', () => {
     await expect(card(page)).toContainText('Explored: 5 areas · 0 countries · 1 continent');
   });
 
-  test('a weather badge: −30° frost', async ({ page }) => {
+  test('a weather badge: -30 °C frost', async ({ page }) => {
     await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
       if (!new URL(route.request().url()).searchParams.has('hourly')) return route.fallback();
       const forecast = forecastFixture();
@@ -110,8 +110,10 @@ test.describe('weather levels', () => {
     // 28 + 15.
     await expectLevel(page, 'Your level: Breeze, 43 points', '🌬️');
     await openCard(page);
-    const frost = card(page).locator('.journey__badge', { hasText: '−30° frost' });
+    const frost = card(page).locator('.journey__badge', { hasText: '-30 °C frost' });
     await expect(frost).toHaveClass(/is-earned/);
+    await expect(card(page)).toContainText('+40 °C heat');
+    await expect(card(page)).toContainText('Above 3,000 m');
     await expect(card(page).locator('.journey__badge', { hasText: 'Thunderstorm' })).toContainText(
       'not yet',
     );
@@ -440,6 +442,23 @@ test.describe('weather levels', () => {
       await page.goto(link(59.91));
       await expect(page.locator('.current__temp')).toBeVisible();
       await expectLevel(page, 'Your level: Dewdrop, 0 of 10 points', '💧');
+    });
+  });
+
+  test.describe('in °F', () => {
+    // A US English browser: °F, so feet too.
+    test.use({ locale: 'en-US' });
+
+    test('badges say their temperatures and height in °F and feet', async ({ page }) => {
+      await openApp(page);
+      await openCard(page);
+      // The weather badges and the check-in ones.
+      await expect(card(page)).toContainText('-22 °F frost');
+      await expect(card(page)).toContainText('+104 °F heat');
+      await expect(card(page)).toContainText('Above 9,843 ft');
+      await expect(card(page)).toContainText('Out at -4 °F');
+      await expect(card(page)).toContainText('Out at +86 °F');
+      await expect(card(page)).not.toContainText('°C');
     });
   });
 

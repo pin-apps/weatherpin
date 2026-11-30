@@ -25,6 +25,7 @@ import {
   carCode,
   carFromCode,
   carStats,
+  enginePower,
   isStandard,
   type Car,
   type PartName,
@@ -438,7 +439,13 @@ class Game {
       this.last = now;
       for (let i = 0; i < due.steps; i++) step(this.world, this.steer());
       this.happened(due.steps);
-      soundFrame(speedOf(this.world), driftAngle(this.world), this.world.drifting, true);
+      soundFrame(
+        speedOf(this.world),
+        driftAngle(this.world),
+        this.world.drifting,
+        true,
+        this.car.engine === 'electric',
+      );
       this.render();
       this.updateStats();
       if (finished(this.world)) this.end();
@@ -612,7 +619,11 @@ class Game {
     preview.setAttribute('role', 'img');
     const previewContext = preview.getContext('2d');
     const summary = el('p', 'drift__car-summary');
+    // The engine's power here: follows the engine chosen (air or battery).
+    const powerLine = el('p', 'drift__road');
     const redraw = () => {
+      powerLine.textContent = this.powerText(car);
+      powerLine.hidden = !powerLine.textContent;
       const label = d('carPreview', { car: describeCar(car) });
       preview.setAttribute('aria-label', door ? `${label} · ${door}` : label);
       summary.textContent = label;
@@ -722,11 +733,12 @@ class Game {
 
     const heading = el('h3', 'drift__garage-title', d('garage'));
     heading.tabIndex = -1;
-    const conditions = [this.roadText(), this.windText(), this.airText()].filter(Boolean);
+    const conditions = [this.roadText(), this.windText()].filter(Boolean);
     body.replaceChildren(
       heading,
       el('p', 'drift__note', d('garageLead')),
       ...conditions.map((text) => el('p', 'drift__road', text)),
+      powerLine,
       preview,
       summary,
       ...rows,
@@ -756,12 +768,18 @@ class Game {
     this.garageButton.focus();
   }
 
-  /** "Air: +4 % engine power" when the air makes a difference. */
-  private airText(): string {
-    const change = Math.round((this.road.power - 1) * 100);
-    if (!this.hasWeather || change === 0) return '';
+  /**
+   * "Air: +4 % engine power", or for an electric car "Battery: −8 % power"
+   * (the cold), when it makes a difference.
+   */
+  private powerText(car: Car): string {
+    if (!this.hasWeather) return '';
+    const power = enginePower(car, { temperature: this.road.temperature, power: this.road.power });
+    const change = Math.round((power - 1) * 100);
+    if (change === 0) return '';
     const sign = change > 0 ? '+' : '−';
-    return d('airPower', { power: `${sign}${formatPercent(Math.abs(change))}` });
+    const text = car.engine === 'electric' ? 'batteryPower' : 'airPower';
+    return d(text, { power: `${sign}${formatPercent(Math.abs(change))}` });
   }
 
   // ── Words ──

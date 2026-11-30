@@ -8,9 +8,11 @@ import {
   STANDARD_CAR,
   STANDARD_STATS,
   airPower,
+  batteryPower,
   carCode,
   carFromCode,
   carStats,
+  enginePower,
   tyreWarmth,
   type Car,
 } from '../src/drift/car';
@@ -339,6 +341,24 @@ test.describe('drift car (the garage)', () => {
     const cold = carStats(STANDARD_CAR, { power: airPower({ temperature: -20, pressure: 1030 }) });
     expect(cold.accel).toBeGreaterThan(STANDARD_STATS.accel);
     expect(cold.maxSpeed).toBeGreaterThan(STANDARD_STATS.maxSpeed);
+  });
+
+  test('electric: strongest pull, the air makes no difference, a cold battery less', () => {
+    const electric = build({ engine: 'electric' });
+    expect(carStats(electric).accel).toBeGreaterThan(carStats(build({ engine: 'big' })).accel);
+    expect(carStats(electric).wind).toBeLessThan(1);
+    // Thin mountain air: the petrol car loses power, the electric one doesn't.
+    const thin = { temperature: 15, power: airPower({ temperature: 15, elevation: 3000 }) };
+    expect(carStats(STANDARD_CAR, thin).accel).toBeLessThan(STANDARD_STATS.accel);
+    expect(carStats(electric, thin).accel).toBeCloseTo(carStats(electric).accel, 9);
+    // The cold: full power from +5 °C, 85 % at −20 °C and below.
+    expect(batteryPower(10)).toBe(1);
+    expect(batteryPower(-20)).toBeCloseTo(0.85);
+    expect(batteryPower(-40)).toBeCloseTo(0.85);
+    expect(batteryPower(undefined)).toBe(1);
+    expect(enginePower(electric, { temperature: -20, power: 1.08 })).toBeCloseTo(0.85);
+    expect(enginePower(STANDARD_CAR, { temperature: -20, power: 1.08 })).toBe(1.08);
+    expect(carStats(electric, { temperature: -20 }).accel).toBeLessThan(carStats(electric).accel);
   });
 
   test('a build as a short code and back; odd codes ignored', () => {

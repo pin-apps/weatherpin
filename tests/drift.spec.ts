@@ -273,6 +273,16 @@ test.describe('drift game', () => {
       .getByRole('group', { name: 'Drive' })
       .getByRole('button', { name: 'All-wheel' })
       .click();
+    // An electric motor: the power line follows it (the air doesn't matter
+    // to a battery; at 5 °C it gives full power, so no line).
+    const engine = garage.getByRole('group', { name: 'Engine' });
+    await expect(garage.getByText(/^Air: \+\d+ % engine power$/)).toBeVisible();
+    await engine.getByRole('button', { name: 'Electric' }).click();
+    await expect(garage.getByText(/^Air: /)).toBeHidden();
+    await expect(garage.locator('.drift__part-hint').nth(1)).toContainText(
+      'less power in the cold',
+    );
+    await engine.getByRole('button', { name: 'Medium' }).click();
     await garage
       .getByRole('group', { name: 'Colour' })
       .getByRole('button', { name: 'Red' })

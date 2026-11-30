@@ -735,6 +735,24 @@ const TEXTS = {
     sv: 'Ser längre i dimma; lite mer vikt.',
     nb: 'Ser lenger i tåke; litt mer vekt.',
   },
+  engine_electric: {
+    en: 'Electric',
+    fi: 'Sähkö',
+    sv: 'El',
+    nb: 'Elektrisk',
+  },
+  hint_engine_electric: {
+    en: 'Strongest pull from a standstill; heavy, so steadier in wind but wider in corners. No fuel to burn, so the air makes no difference, but batteries are said to give less power in the cold.',
+    fi: 'Vahvin veto paikaltaan; painava, joten tuulessa vakaa mutta kaarteissa leveä. Polttoainetta ei ole, joten ilma ei vaikuta, mutta akkujen sanotaan antavan kylmässä vähemmän tehoa.',
+    sv: 'Starkast dragkraft från stillastående; tung, så stadig i vind men bred i kurvor. Inget bränsle, så luften spelar ingen roll, men batterier sägs ge mindre effekt i kyla.',
+    nb: 'Sterkest trekkraft fra stillestående; tung, så stødig i vind men bred i svingene. Uten drivstoff spiller lufta ingen rolle, men batterier sies å gi mindre effekt i kulda.',
+  },
+  batteryPower: {
+    en: 'Battery: {power} power',
+    fi: 'Akku: teho {power}',
+    sv: 'Batteri: {power} effekt',
+    nb: 'Batteri: {power} effekt',
+  },
 } satisfies Record<string, Texts>;
 
 export type TextName = keyof typeof TEXTS;

@@ -442,5 +442,43 @@ test.describe('weather levels', () => {
       await chip(page).click();
       await expect(page.getByRole('dialog', { name: 'Sääseikkailusi' })).toContainText('Säämerkit');
     });
+
+    test('long badge names stay inside their tiles', { tag: '@layout' }, async ({ page }) => {
+      // Every badge earned, so the longest names (Ennätysmetsästäjä, Sääammattilainen) show.
+      await savedJourney(page, {
+        version: 3,
+        points: 700,
+        reachedId: 'aurora',
+        daysUsed: 50,
+        badges: [
+          'frost',
+          'thunder',
+          'polarNight',
+          'sauna',
+          'santa',
+          'record',
+          'pro',
+          'hereSnowstorm',
+        ],
+        tasks: [],
+        day: '2026-11-15',
+        streak: 4,
+        areas: [],
+        areasToday: 0,
+        countries: [],
+        countriesToday: 0,
+        continents: [],
+      });
+      await openApp(page);
+      await chip(page).click();
+      const badges = page.locator('.journey__badge');
+      await expect(badges.filter({ hasText: 'Ennätysmetsästäjä' })).toBeAttached();
+      const spill = await badges.evaluateAll((items) =>
+        items
+          .filter((item) => item.scrollWidth > item.clientWidth + 1)
+          .map((item) => item.textContent),
+      );
+      expect(spill).toEqual([]);
+    });
   });
 });

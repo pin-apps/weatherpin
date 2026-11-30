@@ -143,6 +143,11 @@ function firstSteps(journey: Journey): HTMLElement[] {
   ];
 }
 
+/** A badge's name, its own element so long words ("Ennätysmetsästäjä") can break. */
+function badgeName(name: string): HTMLElement {
+  return el('span', 'journey__badge-name', ` ${name}`);
+}
+
 /** "not yet" on its own line under a badge's name (a comma for screen readers). */
 function notYet(): HTMLElement {
   const span = el('span', 'journey__not-yet');
@@ -251,19 +256,22 @@ function fill(body: HTMLElement) {
   for (const [id, emoji] of BADGES) {
     const earned = journey.badges.includes(id);
     const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
-    item.append(iconEl(emoji, 'journey__badge-icon'), ` ${journeyText(id)}`);
+    item.append(iconEl(emoji, 'journey__badge-icon'), badgeName(journeyText(id)));
     if (!earned) item.append(notYet());
     badges.append(item);
   }
   // Secret badges: only the ones found are named.
   for (const id of SECRETS.filter((secret) => journey.badges.includes(secret))) {
     const item = el('li', 'journey__badge is-earned');
-    item.append(iconEl(SECRET_EMOJI[id], 'journey__badge-icon'), ` ${journeyText(id as TextName)}`);
+    item.append(
+      iconEl(SECRET_EMOJI[id], 'journey__badge-icon'),
+      badgeName(journeyText(id as TextName)),
+    );
     badges.append(item);
   }
   if (journey.badges.includes('pro')) {
     const item = el('li', 'journey__badge is-earned');
-    item.append(iconEl('🎓', 'journey__badge-icon'), ` ${journeyText('pro')}`);
+    item.append(iconEl('🎓', 'journey__badge-icon'), badgeName(journeyText('pro')));
     badges.append(item);
   }
   const secretsLeft = SECRETS.filter((secret) => !journey.badges.includes(secret)).length;
@@ -298,7 +306,7 @@ function beenThere(journey: Journey): HTMLElement[] {
   for (const id of HERE_BADGES) {
     const earned = journey.badges.includes(id);
     const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
-    item.append(iconEl('📍', 'journey__badge-icon'), ` ${journeyText(id)}`);
+    item.append(iconEl('📍', 'journey__badge-icon'), badgeName(journeyText(id)));
     if (!earned) item.append(notYet());
     badges.append(item);
   }

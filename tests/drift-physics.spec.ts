@@ -4,12 +4,23 @@
 // and time, the wind, 60 Hz vs 120 Hz.
 
 import { expect, test } from '@playwright/test';
+import {
+  STANDARD_CAR,
+  STANDARD_STATS,
+  airPower,
+  carCode,
+  carFromCode,
+  carStats,
+  tyreWarmth,
+  type Car,
+} from '../src/drift/car';
 import { courseDay, makeCourse, type Course } from '../src/drift/course';
 import {
   GRIP,
   HEIGHT,
   RUN_STEPS,
   WIDTH,
+  driftAngle,
   finish,
   newWorld,
   speedOf,
@@ -34,8 +45,8 @@ const OPEN: Course = {
   eight: false,
 };
 
-function openTrack(surface: World['surface'] = 'dry', wind = still): World {
-  const world = newWorld(surface, wind, OPEN);
+function openTrack(surface: World['surface'] = 'dry', wind = still, car?: Car): World {
+  const world = newWorld(surface, wind, OPEN, car ? carStats(car) : undefined);
   world.cones = [];
   return world;
 }
@@ -215,6 +226,134 @@ test.describe('drift physics', () => {
     const world = openTrack('dry', west);
     run(world, 30);
     expect(world.x).toBeGreaterThan(WIDTH / 2);
+  });
+});
+
+test.describe('drift car (the garage)', () => {
+  const build = (parts: Partial<Car>): Car => ({ ...STANDARD_CAR, ...parts });
+  /** How much a car slides in a hard turn at speed: its drift angle, added up. */
+  const slide = (surface: World['surface'], car: Car) => {
+    const world = openTrack(surface, still, car);
+    run(world, 45);
+    let total = 0;
+    for (let i = 0; i < 40; i++) {
+      step(world, 1);
+      total += driftAngle(world);
+    }
+    return total;
+  };
+
+  test('the standard car drives exactly as before the garage', () => {
+    // Recorded with the physics before car.ts (2026-11-30): two steering
+    // patterns on the day's course, in wind: score, steps, where it ended.
+    const patterns: Record<string, (i: number) => Steer> = {
+      weave: (i) => ([1, 1, 0, -1, 0, 1, -1, -1] as Steer[])[Math.floor(i / 25) % 8],
+      circle: (i) => (i % 90 < 55 ? 1 : i % 90 < 70 ? 0 : -1),
+    };
+    const expected = {
+      weave: {
+        dry: [34, 747, 369, 50.048503],
+        rain: [649, 840, 294.791637, 62.901017],
+        ice: [0, 698, 11, 313.519399],
+      },
+      circle: {
+        dry: [5, 660, 369, 236.125422],
+        rain: [313, 840, 47.980148, 40.110144],
+        ice: [1579, 870, 200.552264, 143.157779],
+      },
+    };
+    for (const [name, steerAt] of Object.entries(patterns)) {
+      for (const surface of ['dry', 'rain', 'ice'] as const) {
+        for (const stats of [undefined, carStats(STANDARD_CAR), carStats(STANDARD_CAR, {})]) {
+          const world = newWorld(surface, windPush(9, 230), makeCourse('2026-11-30'), stats);
+          for (let i = 0; world.steps < world.endAt && i < 4000; i++) step(world, steerAt(i));
+          finish(world);
+          const [score, steps, x, y] = expected[name as keyof typeof expected][surface];
+          expect(Math.round(world.score), `${name} on ${surface}`).toBe(score);
+          expect(world.steps).toBe(steps);
+          expect(world.x).toBeCloseTo(x, 5);
+          expect(world.y).toBeCloseTo(y, 5);
+        }
+      }
+    }
+    expect(carStats(STANDARD_CAR)).toEqual(STANDARD_STATS);
+  });
+
+  test('tyres: studs hold ice, slicks lose the wet, summer tyres harden in the cold', () => {
+    const grip = (car: Car, surface: World['surface'], temperature?: number) =>
+      carStats(car, { temperature }).grip[surface];
+    const studded = build({ tyres: 'studded' });
+    const slicks = build({ tyres: 'slicks' });
+    const summer = build({ tyres: 'summer' });
+    expect(grip(studded, 'ice')).toBeGreaterThan(2 * grip(STANDARD_CAR, 'ice'));
+    expect(grip(studded, 'dry')).toBeLessThan(grip(STANDARD_CAR, 'dry'));
+    expect(grip(slicks, 'dry')).toBeGreaterThan(grip(STANDARD_CAR, 'dry'));
+    expect(grip(slicks, 'rain')).toBeLessThan(grip(STANDARD_CAR, 'rain'));
+    expect(carStats(slicks).puddleGrip).toBeLessThan(STANDARD_STATS.puddleGrip);
+    // Summer tyres: full grip from +7 °C, less below, 80 % from −3 °C.
+    expect(tyreWarmth('summer', 10)).toBe(1);
+    expect(tyreWarmth('summer', 2)).toBeCloseTo(0.9);
+    expect(tyreWarmth('summer', -20)).toBeCloseTo(0.8);
+    expect(grip(summer, 'dry', -5)).toBeLessThan(grip(summer, 'dry', 20));
+    expect(tyreWarmth('studded', 30)).toBeLessThan(1);
+    expect(tyreWarmth('allSeason', -30)).toBe(1);
+    // On the track: studs slide less on ice than the standard car.
+    expect(slide('ice', studded)).toBeLessThan(slide('ice', STANDARD_CAR));
+  });
+
+  test('engine, drive, body, steering, spoiler and lights each trade something', () => {
+    const stats = (parts: Partial<Car>) => carStats(build(parts));
+    const standard = STANDARD_STATS;
+    expect(stats({ engine: 'big' }).accel).toBeGreaterThan(standard.accel);
+    expect(stats({ engine: 'big' }).grip.dry).toBeLessThan(standard.grip.dry);
+    expect(stats({ engine: 'small' }).maxSpeed).toBeLessThan(standard.maxSpeed);
+    expect(stats({ drive: 'awd' }).grip.snow).toBeGreaterThan(standard.grip.snow);
+    expect(stats({ drive: 'front' }).understeer).toBeGreaterThan(0);
+    expect(stats({ body: 'hatch' }).wind).toBeGreaterThan(1);
+    expect(stats({ body: 'estate' }).wind).toBeLessThan(1);
+    expect(stats({ body: 'estate' }).accel).toBeLessThan(standard.accel);
+    expect(stats({ steering: 'quick' }).steerRamp).toBeLessThan(standard.steerRamp);
+    expect(stats({ steering: 'slow' }).steerRate).toBeLessThan(standard.steerRate);
+    expect(stats({ spoiler: 'big' }).speedGrip).toBeGreaterThan(0);
+    expect(stats({ spoiler: 'big' }).maxSpeed).toBeLessThan(standard.maxSpeed);
+    expect(stats({ lights: 'bright' }).nightView).toBeGreaterThan(1);
+    expect(stats({ lights: 'fog' }).fogView).toBeGreaterThan(1);
+    // On the track: all-wheel drive slides less; a light car is blown further.
+    expect(slide('snow', build({ drive: 'awd' }))).toBeLessThan(slide('snow', STANDARD_CAR));
+    const blown = (body: Car['body']) => {
+      const world = openTrack('dry', windPush(15, 270), build({ body }));
+      run(world, 30);
+      return world.x - WIDTH / 2;
+    };
+    expect(blown('hatch')).toBeGreaterThan(blown('coupe'));
+    expect(blown('coupe')).toBeGreaterThan(blown('estate'));
+  });
+
+  test('the air: cold dense air gives more power, thin mountain air less', () => {
+    expect(airPower({})).toBe(1);
+    expect(airPower({ temperature: 15, pressure: 1013.25 })).toBeCloseTo(1, 6);
+    expect(airPower({ temperature: -20, pressure: 1030 })).toBeGreaterThan(1.05);
+    expect(airPower({ temperature: -40, pressure: 1050 })).toBe(1.08);
+    expect(airPower({ temperature: 30 })).toBeLessThan(1);
+    expect(airPower({ temperature: 15, elevation: 3000 })).toBe(0.88);
+    const cold = carStats(STANDARD_CAR, { temperature: -20, pressure: 1030 });
+    expect(cold.accel).toBeGreaterThan(STANDARD_STATS.accel);
+    expect(cold.maxSpeed).toBeGreaterThan(STANDARD_STATS.maxSpeed);
+  });
+
+  test('a build as a short code and back; odd codes ignored', () => {
+    const car = build({
+      tyres: 'slicks',
+      engine: 'big',
+      drive: 'awd',
+      lights: 'fog',
+      colour: 'red',
+    });
+    expect(carCode(STANDARD_CAR)).toBe('00000000');
+    expect(carFromCode(carCode(car))).toEqual(car);
+    for (const odd of ['', '0000000', '000000000', '90000000', '0000000x', '00000009']) {
+      expect(carFromCode(odd), odd).toBeUndefined();
+    }
   });
 });
 

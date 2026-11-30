@@ -3,7 +3,9 @@
 // they load just after start-up for the chip's label, and with the card.
 // scripts/check-i18n.mjs checks each text's {placeholders} match.
 
+import { formatTemperature } from '../format';
 import { currentLanguage, type Language } from '../i18n';
+import { currentUnits } from '../units';
 
 type Texts = Record<Language, string>;
 
@@ -271,8 +273,19 @@ const TEXTS = {
     nb: 'Klarte ikke å lage bildet',
   },
   // Weather badges (award.ts decides when each is earned).
-  frost: { en: '−30° frost', fi: '−30° pakkanen', sv: '−30° kyla', nb: '−30° kulde' },
-  heat: { en: '+40° heat', fi: '+40° helle', sv: '+40° värme', nb: '+40° hete' },
+  // The temperatures and height in the units chosen (BADGE_VALUES below).
+  frost: {
+    en: '{temperature} frost',
+    fi: '{temperature} pakkanen',
+    sv: '{temperature} kyla',
+    nb: '{temperature} kulde',
+  },
+  heat: {
+    en: '+{temperature} heat',
+    fi: '+{temperature} helle',
+    sv: '+{temperature} värme',
+    nb: '+{temperature} hete',
+  },
   thunder: { en: 'Thunderstorm', fi: 'Ukkonen', sv: 'Åska', nb: 'Tordenvær' },
   polarNight: { en: 'Polar night', fi: 'Kaamos', sv: 'Polarnatt', nb: 'Mørketid' },
   midnightSun: { en: 'Midnight sun', fi: 'Yötön yö', sv: 'Midnattssol', nb: 'Midnattssol' },
@@ -283,7 +296,7 @@ const TEXTS = {
     sv: 'Under havsytan',
     nb: 'Under havnivå',
   },
-  high: { en: 'Above 3,000 m', fi: 'Yli 3 000 m', sv: 'Över 3 000 m', nb: 'Over 3 000 m' },
+  high: { en: 'Above {height}', fi: 'Yli {height}', sv: 'Över {height}', nb: 'Over {height}' },
   pro: { en: 'Weather pro', fi: 'Sääammattilainen', sv: 'Väderproffs', nb: 'Værproff' },
   // First steps (award.ts).
   taskSearch: {
@@ -539,8 +552,18 @@ const TEXTS = {
     sv: 'Ute i snöstorm',
     nb: 'Ute i snøstorm',
   },
-  hereFrost: { en: 'Out at −20°', fi: 'Ulkona −20°:ssa', sv: 'Ute i −20°', nb: 'Ute i −20°' },
-  hereHeat: { en: 'Out at +30°', fi: 'Ulkona +30°:ssa', sv: 'Ute i +30°', nb: 'Ute i +30°' },
+  hereFrost: {
+    en: 'Out at {temperature}',
+    fi: 'Ulkona {temperature}:ssa',
+    sv: 'Ute i {temperature}',
+    nb: 'Ute i {temperature}',
+  },
+  hereHeat: {
+    en: 'Out at +{temperature}',
+    fi: 'Ulkona +{temperature}:ssa',
+    sv: 'Ute i +{temperature}',
+    nb: 'Ute i +{temperature}',
+  },
   hereGale: {
     en: 'Out in a gale',
     fi: 'Myrskytuulessa ulkona',
@@ -576,8 +599,25 @@ const TEXTS = {
 
 export type TextName = keyof typeof TEXTS;
 
+// Badges named by a temperature or height (award.ts and squares.ts decide in
+// °C and metres): "−30 °C frost", or "−22 °F frost" with °F, so a badge never
+// reads as a colder or hotter day than it took.
+const BADGE_VALUES: Partial<Record<TextName, () => Record<string, string>>> = {
+  frost: () => ({ temperature: formatTemperature(-30) }),
+  heat: () => ({ temperature: formatTemperature(40) }),
+  hereFrost: () => ({ temperature: formatTemperature(-20) }),
+  hereHeat: () => ({ temperature: formatTemperature(30) }),
+  high: () => {
+    const units = currentUnits();
+    const feet = units.temperature === 'fahrenheit';
+    const number = new Intl.NumberFormat(units.dateLocale).format(feet ? 9843 : 3000);
+    return { height: `${number} ${feet ? 'ft' : 'm'}` };
+  },
+};
+
 /** A levels text in the app's language, with {placeholders} filled in. */
-export function journeyText(name: TextName, values: Record<string, string | number> = {}): string {
+export function journeyText(name: TextName, given: Record<string, string | number> = {}): string {
+  const values = { ...BADGE_VALUES[name]?.(), ...given };
   return TEXTS[name][currentLanguage()].replace(/\{(\w+)\}/g, (placeholder, key: string) =>
     key in values ? String(values[key]) : placeholder,
   );

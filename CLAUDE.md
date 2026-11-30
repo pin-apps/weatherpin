@@ -411,7 +411,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   menu of the place's actions (Share this place, Start here): a
   disclosure of plain buttons; closes on Escape (not the panel), outside
   clicks, after an action and on another place; opens a collapsed sheet.
-  "🎮 Games…" swaps its contents to the games (balloon, drift; "‹ Back"
+  "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift; "‹ Back"
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
   reach the games through `placeAction`
@@ -463,7 +463,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   outside, filled by `render/sky.ts`, only from +5 °C down): typical range
   loss by temperature bands from published tests (NAF El Prix, AAA,
   Geotab), "🔋 20–40 % less", with an estimate note; no setting
-- `src/quiz/` — the temperature quiz (button under the search box, or a
+- `src/quiz/` — the temperature quiz (⋯ → 🎮 Games, first, or a
   link to `#quiz`; loaded on demand): `game.ts` (the daily's 5 places from
   a random sequence seeded with the UTC date, so the same for everyone with
   no server; scoring: 100 − 10 per °C off (5.5 per °F), 🟩 ≤ 2 °C / 4 °F,

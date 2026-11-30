@@ -272,7 +272,6 @@ setUpSearch(document.querySelector<HTMLElement>('#search')!, {
     void loadWeather(point);
     worldMap.goTo(point, panelCoveredArea(), SANTA_ZOOM);
   },
-  onQuiz: () => openQuiz(),
   onRandomPlace: async () => {
     // The land map is fetched only now, the first time (a few KB). If it
     // can't load (offline), the button just does nothing this time.
@@ -339,7 +338,7 @@ const pauseWeatherLayer = (paused: boolean) =>
     () => undefined,
   );
 
-// The temperature quiz (quiz/, loaded on demand): from its button or a
+// The temperature quiz (quiz/, loaded on demand): from ⋯ → Games or a
 // link to #quiz (what a shared result points to).
 let quizOpen = false;
 // The place shown and its weather (for the level picture, journey/).
@@ -375,6 +374,7 @@ function openQuiz() {
     },
   );
 }
+document.querySelector('.panel__quiz')!.addEventListener('click', openQuiz);
 if (window.location.hash === '#quiz') openQuiz();
 
 // The balloon (balloon/, loaded on demand): launched from the ⋯ menu at the

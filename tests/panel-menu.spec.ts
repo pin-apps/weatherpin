@@ -34,6 +34,7 @@ const MAIN_ITEMS = {
 // Behind "Games…", in order (Back first).
 const GAME_ITEMS = {
   back: '.panel__games-back',
+  quiz: '.panel__quiz',
   balloon: '.panel__balloon',
   drift: '.panel__drift',
 };
@@ -102,8 +103,7 @@ test.describe('⋯ menu', () => {
       await page.keyboard.press('Tab');
       await expect(page.locator(selector)).toBeFocused();
     }
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
+    for (let i = 1; i < Object.keys(GAME_ITEMS).length; i++) await page.keyboard.press('Shift+Tab');
     await expect(page.locator('.panel__games-back')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('.panel__games')).toBeFocused();

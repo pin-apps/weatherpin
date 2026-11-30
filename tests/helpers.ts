@@ -128,7 +128,13 @@ export const test = base.extend<Options>({
       if (wentOffline.has(page) && message.text().includes('ERR_INTERNET_DISCONNECTED')) return;
       problems.push(`Console error: ${message.text()}`);
     });
-    page.on('pageerror', (error) => problems.push(`Page error: ${error.message}`));
+    page.on('pageerror', (error) => {
+      // A browser notice, not an app error: a ResizeObserver's callback
+      // changed sizes and the rest waits for the next frame (WebKit reports
+      // it as a page error; the spec calls it harmless).
+      if (/^ResizeObserver loop/.test(error.message)) return;
+      problems.push(`Page error: ${error.message}`);
+    });
 
     // Start the clock at a fixed moment but let it run: Leaflet times its pan
     // and zoom animations with Date, so a frozen clock (setFixedTime) would
@@ -378,7 +384,7 @@ export async function chooseLayer(
 }
 
 /** Presses one of the place's actions in the weather panel's ⋯ menu. */
-const GAMES: string[] = ['Launch a balloon', 'Drift here'];
+const GAMES: string[] = ['Temperature quiz', 'Launch a balloon', 'Drift here'];
 
 export async function placeAction(
   page: Page,
@@ -389,6 +395,7 @@ export async function placeAction(
     | 'Weather excuse'
     | 'Small talk'
     | 'Weather haiku'
+    | 'Temperature quiz'
     | 'Launch a balloon'
     | 'Drift here'
     | 'Weather on a day…'

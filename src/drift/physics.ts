@@ -5,31 +5,24 @@
 // step comes back as events (drift.ts turns them into words and sounds).
 // Numbers tuned with the user in the drift lab (2026-11-28).
 
+import { BASE_GRIP, STANDARD_STATS, type CarStats } from './car';
 import type { Course } from './course';
 
 export type Surface = 'dry' | 'rain' | 'snow' | 'ice' | 'glare';
 export type Steer = -1 | 0 | 1;
 
-/** How much of the sideways slide each step takes away. */
-export const GRIP: Record<Surface, number> = {
-  dry: 0.2,
-  rain: 0.1,
-  snow: 0.05,
-  ice: 0.02,
-  glare: 0.008,
-};
+/** How much of the sideways slide each step takes away (the standard car). */
+export const GRIP: Record<Surface, number> = BASE_GRIP;
 
 export const WIDTH = 380;
 export const HEIGHT = 420;
 export const STEPS_PER_SECOND = 60;
 export const RUN_STEPS = 30 * STEPS_PER_SECOND;
 
-const ACCEL = 0.08;
-const MAX_SPEED = 3.5;
+// The car's own numbers (accel, top speed, steering, grip) come from its
+// build (car.ts, `world.stats`); the standard car's top speed is 3.5.
+const MAX_SPEED = STANDARD_STATS.maxSpeed;
 const DRAG = 0.985;
-const STEER_RATE = 0.06;
-// Steps for the steering to reach full lock (and back to straight).
-const STEER_RAMP = 8;
 // Below this speed, steering turns less: no turning on the spot.
 const FULL_STEER_SPEED = 1.6;
 const WALL_BOUNCE = 0.4;
@@ -55,7 +48,6 @@ const LONG_DRIFT_BONUS = STEPS_PER_SECOND;
 const CONE_DOWN_STEPS = 60;
 export const CONE_RADIUS = 7;
 const PUDDLE_RADIUS = 30;
-const PUDDLE_GRIP = 0.4;
 export const CAR_RADIUS = 10;
 export const MAX_SKIDS = 600;
 // A strong gale, and no more: the car must stay drivable.
@@ -82,6 +74,8 @@ export type GameEvent =
 
 export interface World {
   surface: Surface;
+  /** The car's numbers: its build in this weather (car.ts). */
+  stats: CarStats;
   /** Added to the car's velocity every step (the wind). */
   wind: Point;
   course: Course;
@@ -140,7 +134,12 @@ export function windPush(speed: number, fromDegrees: number): Point {
   return { x: Math.sin(towards) * push, y: -Math.cos(towards) * push };
 }
 
-export function newWorld(surface: Surface, wind: Point, course: Course): World {
+export function newWorld(
+  surface: Surface,
+  wind: Point,
+  course: Course,
+  stats: CarStats = STANDARD_STATS,
+): World {
   const cones: Cone[] = [];
   for (const gate of course.gates) {
     cones.push({ ...gate.a, hitAt: -Infinity }, { ...gate.b, hitAt: -Infinity });
@@ -148,6 +147,7 @@ export function newWorld(surface: Surface, wind: Point, course: Course): World {
   for (const pylon of course.pylons) cones.push({ ...pylon, hitAt: -Infinity });
   return {
     surface,
+    stats,
     wind,
     course,
     x: course.start.x,
@@ -220,26 +220,31 @@ export function step(world: World, steer: Steer): void {
   world.sinceHit++;
   const before = { x: world.x, y: world.y };
 
-  const ramp = 1 / STEER_RAMP;
+  const car = world.stats;
+  const ramp = 1 / car.steerRamp;
   world.steer += Math.max(-ramp, Math.min(ramp, steer - world.steer));
   const speed = speedOf(world);
-  world.heading += world.steer * STEER_RATE * Math.min(1, speed / FULL_STEER_SPEED);
+  // Front-wheel drive turns less the faster it goes (understeer).
+  const understeer = 1 - car.understeer * Math.min(1, speed / car.maxSpeed);
+  world.heading += world.steer * car.steerRate * Math.min(1, speed / FULL_STEER_SPEED) * understeer;
   const fx = Math.cos(world.heading);
   const fy = Math.sin(world.heading);
-  let vx = world.vx + fx * ACCEL;
-  let vy = world.vy + fy * ACCEL;
+  let vx = world.vx + fx * car.accel;
+  let vy = world.vy + fy * car.accel;
 
   // Split into forward and sideways: grip eats the slide, drag the speed.
   const inPuddle = world.puddles.some((p) => distance(p, world) < PUDDLE_RADIUS);
-  const grip = GRIP[world.surface] * (inPuddle ? PUDDLE_GRIP : 1);
+  // A spoiler presses the car down more the faster it goes.
+  const downforce = 1 + car.speedGrip * Math.min(1, speed / car.maxSpeed);
+  const grip = Math.min(0.9, car.grip[world.surface] * (inPuddle ? car.puddleGrip : 1) * downforce);
   const forward = (vx * fx + vy * fy) * DRAG;
   const sideways = (-vx * fy + vy * fx) * (1 - grip);
-  vx = forward * fx - sideways * fy + world.wind.x;
-  vy = forward * fy + sideways * fx + world.wind.y;
+  vx = forward * fx - sideways * fy + world.wind.x * car.wind;
+  vy = forward * fy + sideways * fx + world.wind.y * car.wind;
   const newSpeed = Math.hypot(vx, vy);
-  if (newSpeed > MAX_SPEED) {
-    vx *= MAX_SPEED / newSpeed;
-    vy *= MAX_SPEED / newSpeed;
+  if (newSpeed > car.maxSpeed) {
+    vx *= car.maxSpeed / newSpeed;
+    vy *= car.maxSpeed / newSpeed;
   }
   world.vx = vx;
   world.vy = vy;

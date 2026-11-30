@@ -28,6 +28,7 @@ import {
   type Colour,
   type SharedFlight,
 } from './link';
+import { flightFrame, playBurner, playEnding, quiet, setSound, soundAwake } from './sound';
 import { b, type TextName } from './texts';
 import { LEVELS, conditionsAt, fetchWinds, type Conditions, type Level, type Winds } from './winds';
 
@@ -44,6 +45,8 @@ interface Saved {
   name?: string;
   colour?: Colour;
   bestKm?: number;
+  /** Sound on (off until the player turns it on). */
+  sound?: boolean;
 }
 
 const STORAGE_KEY = 'balloon';
@@ -95,12 +98,27 @@ function setUp(newHost: BalloonHost) {
   host = newHost;
   if (!first) return;
   const { dialog } = newHost;
-  dialog.querySelector('.quiz__close')!.addEventListener('click', () => dialog.close());
+  const close = dialog.querySelector('.quiz__close')!;
+  close.addEventListener('click', () => dialog.close());
+  // The sound switch, beside × on every screen of the card.
+  const soundButton = el('button', 'balloon__sound');
+  soundButton.type = 'button';
+  close.before(soundButton);
+  showSound(soundButton);
+  soundButton.addEventListener('click', () => {
+    const wanted = !loadSaved().sound;
+    writeSaved({ ...loadSaved(), sound: wanted || undefined });
+    showSound(soundButton);
+    void setSound(wanted).then(() => playBurner(0.5));
+  });
+  // Sound left on last time: browsers only let it start from a tap.
+  dialog.addEventListener('pointerdown', () => void wakeSound());
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') dialog.close();
   });
   dialog.addEventListener('close', () => {
     screen++;
+    quiet();
     clearMap();
     publishCoveredArea();
     host?.onClose();
@@ -221,6 +239,7 @@ function showLaunch(place: PickedPoint) {
   launchButton.addEventListener('click', () => {
     const name = cleanName(nameInput.value);
     writeSaved({ ...loadSaved(), name: name || undefined, colour });
+    void wakeSound().then(() => playBurner());
     void startFlight(place, level, colour, name, launch, launchWinds);
   });
 }
@@ -342,6 +361,7 @@ function play(
       distance: distanceText(km),
     });
     const conditions = track[i].conditions;
+    if (!paused) flightFrame(conditions?.windSpeed, conditions?.groundCode);
     upThere.textContent = conditions ? upThereText(shared.level, conditions) : '';
     below.textContent = conditions ? belowText(conditions) : '';
   };
@@ -350,7 +370,10 @@ function play(
     cancelAnimationFrame(frame);
     stopPlaying = undefined;
     hour = totalHours;
+    paused = true;
     draw();
+    quiet();
+    playEnding(shared.ending);
     marker.remove();
     layers.push(landingMarker(latLngs[latLngs.length - 1]).addTo(host!.map));
     fitFlight(latLngs, !reduced);
@@ -370,6 +393,7 @@ function play(
 
   const togglePause = () => {
     paused = !paused;
+    if (paused) quiet();
     pauseButton.textContent = paused ? b('resume') : b('pause');
   };
   pauseButton.addEventListener('click', togglePause);
@@ -626,6 +650,20 @@ function publishCoveredArea() {
 
 // ── Card helpers ──
 
+function showSound(button: HTMLButtonElement) {
+  const on = loadSaved().sound === true;
+  // The icon is only a picture: the button's name says it in words.
+  const icon = el('span', '', on ? '🔊' : '🔇');
+  icon.setAttribute('aria-hidden', 'true');
+  button.replaceChildren(icon);
+  button.setAttribute('aria-pressed', String(on));
+  button.setAttribute('aria-label', b(on ? 'soundOn' : 'soundOff'));
+}
+
+async function wakeSound(): Promise<void> {
+  if (loadSaved().sound === true && !soundAwake()) await setSound(true);
+}
+
 function setTitle(text: string) {
   host!.dialog.querySelector('.balloon__title')!.textContent = text;
 }
@@ -751,6 +789,7 @@ function loadSaved(): Saved {
       ? stored.colour
       : undefined,
     bestKm: typeof stored.bestKm === 'number' && stored.bestKm > 0 ? stored.bestKm : undefined,
+    sound: stored.sound === true || undefined,
   };
 }
 

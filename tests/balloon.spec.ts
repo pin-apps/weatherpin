@@ -147,6 +147,63 @@ test.describe('balloon', () => {
     await expect(card(page)).toContainText('1 d 6 h');
   });
 
+  test('sound: off until turned on, then the burner, the wind and the landing', async ({
+    page,
+  }) => {
+    // Each sound started, by its noise's length in seconds (sound.ts):
+    // wind 3, rain 2, the test puff 0.6, the burner 1.5, a landing bump 0.3.
+    await page.addInitScript(() => {
+      const w = window as Window & { contexts?: number; sounds?: number[] };
+      w.contexts = 0;
+      w.sounds = [];
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor(options?: AudioContextOptions) {
+          super(options);
+          w.contexts! += 1;
+        }
+      };
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const seconds = Math.round((this.buffer?.duration ?? 0) * 10) / 10;
+        // Not the silent unlock (one sample).
+        if (seconds > 0) w.sounds!.push(seconds);
+        return start.apply(this, args);
+      };
+    });
+    const sounds = () =>
+      page.evaluate(() => (window as Window & { sounds?: number[] }).sounds ?? []);
+    await openLaunch(page);
+    const sound = card(page).locator('.balloon__sound');
+    await expect(sound).toHaveAccessibleName('Sound off');
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => (window as Window & { contexts?: number }).contexts)).toBe(0);
+
+    await sound.click();
+    await expect(sound).toHaveAccessibleName('Sound on');
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(sounds).toEqual([3, 2, 0.6]);
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nordic-weather:balloon') ?? '{}'),
+    );
+    expect(saved.sound).toBe(true);
+
+    await launch(page, 'Low');
+    await expect.poll(sounds).toContain(1.5);
+    await card(page).getByRole('button', { name: 'Skip to the end' }).click();
+    await expect(card(page)).toContainText('Landed gently');
+    await expect.poll(sounds).toEqual([3, 2, 0.6, 1.5, 0.3]);
+
+    // Off again: kept off, and nothing more plays.
+    await sound.click();
+    await expect(sound).toHaveAccessibleName('Sound off');
+    await card(page).getByRole('button', { name: 'Fly again' }).click();
+    await launch(page, 'Low');
+    await card(page).getByRole('button', { name: 'Skip to the end' }).click();
+    await expect(card(page)).toContainText('Landed gently');
+    expect(await sounds()).toEqual([3, 2, 0.6, 1.5, 0.3]);
+  });
+
   test('without motion: straight to where it landed', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openLaunch(page);

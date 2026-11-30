@@ -496,8 +496,12 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   hours, ending, a point every 3 h as base64url centidegree steps, the
   optional name, 20 characters; distances always from that path; odd or
   impossible links ignored). Opening one replays it (no winds asked) with
-  "Launch from … too". Saved: `nordic-weather:balloon` (name, colour, best
-  km; in About's privacy text). Texts side by side in `texts.ts`
+  "Launch from … too". Sound (`sound.ts`, off until 🔇/🔊 beside × turns
+  it on): the burner at launch, wind growing with the speed, rain hiss and
+  thunder from the weather below, a bump on landing, a rumble for a storm
+  ending, a pop when torn; quiet while paused or closed. Saved:
+  `nordic-weather:balloon` (name, colour, best km, sound on; in About's
+  privacy text). Texts side by side in `texts.ts`
 - `src/drift-button.ts` + `src/drift/` — "🚗 Drift here" (Beta) under ⋯ →
   Games (`panel-actions.ts`; the game, its CSS `drift.css`, texts and
   sounds load on the first tap): a modal card (`#drift` in `index.html`)
@@ -532,6 +536,9 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   and are drawn over the track; a windsock shows the wind (not in a
   friend's link: day and clear).
   Texts side by side in `texts.ts`
+- `src/game-audio.ts` — what the drift and balloon sounds share (noise,
+  the iPhone unlock and playing despite the silent switch); loaded with a
+  game
 - `src/weather/solar.ts` — the sun's height for a place and moment (NOAA's
   simplified formulas), day length on a date, spans of sun heights
 - `src/weather/aurora.ts` — NOAA SWPC's OVATION aurora nowcast (30–90 min
@@ -694,7 +701,8 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
 - `tests/balloon.spec.ts` — the balloon: the launch card (winds now per
   height, name, colour), a flight (progress, weather up there and below,
   pause, skip, result, request count, saved name/colour/best), a
-  thunderstorm, reduced motion, sharing and opening the link, broken
+  thunderstorm, sound (off until turned on, the sounds a flight plays,
+  saved), reduced motion, sharing and opening the link, broken
   links ignored, a new place closes it, fits, Finnish (winds made up in
   `tests/fixtures/balloon.ts`)
 - `tests/drift.spec.ts` + `tests/drift-physics.spec.ts` — the drift game:

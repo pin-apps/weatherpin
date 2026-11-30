@@ -108,7 +108,7 @@
 
 .journey__badges {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
   gap: 8px;
   margin: 8px 0 0;
   padding: 0;
@@ -132,12 +132,30 @@
   font-weight: 600;
 }
 
+/* Long one-word names (Finnish compounds) break, hyphenated where the
+   browser knows the language, rather than run out of the tile. */
+.journey__badge-name,
+.journey__not-yet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 .journey__badge-icon {
   font-size: 1.4rem;
 }
 
 /* Badges still to find: the emoji greyed, the words still readable. */
-.journey__badge:not(.is-earned) .journey__badge-icon {
+.journey__badge:not(.is-earned) /* Long one-word names (Finnish compounds) break, hyphenated where the
+   browser knows the language, rather than run out of the tile. */
+.journey__badge-name,
+.journey__not-yet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.journey__badge-icon {
   filter: grayscale(1);
   opacity: 0.45;
 }

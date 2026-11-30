@@ -153,6 +153,16 @@ test.describe('weather levels', () => {
     await expect(card(page)).toContainText('0 areas · 2 countries · 1 continent');
     await expect(card(page).locator('.journey__badge.is-earned')).toHaveText(['⛈️ Thunderstorm']);
     await expect(card(page)).toContainText('Weather badges · 1/8');
+    // An earned badge's emoji in full colour, one still to find greyed.
+    const icon = (earned: boolean) =>
+      card(page)
+        .locator(
+          `.journey__badge${earned ? '.is-earned' : ':not(.is-earned)'} .journey__badge-icon`,
+        )
+        .first();
+    await expect(icon(true)).toHaveCSS('filter', 'none');
+    await expect(icon(true)).toHaveCSS('opacity', '1');
+    await expect(icon(false)).toHaveCSS('filter', 'grayscale(1)');
     // The emblem's ring: how far to the next level.
     await expect(card(page).locator('.journey__emoji')).toHaveAttribute(
       'style',

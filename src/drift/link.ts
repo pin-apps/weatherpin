@@ -2,12 +2,15 @@
 // #drift=2.20261128.6017,2494.ice.-60.90.270.nf.3420.<path>[.<name>]
 // version, the course's day, the place (centidegrees), the road, the
 // temperature (tenths of °C, or "n"), the wind (tenths of m/s) and where it
-// blows from, night and fog ("n", "f", both or "-"; version 2), the score, the car's path (a point every 10 steps: x, y and
+// blows from, night and fog ("n", "f", both or "-"; version 2), the car
+// (car.ts `carCode`: a digit per part and the colour) and the air's engine
+// power in thousandths (version 4), the score, the car's path (a point every 10 steps: x, y and
 // heading×100 as zigzag-varint steps in base64url, as the balloon's link
 // does), and the place's name. The weather is the run's own: the friend
 // races on the same road in the same weather. Odd or impossible links are
 // ignored.
 
+import { STANDARD_CAR, carCode, carFromCode, type Car } from './car';
 import { HEIGHT, WIDTH, type Surface } from './physics';
 
 export interface SharedRun {
@@ -20,6 +23,10 @@ export interface SharedRun {
   windFrom: number;
   night: boolean;
   fog: boolean;
+  /** The engine's power from the air (car.ts `airPower`), 1 when unknown. */
+  power: number;
+  /** The car the run was driven with (standard in links before version 4). */
+  car: Car;
   score: number;
   /** x, y, heading×100, a point every `pathEvery` steps. */
   path: number[];
@@ -32,11 +39,14 @@ const PREFIX = '#drift=';
 // Version 3: a shorter path (chat apps stop linking long addresses): a
 // point every 30 steps (½ s), x and y in 2 px, the heading in 0.05 rad,
 // the first minute only. Versions 1 and 2: every 10 steps, 1 px, 0.01 rad.
-const VERSION = '3';
+// Version 4 (the garage, 2026-11-30) adds the car and the air's power
+// after the sky; older links open with the standard car and power 1.
+const VERSION = '4';
 const SHAPES: Record<string, { every: number; scale: [number, number, number] }> = {
   '1': { every: 10, scale: [1, 1, 1] },
   '2': { every: 10, scale: [1, 1, 1] },
   '3': { every: 30, scale: [2, 2, 5] },
+  '4': { every: 30, scale: [2, 2, 5] },
 };
 const PATH_EVERY_STEPS = SHAPES[VERSION].every;
 const GHOST_STEPS = 60 * 60;
@@ -69,6 +79,8 @@ export function driftHash(run: SharedRun): string {
     String(Math.round(run.windSpeed * 10)),
     String(Math.round(run.windFrom) % 360),
     (run.night ? 'n' : '') + (run.fog ? 'f' : '') || '-',
+    carCode(run.car),
+    String(Math.round(run.power * 1000)),
     String(Math.round(run.score)),
     shortEnough(run.path),
   ];
@@ -84,8 +96,25 @@ export function readDriftHash(hash: string): SharedRun | undefined {
   const shape = SHAPES[parts[0]];
   if (!shape) return undefined;
   if (parts[0] === '1') parts.splice(7, 0, '-');
-  if (parts.length < 10) return undefined;
-  const [, day, place, surface, temperature, wind, from, sky, score, path, ...nameParts] = parts;
+  if (Number(parts[0]) < 4) parts.splice(8, 0, carCode(STANDARD_CAR), '1000');
+  if (parts.length < 12) return undefined;
+  const [
+    ,
+    day,
+    place,
+    surface,
+    temperature,
+    wind,
+    from,
+    sky,
+    code,
+    air,
+    score,
+    path,
+    ...nameParts
+  ] = parts;
+  const car = carFromCode(code);
+  if (!car) return undefined;
   if (!/^(-|n|f|nf)$/.test(sky)) return undefined;
   const dayMatch = /^(\d{4})(\d{2})(\d{2})$/.exec(day);
   const placeMatch = /^(-?\d{1,5}),(-?\d{1,5})$/.exec(place);
@@ -103,7 +132,9 @@ export function readDriftHash(hash: string): SharedRun | undefined {
   const windTenths = whole(wind, 0, 1000);
   const windFrom = whole(from, 0, 359);
   const points = whole(score, 0, 9_999_999);
+  const power = whole(air, 800, 1200);
   if (
+    power === undefined ||
     temp === undefined ||
     windTenths === undefined ||
     windFrom === undefined ||
@@ -131,6 +162,8 @@ export function readDriftHash(hash: string): SharedRun | undefined {
     windFrom,
     night: sky.includes('n'),
     fog: sky.includes('f'),
+    power: power / 1000,
+    car,
     score: points,
     path: decoded,
     pathEvery: shape.every,

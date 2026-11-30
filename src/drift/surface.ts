@@ -2,6 +2,7 @@
 // (the forecast already loaded: no request of its own).
 
 import type { Forecast } from '../weather/api';
+import { airPower } from './car';
 import { windPush, type Point, type Surface } from './physics';
 
 export interface Road {
@@ -16,6 +17,8 @@ export interface Road {
   night: boolean;
   /** Fog now: you see only a little way. */
   fog: boolean;
+  /** The engine's power from the air there (car.ts `airPower`); 1 unknown. */
+  power: number;
 }
 
 const FREEZING_RAIN = [56, 57, 66, 67];
@@ -38,6 +41,7 @@ export function roadFor(forecast: Forecast | undefined): Road {
       push: { x: 0, y: 0 },
       night: false,
       fog: false,
+      power: 1,
     };
   }
   const windSpeed = now.wind_speed_10m ?? 0;
@@ -50,6 +54,11 @@ export function roadFor(forecast: Forecast | undefined): Road {
     push: windPush(windSpeed, windFrom),
     night: now.is_day === 0,
     fog: FOG.includes(now.weather_code),
+    power: airPower({
+      temperature: now.temperature_2m,
+      pressure: now.surface_pressure ?? undefined,
+      elevation: forecast.elevation,
+    }),
   };
 }
 

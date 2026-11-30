@@ -336,7 +336,7 @@ test.describe('drift car (the garage)', () => {
     expect(airPower({ temperature: -40, pressure: 1050 })).toBe(1.08);
     expect(airPower({ temperature: 30 })).toBeLessThan(1);
     expect(airPower({ temperature: 15, elevation: 3000 })).toBe(0.88);
-    const cold = carStats(STANDARD_CAR, { temperature: -20, pressure: 1030 });
+    const cold = carStats(STANDARD_CAR, { power: airPower({ temperature: -20, pressure: 1030 }) });
     expect(cold.accel).toBeGreaterThan(STANDARD_STATS.accel);
     expect(cold.maxSpeed).toBeGreaterThan(STANDARD_STATS.maxSpeed);
   });
@@ -396,12 +396,17 @@ test.describe('drift links', () => {
       windFrom: 270,
       night: true,
       fog: false,
+      power: 1.042,
+      car: { ...STANDARD_CAR, tyres: 'studded', drive: 'awd', colour: 'red' } as Car,
       score: 3420,
       path,
       name: 'Tromsø. Norway',
     };
     const hash = driftHash(run1);
-    expect(hash).toMatch(/^#drift=3\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.3420\./);
+    // Version 4: the car (a digit per part, then the colour) and the air.
+    expect(hash).toMatch(
+      /^#drift=4\.20261128\.6965,1896\.ice\.-60\.90\.270\.n\.20200001\.1042\.3420\./,
+    );
     // Positions in 2 px, the heading in 0.05 rad: the ghost is close enough.
     const back = readDriftHash(hash)!;
     expect({ ...back, path: [] }).toEqual({ ...run1, path: [], pathEvery: 30 });
@@ -444,10 +449,16 @@ test.describe('drift links', () => {
     expect(v2.path).toEqual([190, 360, -157, 190, 330, -157]);
     expect(v2.pathEvery).toBe(10);
     expect(v2.night).toBe(true);
+    // Links from before the garage: the standard car, power 1.
+    expect(v2.car).toEqual(STANDARD_CAR);
+    expect(v2.power).toBe(1);
     const v1 = readDriftHash(`#drift=1.20261128.6965,1896.ice.-60.90.270.3420.${oldPath}`)!;
     expect(v1.night).toBe(false);
     for (const odd of [
       '#drift=4.20261128.6965,1896.ice.-60.90.270.-.3420.AAAA',
+      '#drift=4.20261128.6965,1896.ice.-60.90.270.-.90000000.1000.3420.AAAA',
+      '#drift=4.20261128.6965,1896.ice.-60.90.270.-.00000000.5000.3420.AAAA',
+      '#drift=9.20261128.6965,1896.ice.-60.90.270.-.00000000.1000.3420.AAAA',
       '#drift=2.20261128.6965,1896.ice.-60.90.270.x.3420.AAAA',
       '#drift=1.2026112.6965,1896.ice.-60.90.270.3420.AAAA',
       '#drift=1.20261128.9965,1896.ice.-60.90.270.3420.AAAA',

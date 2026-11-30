@@ -98,7 +98,7 @@ export const STANDARD_STATS: CarStats = {
   fogView: 1,
 };
 
-/** The weather the car drives in (from the forecast already loaded). */
+/** The air where the car drives (from the forecast already loaded). */
 export interface Air {
   /** °C now. */
   temperature?: number;
@@ -144,8 +144,16 @@ export function airPower(air: Air): number {
   return clamp(density, 0.88, 1.08);
 }
 
+/** The weather a build drives in: the temperature, and the engine's air. */
+export interface Weather {
+  /** °C now (tyres by temperature). */
+  temperature?: number;
+  /** `airPower()` there: 1 when not known. */
+  power?: number;
+}
+
 /** The numbers a build drives with in this weather. */
-export function carStats(car: Car, air: Air = {}): CarStats {
+export function carStats(car: Car, weather: Weather = {}): CarStats {
   let grip = 1;
   let accel = 1;
   let maxSpeed = 1;
@@ -226,11 +234,11 @@ export function carStats(car: Car, air: Air = {}): CarStats {
   if (car.tyres === 'slicks') puddleGrip = 0.2;
 
   // The air: all of it to the pull, a little to the top speed.
-  const power = airPower(air);
+  const power = weather.power ?? 1;
   accel *= power;
   maxSpeed *= 1 + (power - 1) * 0.3;
 
-  const warmth = tyreWarmth(car.tyres, air.temperature);
+  const warmth = tyreWarmth(car.tyres, weather.temperature);
   const roadGrip = {} as Record<Surface, number>;
   for (const road of ROADS) {
     roadGrip[road] = BASE_GRIP[road] * TYRE_GRIP[car.tyres][road] * warmth * grip;

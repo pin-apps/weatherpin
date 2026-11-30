@@ -4,7 +4,7 @@
 // its CSS; the card is the #drift dialog in index.html (modal).
 
 import './drift.css';
-import { el } from '../dom';
+import { el, estimateNote } from '../dom';
 import {
   formatCoordinates,
   formatDuration,
@@ -18,9 +18,29 @@ import { readStored, writeStored } from '../storage';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { placeHash } from '../place-link';
+import {
+  CAR_COLOURS,
+  PARTS,
+  STANDARD_CAR,
+  carCode,
+  carFromCode,
+  carStats,
+  isStandard,
+  type Car,
+  type PartName,
+} from './car';
 import { courseDay, makeCourse, untilNextCourse } from './course';
 import { driftHash, isDriftLink, readDriftHash, thinPath, type SharedRun } from './link';
-import { POP_STEPS, draw, makeWeatherParticles, readColours, type Colours, type Pop } from './draw';
+import {
+  PAINT,
+  POP_STEPS,
+  draw,
+  drawCarPreview,
+  makeWeatherParticles,
+  readColours,
+  type Colours,
+  type Pop,
+} from './draw';
 import {
   GRIP,
   HEIGHT,
@@ -69,9 +89,18 @@ const ON: Record<Surface, TextName> = {
 interface Saved {
   version: 1;
   best: Partial<Record<Surface, number>>;
+  /** The car each best score was driven with (car.ts `carCode`). */
+  bestCar?: Partial<Record<Surface, string>>;
   /** Sound on (off until the player turns it on). */
   sound?: boolean;
+  /** The player's build (`carCode`); the standard car when missing. */
+  car?: string;
+  /** The name on the car's door. */
+  door?: string;
 }
+
+// The name on the door: short enough to fit on the car.
+const DOOR_MAX = 12;
 
 type Phase = 'ready' | 'running' | 'paused' | 'over';
 
@@ -115,6 +144,7 @@ export function openDriftLink(hash: string): boolean {
     push: windPush(run.windSpeed, run.windFrom),
     night: run.night,
     fog: run.fog,
+    power: run.power,
   };
   show(point, road, run.day, run);
   return true;
@@ -158,7 +188,10 @@ class Game {
   private readonly bestLine = el('p', 'drift__best');
   private readonly announce = el('p', 'drift__status');
   private readonly shareButton = el('button', 'button drift__share', d('shareResult'));
+  private readonly garageButton = el('button', 'button drift__garage', d('garageButton'));
   private readonly cleanUp = new AbortController();
+  private car: Car = loadSaved().car;
+  private inGarage = false;
 
   constructor(
     private readonly point: PickedPoint,
@@ -170,7 +203,7 @@ class Game {
     this.hasWeather = this.road.temperature !== undefined;
     this.world = this.newRun();
     this.context = this.canvas.getContext('2d')!;
-    this.colours = readColours(dialog);
+    this.colours = this.paint();
     this.particles = makeWeatherParticles(this.world, this.reducedMotion ? 12 : 60);
 
     // Focused on opening, so the arrow keys play at once (not the × button).
@@ -198,7 +231,8 @@ class Game {
     const footer = el('div', 'drift__footer');
     footer.append(this.bestLine, this.soundButton);
     const actions = el('div', 'drift__actions');
-    actions.append(this.shareButton);
+    this.garageButton.type = 'button';
+    actions.append(this.garageButton, this.shareButton);
     if (challenge) {
       // A friend's run keeps their weather (fair); this is your own race,
       // in the weather there today: the place opens, then the game.
@@ -239,7 +273,9 @@ class Game {
     this.showBest();
     this.updateStats();
     this.overlay.textContent = challenge
-      ? d('beat', { score: number(challenge.score) })
+      ? isStandard(challenge.car)
+        ? d('beat', { score: number(challenge.score) })
+        : d('beatWith', { score: number(challenge.score), car: describeCar(challenge.car) })
       : d('tapToStart');
     this.listen();
   }
@@ -259,7 +295,12 @@ class Game {
 
   private newRun(): World {
     this.pops = [];
-    return newWorld(this.road.surface, this.road.push, makeCourse(this.day));
+    return newWorld(
+      this.road.surface,
+      this.road.push,
+      makeCourse(this.day),
+      carStats(this.car, { temperature: this.road.temperature, power: this.road.power }),
+    );
   }
 
   // ── Input ──
@@ -303,6 +344,7 @@ class Game {
       'keydown',
       (event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        if (this.inGarage) return;
         // Only while playing or about to: arrows elsewhere stay normal.
         if (event.target instanceof HTMLButtonElement && this.phase !== 'running') return;
         event.preventDefault();
@@ -328,11 +370,12 @@ class Game {
     );
     window.addEventListener('resize', () => this.fitCanvas(), { signal });
     this.shareButton.addEventListener('click', () => void this.share(), { signal });
+    this.garageButton.addEventListener('click', () => this.openGarage(), { signal });
     this.soundButton.addEventListener(
       'click',
       () => {
         const on = !loadSaved().sound;
-        writeStored(STORAGE_KEY, { ...loadSaved(), sound: on });
+        writeStored(STORAGE_KEY, { ...savedForWrite(loadSaved()), sound: on });
         this.showSound();
         void setSound(on).then(() => playChime(false));
       },
@@ -364,7 +407,7 @@ class Game {
     this.held.clear();
     this.last = performance.now();
     this.spare = 0;
-    this.colours = readColours(dialog);
+    this.colours = this.paint();
     this.loop();
     return false;
   }
@@ -470,7 +513,11 @@ class Game {
     const best = saved.best[this.road.surface] ?? 0;
     const newBest = score > best;
     if (newBest)
-      writeStored(STORAGE_KEY, { ...saved, best: { ...saved.best, [this.road.surface]: score } });
+      writeStored(STORAGE_KEY, {
+        ...savedForWrite(saved),
+        best: { ...saved.best, [this.road.surface]: score },
+        bestCar: { ...saved.bestCar, [this.road.surface]: carCode(this.car) },
+      });
     this.showBest();
     const result = d('result', { score: number(score), on, laps: this.world.laps });
     if (newBest && score > 0) playFanfare();
@@ -543,6 +590,180 @@ class Game {
     this.render();
   }
 
+  // ── The garage ──
+
+  /** The app's colours, the car in its paint (an edge on white and black). */
+  private paint(car: Car = this.car): Colours {
+    const colours = readColours(dialog);
+    const paint = PAINT[car.colour];
+    if (!paint) return colours;
+    const edged = car.colour === 'white' || car.colour === 'black';
+    return { ...colours, car: paint, ...(edged ? { outline: colours.ink } : {}) };
+  }
+
+  /** The garage in the card: parts as toggle rows, a preview, the note. */
+  private openGarage() {
+    if (this.phase === 'running') this.pause();
+    this.inGarage = true;
+    let car = { ...this.car };
+    let door = loadSaved().door;
+
+    const preview = el('canvas', 'drift__preview');
+    preview.setAttribute('role', 'img');
+    const previewContext = preview.getContext('2d');
+    const summary = el('p', 'drift__car-summary');
+    const redraw = () => {
+      const label = d('carPreview', { car: describeCar(car) });
+      preview.setAttribute('aria-label', door ? `${label} · ${door}` : label);
+      summary.textContent = label;
+      if (!previewContext) return;
+      const ratio = window.devicePixelRatio || 1;
+      const width = preview.clientWidth || 240;
+      const height = Math.round(width * 0.42);
+      preview.width = Math.round(width * ratio);
+      preview.height = Math.round(height * ratio);
+      previewContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawCarPreview(previewContext, width, height, this.paint(car), door);
+    };
+
+    const rows: HTMLElement[] = [];
+    const pressAll: (() => void)[] = [];
+    for (const name of Object.keys(PARTS) as PartName[]) {
+      const id = `drift-part-${name}`;
+      const label = el('p', 'drift__part-name', d(`part_${name}` as TextName));
+      label.id = id;
+      const options = el('div', 'drift__options');
+      options.setAttribute('role', 'group');
+      options.setAttribute('aria-labelledby', id);
+      const hint = el('p', 'drift__part-hint');
+      const buttons = (PARTS[name] as readonly string[]).map((value) => {
+        const button = el('button', 'drift__option', d(`${name}_${value}` as TextName));
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          car = { ...car, [name]: value };
+          press();
+          redraw();
+        });
+        return button;
+      });
+      const press = () => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(PARTS[name][i] === car[name])),
+        );
+        hint.textContent = d(`hint_${name}_${car[name]}` as TextName, {
+          temperature: formatTemperature(7),
+        });
+      };
+      pressAll.push(press);
+      press();
+      options.append(...buttons);
+      const row = el('div', 'drift__part');
+      row.append(label, options, hint);
+      rows.push(row);
+    }
+
+    const colourLabel = el('p', 'drift__part-name', d('part_colour'));
+    colourLabel.id = 'drift-part-colour';
+    const swatches = el('div', 'drift__options drift__swatches');
+    swatches.setAttribute('role', 'group');
+    swatches.setAttribute('aria-labelledby', 'drift-part-colour');
+    const swatchButtons = CAR_COLOURS.map((colour) => {
+      const button = el('button', `drift__swatch drift__swatch--${colour}`);
+      button.type = 'button';
+      button.setAttribute('aria-label', d(`colour_${colour}` as TextName));
+      button.addEventListener('click', () => {
+        car = { ...car, colour };
+        pressColour();
+        redraw();
+      });
+      return button;
+    });
+    const pressColour = () =>
+      swatchButtons.forEach((button, i) =>
+        button.setAttribute('aria-pressed', String(CAR_COLOURS[i] === car.colour)),
+      );
+    pressColour();
+    swatches.append(...swatchButtons);
+    const colourRow = el('div', 'drift__part');
+    colourRow.append(colourLabel, swatches);
+
+    const doorInput = el('input', 'drift__door');
+    doorInput.id = 'drift-door';
+    doorInput.type = 'text';
+    doorInput.maxLength = DOOR_MAX;
+    doorInput.autocomplete = 'off';
+    doorInput.value = door;
+    doorInput.addEventListener('input', () => {
+      door = cleanDoor(doorInput.value);
+      redraw();
+    });
+    const doorLabel = el('label', 'drift__part-name', d('doorName'));
+    doorLabel.htmlFor = 'drift-door';
+    const doorRow = el('div', 'drift__part');
+    doorRow.append(doorLabel, doorInput);
+
+    const reset = el('button', 'button drift__reset', d('resetCar'));
+    reset.type = 'button';
+    reset.addEventListener('click', () => {
+      car = { ...STANDARD_CAR };
+      pressAll.forEach((press) => press());
+      pressColour();
+      redraw();
+    });
+    const done = el('button', 'button drift__done', d('garageDone'));
+    done.type = 'button';
+    done.addEventListener('click', () => {
+      this.car = car;
+      writeStored(STORAGE_KEY, savedForWrite({ ...loadSaved(), car, door }));
+      this.closeGarage();
+    });
+    const actions = el('div', 'drift__actions');
+    actions.append(reset, done);
+
+    const heading = el('h3', 'drift__garage-title', d('garage'));
+    heading.tabIndex = -1;
+    const conditions = [this.roadText(), this.windText(), this.airText()].filter(Boolean);
+    body.replaceChildren(
+      heading,
+      el('p', 'drift__note', d('garageLead')),
+      ...conditions.map((text) => el('p', 'drift__road', text)),
+      preview,
+      summary,
+      ...rows,
+      colourRow,
+      doorRow,
+      actions,
+      estimateNote(d('garageNote'), d('garageNoteRest')),
+    );
+    redraw();
+    heading.focus();
+  }
+
+  /** Back to the track with the car chosen: a fresh run. */
+  private closeGarage() {
+    this.inGarage = false;
+    this.world = this.newRun();
+    this.particles = makeWeatherParticles(this.world, this.reducedMotion ? 12 : 60);
+    this.colours = this.paint();
+    this.phase = 'ready';
+    this.overlay.textContent = d('tapToStart');
+    this.overlay.hidden = false;
+    this.shareButton.disabled = true;
+    this.announce.textContent = '';
+    body.replaceChildren(...this.elements);
+    this.updateStats();
+    this.fitCanvas();
+    this.garageButton.focus();
+  }
+
+  /** "Air: +4 % engine power" when the air makes a difference. */
+  private airText(): string {
+    const change = Math.round((this.road.power - 1) * 100);
+    if (!this.hasWeather || change === 0) return '';
+    const sign = change > 0 ? '+' : '−';
+    return d('airPower', { power: `${sign}${formatPercent(Math.abs(change))}` });
+  }
+
   // ── Words ──
 
   private roadText(): string {
@@ -569,10 +790,15 @@ class Game {
   }
 
   private showBest() {
-    const best = loadSaved().best[this.road.surface];
-    this.bestLine.textContent = best
-      ? d('best', { on: d(ON[this.road.surface]), score: number(best) })
-      : '';
+    const saved = loadSaved();
+    const best = saved.best[this.road.surface];
+    const car = carFromCode(saved.bestCar?.[this.road.surface] ?? '');
+    const on = d(ON[this.road.surface]);
+    this.bestLine.textContent = !best
+      ? ''
+      : car && !isStandard(car)
+        ? d('bestWith', { on, score: number(best), car: describeCar(car) })
+        : d('best', { on, score: number(best) });
   }
 
   private async share() {
@@ -593,6 +819,8 @@ class Game {
       windFrom: this.road.windFrom,
       night: this.road.night,
       fog: this.road.fog,
+      power: this.road.power,
+      car: this.car,
       score: Math.round(this.world.score),
       path: thinPath(this.world.path),
       name: this.point.name,
@@ -622,17 +850,64 @@ function number(value: number): string {
   return new Intl.NumberFormat(currentUnits().dateLocale).format(value);
 }
 
-function loadSaved(): Saved {
+/** What's saved, read back and checked (anything odd is left out). */
+interface Loaded {
+  best: Partial<Record<Surface, number>>;
+  bestCar: Partial<Record<Surface, string>>;
+  sound: boolean;
+  car: Car;
+  door: string;
+}
+
+function loadSaved(): Loaded {
   const stored = readStored(STORAGE_KEY) as Partial<Saved> | undefined;
-  const best: Saved['best'] = {};
-  if (stored && typeof stored === 'object' && stored.best && typeof stored.best === 'object') {
+  const ok = !!stored && typeof stored === 'object';
+  const best: Loaded['best'] = {};
+  const bestCar: Loaded['bestCar'] = {};
+  if (ok && stored.best && typeof stored.best === 'object') {
     for (const surface of Object.keys(GRIP) as Surface[]) {
       const value = (stored.best as Record<string, unknown>)[surface];
       if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
         best[surface] = Math.round(value);
       }
+      const code = (stored.bestCar as Record<string, unknown> | undefined)?.[surface];
+      if (typeof code === 'string' && carFromCode(code)) bestCar[surface] = code;
     }
   }
-  const sound = stored && typeof stored === 'object' && stored.sound === true;
-  return sound ? { version: 1, best, sound } : { version: 1, best };
+  const car = (ok && typeof stored.car === 'string' && carFromCode(stored.car)) || STANDARD_CAR;
+  const door = ok && typeof stored.door === 'string' ? cleanDoor(stored.door) : '';
+  return { best, bestCar, sound: ok && stored.sound === true, car, door };
+}
+
+/** The stored shape: only what differs from a fresh game. */
+function savedForWrite(loaded: Loaded): Saved {
+  const changed = isStandard(loaded.car) && loaded.car.colour === STANDARD_CAR.colour;
+  return {
+    version: 1,
+    best: loaded.best,
+    ...(Object.keys(loaded.bestCar).length ? { bestCar: loaded.bestCar } : {}),
+    ...(loaded.sound ? { sound: true } : {}),
+    ...(changed ? {} : { car: carCode(loaded.car) }),
+    ...(loaded.door ? { door: loaded.door } : {}),
+  };
+}
+
+function cleanDoor(text: string): string {
+  return [
+    ...text
+      .replace(/\p{Cc}/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  ]
+    .slice(0, DOOR_MAX)
+    .join('')
+    .trim();
+}
+
+/** "studded winter, all-wheel" (the parts not standard), or "standard car". */
+function describeCar(car: Car): string {
+  const parts = (Object.keys(PARTS) as PartName[])
+    .filter((name) => car[name] !== STANDARD_CAR[name])
+    .map((name) => d(`${name}_${car[name]}` as TextName).toLocaleLowerCase());
+  return parts.length ? parts.join(', ') : d('standardCar');
 }

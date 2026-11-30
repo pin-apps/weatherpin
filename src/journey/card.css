@@ -146,16 +146,7 @@
 }
 
 /* Badges still to find: the emoji greyed, the words still readable. */
-.journey__badge:not(.is-earned) /* Long one-word names (Finnish compounds) break, hyphenated where the
-   browser knows the language, rather than run out of the tile. */
-.journey__badge-name,
-.journey__not-yet {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-
-.journey__badge-icon {
+.journey__badge:not(.is-earned) .journey__badge-icon {
   filter: grayscale(1);
   opacity: 0.45;
 }

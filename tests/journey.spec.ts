@@ -152,6 +152,12 @@ test.describe('weather levels', () => {
     await expect(card(page)).toContainText('🔥 4 days in a row');
     await expect(card(page)).toContainText('0 areas · 2 countries · 1 continent');
     await expect(card(page).locator('.journey__badge.is-earned')).toHaveText(['⛈️ Thunderstorm']);
+    await expect(card(page)).toContainText('Weather badges · 1/8');
+    // The emblem's ring: how far to the next level.
+    await expect(card(page).locator('.journey__emoji')).toHaveAttribute(
+      'style',
+      '--journey-progress: 0;',
+    );
     // All levels: what each needs; reached ones ticked, Storm the current one.
     const levels = card(page).locator('.journey__level-row');
     await expect(levels).toHaveCount(10);
@@ -361,6 +367,23 @@ test.describe('weather levels', () => {
     await expect(card(page).locator('.journey__days')).toHaveText('📅 1 day of use');
     await expect(card(page).locator('.journey__streak')).toHaveText('🔥 1 day in a row');
   });
+
+  test(
+    'the card fits: the emblem beside the name, nothing sideways',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await openApp(page);
+      await openCard(page);
+      const emblem = (await card(page).locator('.journey__emoji').boundingBox())!;
+      const name = (await card(page).locator('.journey__name').boundingBox())!;
+      expect(name.x).toBeGreaterThanOrEqual(emblem.x + emblem.width);
+      expect(emblem.width).toBeGreaterThanOrEqual(64);
+      const overflow = await card(page)
+        .locator('.settings__content')
+        .evaluate((box) => box.scrollWidth - box.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    },
+  );
 
   test('a big enough button next to Settings', { tag: '@layout' }, async ({ page }) => {
     await openApp(page);

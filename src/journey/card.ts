@@ -3,7 +3,8 @@
 // the world has been explored and the weather badges, earned or still to
 // find. Also the short toast for a new level.
 
-import { el, iconEl } from '../dom';
+import './card.css';
+import { el, hiddenText, iconEl } from '../dom';
 import { formatCoordinates } from '../format';
 import { t } from '../i18n';
 import { sharePicture } from '../share-picture';
@@ -103,10 +104,21 @@ function allLevels(journey: Journey): HTMLElement[] {
     list.append(item);
   });
   return [
-    el('h3', undefined, journeyText('allLevels')),
-    list,
-    el('p', 'settings__hint', journeyText('allLevelsHow')),
+    fold(
+      journeyText('allLevels'),
+      false,
+      list,
+      el('p', 'settings__hint', journeyText('allLevelsHow')),
+    ),
   ];
+}
+
+/** A folding section whose summary reads as a heading. */
+function fold(title: string, open: boolean, ...content: HTMLElement[]): HTMLElement {
+  const details = el('details', 'journey__fold');
+  details.open = open;
+  details.append(el('summary', undefined, title), ...content);
+  return details;
 }
 
 /** The first steps: done ones ticked; one line once all are done. */
@@ -122,10 +134,20 @@ function firstSteps(journey: Journey): HTMLElement[] {
     list.append(item);
   }
   return [
-    el('h3', undefined, journeyText('firstSteps', { done, total: TASKS.length })),
-    el('p', 'settings__hint', journeyText('firstStepsHow')),
-    list,
+    fold(
+      journeyText('firstSteps', { done, total: TASKS.length }),
+      true,
+      el('p', 'settings__hint', journeyText('firstStepsHow')),
+      list,
+    ),
   ];
+}
+
+/** "not yet" on its own line under a badge's name (a comma for screen readers). */
+function notYet(): HTMLElement {
+  const span = el('span', 'journey__not-yet');
+  span.append(hiddenText(', '), journeyText('notYet'));
+  return span;
 }
 
 let dialog: HTMLDialogElement | undefined;
@@ -162,15 +184,20 @@ function fill(body: HTMLElement) {
   const next = LEVELS[index + 1] as (typeof LEVELS)[number] | undefined;
   const top = index === LEVELS.length - 1;
 
-  const heading = el('p', 'journey__level');
-  heading.append(iconEl(level.emoji, 'journey__emoji'), ` ${levelName(level.id)}`);
+  // The hero: the emblem in a ring that fills up to the next level, the name and points.
+  const heading = el('div', 'journey__level');
+  const emblem = iconEl(level.emoji, 'journey__emoji');
+  emblem.style.setProperty('--journey-progress', String(next ? progressToNext(journey) : 1));
+  heading.append(emblem, el('span', 'journey__name', ` ${levelName(level.id)}`));
   const points = el(
     'p',
     'journey__points',
     counted('points', 'pointsOne', journey.points, 'points'),
   );
+  const hero = el('div', 'journey__hero');
+  hero.append(heading, points);
 
-  const parts: HTMLElement[] = [heading, points];
+  const parts: HTMLElement[] = [hero];
   if (next) {
     const progress = el('progress', 'journey__progress');
     progress.max = 100;
@@ -182,7 +209,16 @@ function fill(body: HTMLElement) {
   } else if (top) {
     parts.push(el('p', 'journey__next', journeyText('top')));
   }
-  parts.push(
+  const share = el('button', 'button journey__share', journeyText('share'));
+  share.type = 'button';
+  const status = el('p', 'settings__hint journey__status');
+  status.setAttribute('role', 'status');
+  share.addEventListener('click', () => void shareLevel(statusLine(status).say));
+  parts.push(share, status);
+
+  // The numbers as tiles.
+  const stats = el('div', 'journey__stats');
+  stats.append(
     el(
       'p',
       'journey__days',
@@ -192,7 +228,7 @@ function fill(body: HTMLElement) {
     ),
   );
   if (journey.streak > 0) {
-    parts.push(
+    stats.append(
       el(
         'p',
         'journey__streak',
@@ -202,20 +238,21 @@ function fill(body: HTMLElement) {
       ),
     );
   }
-  parts.push(
+  stats.append(
     el(
       'p',
       'journey__explored',
       exploredText(journey.areas.length, journey.countries.length, journey.continents.length),
     ),
   );
+  parts.push(stats);
 
   const badges = el('ul', 'journey__badges');
   for (const [id, emoji] of BADGES) {
     const earned = journey.badges.includes(id);
     const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
     item.append(iconEl(emoji, 'journey__badge-icon'), ` ${journeyText(id)}`);
-    if (!earned) item.append(el('span', 'journey__not-yet', ` · ${journeyText('notYet')}`));
+    if (!earned) item.append(notYet());
     badges.append(item);
   }
   // Secret badges: only the ones found are named.
@@ -230,15 +267,9 @@ function fill(body: HTMLElement) {
     badges.append(item);
   }
   const secretsLeft = SECRETS.filter((secret) => !journey.badges.includes(secret)).length;
-  const share = el('button', 'button journey__share', journeyText('share'));
-  share.type = 'button';
-  const status = el('p', 'settings__hint journey__status');
-  status.setAttribute('role', 'status');
-  share.addEventListener('click', () => void shareLevel(statusLine(status).say));
-  parts.push(share, status, ...firstSteps(journey));
-  parts.push(...beenThere(journey));
+  const earned = BADGES.filter(([id]) => journey.badges.includes(id)).length;
   parts.push(
-    el('h3', undefined, journeyText('badges')),
+    el('h3', undefined, `${journeyText('badges')} · ${earned}/${BADGES.length}`),
     badges,
     ...(secretsLeft > 0
       ? [
@@ -251,6 +282,8 @@ function fill(body: HTMLElement) {
           ),
         ]
       : []),
+    ...beenThere(journey),
+    ...firstSteps(journey),
     ...allLevels(journey),
     el('p', 'settings__hint', journeyText('how')),
     el('p', 'settings__hint', journeyText('device')),
@@ -266,12 +299,24 @@ function beenThere(journey: Journey): HTMLElement[] {
     const earned = journey.badges.includes(id);
     const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
     item.append(iconEl('📍', 'journey__badge-icon'), ` ${journeyText(id)}`);
-    if (!earned) item.append(el('span', 'journey__not-yet', ` · ${journeyText('notYet')}`));
+    if (!earned) item.append(notYet());
     badges.append(item);
   }
+  const checkin = el('button', 'button journey__checkin', journeyText('checkinNow'));
+  checkin.type = 'button';
+  checkin.addEventListener('click', () => {
+    const now = weather();
+    dialog?.close();
+    void import('./checkin').then(
+      ({ openCheckin }) => openCheckin(now),
+      () => undefined,
+    );
+  });
   const parts: HTMLElement[] = [
     el('h3', undefined, journeyText('beenThere')),
     el('p', 'journey__squares', counted('squaresCount', 'squaresCountOne', count)),
+    checkin,
+    badges,
   ];
   if (count > 0) {
     const share = el('button', 'button journey__share-squares', journeyText('shareSquares'));
@@ -294,21 +339,11 @@ function beenThere(journey: Journey): HTMLElement[] {
       )
         fill(dialog!.querySelector<HTMLElement>('.journey__body')!);
     });
-    parts.push(share, status, remove);
+    const row = el('div', 'journey__here-actions');
+    row.append(share, remove);
+    parts.push(row, status);
   }
-  const checkin = el('button', 'button journey__checkin', journeyText('checkinNow'));
-  checkin.type = 'button';
-  checkin.addEventListener('click', () => {
-    const now = weather();
-    dialog?.close();
-    void import('./checkin').then(
-      ({ openCheckin }) => openCheckin(now),
-      () => undefined,
-    );
-  });
   parts.push(
-    checkin,
-    badges,
     el('p', 'settings__hint', journeyText('hereHow')),
     el('p', 'settings__hint', journeyText('layersHint')),
     el('p', 'settings__hint', journeyText('hereHonour')),

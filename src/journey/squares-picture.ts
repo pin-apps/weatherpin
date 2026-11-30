@@ -9,10 +9,18 @@
 import { sharePicture } from '../share-picture';
 import type { Forecast } from '../weather/api';
 import { savedJourney } from './award';
+import { LEVELS, levelIndex } from './levels';
 import { KIND_COLOUR } from './squares-layer';
-import { HERE_BADGES, squareAt, squareBounds, type Bounds } from './squares';
+import {
+  HERE_BADGES,
+  MULTIPLIER,
+  SQUARE_POINTS,
+  squareAt,
+  squareBounds,
+  type Bounds,
+} from './squares';
 import { savedSquares } from './squares-store';
-import { counted, journeyText, type TextName } from './texts';
+import { counted, journeyText, levelName, type TextName } from './texts';
 
 const TILE = 256;
 const MAX_ZOOM = 16;
@@ -53,6 +61,29 @@ function extent(all: Bounds[]): Bounds {
     north: Math.max(...all.map((b) => b.north)) + pad,
     west: Math.min(...all.map((b) => b.west)) - pad * 2,
     east: Math.max(...all.map((b) => b.east)) + pad * 2,
+  };
+}
+
+/**
+ * "12 squares: 36 points" and "⛈️ Storm: 413 points in total": the squares'
+ * own share apart from the level's points (days of use, places, badges…), so
+ * a big total doesn't read as one check-in's. Each square's points are 3 × its
+ * weather's multiplier (top-ups add up to that).
+ */
+export function squaresTally(): { squares: string; total: string } {
+  const all = [...savedSquares().values()];
+  const points = all.reduce((sum, kind) => sum + SQUARE_POINTS * MULTIPLIER[kind], 0);
+  const journey = savedJourney();
+  const level = LEVELS[levelIndex(journey)];
+  return {
+    squares: journeyText('squaresTally', {
+      squares: counted('squaresPlain', 'squaresPlainOne', all.length),
+      points: counted('points', 'pointsOne', points, 'points'),
+    }),
+    total: journeyText('levelTotal', {
+      level: `${level.emoji} ${levelName(level.id)}`,
+      points: counted('points', 'pointsOne', journey.points, 'points'),
+    }),
   };
 }
 
@@ -135,11 +166,12 @@ export async function drawSquaresPicture(forecast?: Forecast, focus?: Focus): Pr
   const badges = HERE_BADGES.filter((id) => journey.badges.includes(id)).map((id) =>
     journeyText(id as TextName),
   );
+  const tally = squaresTally();
   if (focus)
     return drawSquaresCard({
       heading: focus.heading,
       summary: focus.summary,
-      badges: focus.line,
+      lines: [focus.line, `${tally.squares} · ${tally.total}`],
       tiles,
       squares: shapes,
       highlight,
@@ -147,11 +179,8 @@ export async function drawSquaresPicture(forecast?: Forecast, focus?: Focus): Pr
     });
   return drawSquaresCard({
     heading: journeyText('squaresHeading'),
-    summary: journeyText('squaresPicture', {
-      squares: counted('squaresPlain', 'squaresPlainOne', squares.length),
-      points: counted('points', 'pointsOne', journey.points, 'points'),
-    }),
-    badges: badges.length > 0 ? `🏅 ${badges.join(' · ')}` : '',
+    summary: tally.squares,
+    lines: [tally.total, badges.length > 0 ? `🏅 ${badges.join(' · ')}` : ''],
     tiles,
     squares: shapes,
     forecast,

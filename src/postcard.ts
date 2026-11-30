@@ -200,10 +200,10 @@ export function drawLevelCard(card: LevelCard): Promise<Blob> {
 export interface SquaresCard {
   /** "My Weatherpin squares" */
   heading: string;
-  /** "12 squares · 412 points" */
+  /** "12 squares: 36 points" or "+6 points: your square no. 12" */
   summary: string;
-  /** "🏅 Out in thunder · Out in fog", or empty. */
-  badges: string;
+  /** Up to two smaller lines under it (the level's total, badges, the weather). */
+  lines: string[];
   /** Map tiles and squares, in pixels inside SQUARES_MAP (null tile: not loaded). */
   tiles: { image: CanvasImageSource; x: number; y: number }[];
   squares: { x: number; y: number; width: number; height: number; colour: string }[];
@@ -301,8 +301,12 @@ export function drawSquaresCard(card: SquaresCard): Promise<Blob> {
       fittingSize(ctx, card.summary, width, 44, 28, 700),
       700,
     );
-    if (card.badges)
-      text(ctx, card.badges, PAD, band + 124, fittingSize(ctx, card.badges, width, 34, 22, 400));
+    card.lines
+      .filter(Boolean)
+      .slice(0, 2)
+      .forEach((line, i) =>
+        text(ctx, line, PAD, band + 124 + i * 50, fittingSize(ctx, line, width, 34, 22, 400)),
+      );
     text(ctx, `📍 ${APP_ADDRESS}`, SIZE - PAD, SIZE - PAD + 20, 36, 700, 'right');
   });
 }

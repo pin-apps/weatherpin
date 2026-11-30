@@ -160,7 +160,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Shard 1 of a quick run takes 12–14 min on a normal day (2026-11-30);
+    # slow runners pushed it past 15 twice in one evening.
+    timeout-minutes: 20
     permissions:
       contents: read
     # Playwright's own image: Chromium, WebKit and every Linux library they

@@ -44,8 +44,6 @@ export interface SearchHandlers {
   onSelectSanta(): void;
   /** "Random place" under the favourites (or alone, with none). */
   onRandomPlace(): void;
-  /** "Temperature quiz", next to Random place. */
-  onQuiz(): void;
 }
 
 /** One row in the suggestion list, from a search or from favourites. */
@@ -65,8 +63,7 @@ export function setUpSearch(root: HTMLElement, handlers: SearchHandlers): void {
   const list = root.querySelector<HTMLUListElement>('.search__results')!;
   const editButton = root.querySelector<HTMLButtonElement>('.search__edit')!;
   const randomButton = root.querySelector<HTMLButtonElement>('.search__random')!;
-  const quizButton = root.querySelector<HTMLButtonElement>('.search__quiz')!;
-  const popupButtons: (Element | null)[] = [editButton, randomButton, quizButton];
+  const popupButtons: (Element | null)[] = [editButton, randomButton];
   const message = root.querySelector<HTMLElement>('.search__message')!;
   // Screen-reader-only announcements, e.g. "3 places found".
   const status = root.querySelector<HTMLElement>('.search__status')!;
@@ -83,7 +80,6 @@ export function setUpSearch(root: HTMLElement, handlers: SearchHandlers): void {
     editButton.hidden = !open || !emptyBox || !hasItems;
     // Offered with an empty box, also when there are no favourites.
     randomButton.hidden = !open || !emptyBox;
-    quizButton.hidden = randomButton.hidden;
     popup.hidden = list.hidden && randomButton.hidden;
     // The list (the combobox's own part) is what "expanded" is about.
     input.setAttribute('aria-expanded', String(!list.hidden));
@@ -343,7 +339,7 @@ export function setUpSearch(root: HTMLElement, handlers: SearchHandlers): void {
   input.addEventListener('blur', (event) => {
     if (!popupButtons.includes(event.relatedTarget as Element | null)) setOpen(false);
   });
-  for (const button of [editButton, randomButton, quizButton]) {
+  for (const button of [editButton, randomButton]) {
     button.addEventListener('blur', (event) => {
       const next = event.relatedTarget as Element | null;
       if (next !== input && !popupButtons.includes(next)) setOpen(false);
@@ -365,13 +361,6 @@ export function setUpSearch(root: HTMLElement, handlers: SearchHandlers): void {
     closeList();
     if (COARSE_POINTER.matches) input.blur();
     handlers.onRandomPlace();
-  });
-
-  quizButton.addEventListener('click', () => {
-    input.value = '';
-    closeList();
-    if (COARSE_POINTER.matches) input.blur();
-    handlers.onQuiz();
   });
 
   // Keep an open favourites list up to date when a star is toggled.

@@ -629,8 +629,7 @@ body:has(.quiz[open]) {
 }
 
 .search__edit,
-.search__random,
-.search__quiz {
+.search__random {
   flex: none;
   /* Laid out like the list's rows, so their texts line up. */
   display: flex;
@@ -649,14 +648,12 @@ body:has(.quiz[open]) {
 }
 
 .search__edit:hover,
-.search__random:hover,
-.search__quiz:hover {
+.search__random:hover {
   background: var(--color-bg);
 }
 
 .search__edit:focus-visible,
-.search__random:focus-visible,
-.search__quiz:focus-visible {
+.search__random:focus-visible {
   outline-offset: -3px;
 }
 
@@ -686,7 +683,6 @@ body:has(.quiz[open]) {
 .search__results[hidden],
 .search__edit[hidden],
 .search__random[hidden],
-.search__quiz[hidden],
 .search__message[hidden] {
   display: none;
 }
@@ -2627,7 +2623,7 @@ body:has(.quiz[open]) {
   font-family: 'Courier New', Courier, monospace;
 }
 
-:root[data-skin='nineties'] :is(.button, .toolbar__button, .search__quiz, .locate) {
+:root[data-skin='nineties'] :is(.button, .toolbar__button, .locate) {
   border: none;
   border-radius: 0;
   box-shadow: var(--bevel);

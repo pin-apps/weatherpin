@@ -10,6 +10,7 @@ import {
   chooseUnit,
   expect,
   openApp,
+  placeAction,
   overlappingPairs,
   test,
   visibleBoxes,
@@ -69,10 +70,15 @@ async function playDaily(page: Page, value = 6) {
 }
 
 test.describe('temperature quiz', () => {
-  test('from the button under the search box', async ({ page }) => {
+  test('from ⋯ → Games, not under the search box', async ({ page }) => {
     await openApp(page);
     await page.locator('#search-input').focus();
-    await page.getByRole('button', { name: 'Temperature quiz' }).click();
+    await expect(page.getByRole('button', { name: 'Random place' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Temperature quiz' })).toHaveCount(0);
+    await page.locator('#search-input').fill('Oslo');
+    await page.getByRole('option').first().click();
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await placeAction(page, 'Temperature quiz');
     await expect(quiz(page)).toBeVisible();
     await expect(quiz(page)).toContainText("Today's quiz #15: guess today's high at 5 places.");
   });

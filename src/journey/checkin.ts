@@ -22,6 +22,7 @@ import { describeWeather } from '../weather/wmo';
 import { savedJourney } from './award';
 import { noteJourney } from './chip';
 import { drawSquares } from './squares-layer';
+import { squaresTally } from './squares-picture';
 import {
   canTopUp,
   distanceKm,
@@ -235,8 +236,17 @@ function doneStep(here: Here, forecast: Forecast, place: PickedPoint) {
     return;
   }
   const badges = newBadges(weather, result.count);
-  if (result.points > 0 || badges.length > 0)
-    noteJourney({ kind: 'checkin', points: result.points, badges });
+  // The totals under the points, once they're saved: the level counts more
+  // than squares, so a big total isn't read as this check-in's.
+  const tally = el('p', 'checkin__tally');
+  const saving =
+    result.points > 0 || badges.length > 0
+      ? noteJourney({ kind: 'checkin', points: result.points, badges })
+      : Promise.resolve();
+  void saving.then(() => {
+    const { squares, total } = squaresTally();
+    tally.textContent = `${squares} · ${total}`;
+  });
 
   const share = button(`📸 ${t('Share')}`);
   const squares = button(journeyText('showSquares'), true);
@@ -272,6 +282,7 @@ function doneStep(here: Here, forecast: Forecast, place: PickedPoint) {
     ...badges.map((id) =>
       el('p', undefined, journeyText('hereBadge', { badge: journeyText(id as TextName) })),
     ),
+    tally,
     ...(first ? [el('p', 'checkin__note', journeyText('hereHonour'))] : []),
     actions(squares, share, close),
     status,

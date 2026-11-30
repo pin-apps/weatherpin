@@ -62,6 +62,10 @@ test.describe('I was here', () => {
     await card(page).getByRole('button', { name: 'Record this square' }).click();
     await expect(card(page)).toContainText('+6 points: your square no. 1, weather ×2');
     await expect(card(page)).toContainText('Honour system');
+    // The totals apart from this check-in's points: the squares' own and the level's.
+    await expect(card(page).locator('.checkin__tally')).toHaveText(
+      /^1 square: 6 points · .+: \d+ points in total$/,
+    );
     expect(await savedSquares(page)).toEqual({
       version: 1,
       squares: { [squareAt(HOME.latitude, HOME.longitude)]: 'r' },

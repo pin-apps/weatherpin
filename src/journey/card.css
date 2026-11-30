@@ -1,0 +1,249 @@
+/* "Your weather journey" (journey/card.ts, loaded with it), in the Settings
+   dialog's look: the level as a hero with its emblem in a ring that fills
+   up to the next level, the numbers as tiles, badges as tiles (greyed until
+   earned), the long lists folded. */
+
+/* Registered so the ring's fill can animate from empty when the card opens. */
+@property --journey-fill {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.journey__hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* The emoji and the name are grid items of the hero (the name stays one
+   element for its text). */
+.journey__level {
+  display: contents;
+}
+
+.journey__emoji {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  font-size: 2.5rem;
+  background:
+    radial-gradient(var(--color-surface) 0 62%, transparent 63%),
+    conic-gradient(
+      var(--color-accent) calc(var(--journey-fill) * 1turn),
+      color-mix(in srgb, var(--color-text-muted) 22%, transparent) 0
+    );
+  --journey-fill: var(--journey-progress, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey__emoji {
+    animation: journey-fill 0.9s ease-out both;
+  }
+}
+
+@keyframes journey-fill {
+  from {
+    --journey-fill: 0;
+  }
+}
+
+.journey__name {
+  align-self: end;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.journey__points {
+  align-self: start;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.journey__progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-top: 16px;
+  accent-color: var(--color-accent);
+}
+
+.journey__next {
+  margin: 8px 0 0;
+}
+
+.journey__share {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+/* Days, streak, explored, squares: small tiles, two to a row. */
+.journey__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.journey__stats > p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  font-weight: 600;
+}
+
+.journey__stats > .journey__explored {
+  grid-column: 1 / -1;
+}
+
+.journey__badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The emoji beside the name, "not yet" under the name. */
+.journey__badge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.journey__badge.is-earned {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  font-weight: 600;
+}
+
+.journey__badge-icon {
+  font-size: 1.4rem;
+}
+
+/* Badges still to find: the emoji greyed, the words still readable. */
+.journey__badge:not(.is-earned) .journey__badge-icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.journey__not-yet {
+  grid-column: 2;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* First steps and all levels fold away: the summary reads as a heading. */
+.journey__fold {
+  margin-top: 20px;
+}
+
+.journey__fold > summary {
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* All levels: reached ones ticked, the current one highlighted. */
+.journey__levels {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey__level-row {
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.journey__level-row.is-reached .journey__task-mark {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.journey__level-row.is-current {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* First steps: ✓ done, ○ still to try. */
+.journey__tasks {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey__task {
+  padding: 2px 0;
+}
+
+.journey__task-mark {
+  display: inline-block;
+  width: 1.2em;
+  color: var(--color-text-muted);
+}
+
+.journey__task.is-done .journey__task-mark {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.journey__squares {
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.journey__checkin {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+/* "Been there": the squares' buttons in a wrapping row. */
+.journey__here-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* "New level: ☁️ Cloud!" for a few seconds, under the search box. */
+.journey-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 1200;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  font-weight: 600;
+  /* It never gets in the way of a tap. */
+  pointer-events: none;
+}
+
+.journey-toast:empty {
+  display: none;
+}

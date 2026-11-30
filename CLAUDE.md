@@ -279,7 +279,12 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   secret badges for the easter eggs (sauna, Santa, a weather record place;
   named only once found, `weatherpin:secret` from `panel.ts`); never goes
   down; back after 30+ days: "resting" toast, streak from 1),
-  `card.ts` ("Your weather journey" dialog and the level-up toast; "📸
+  `card.ts` + `card.css` (both on demand: "Your weather journey" dialog
+  and the level-up toast; the level as a hero, its emblem in a ring that
+  fills to the next level (animated unless reduced motion), days/streak/
+  explored as tiles, badges as tiles with an earned/total count, "Been
+  there" with "📍 Check in now" first, First steps and All levels folded
+  (`<details>`); "📸
   Share my level": a 1080×1080 picture, `drawLevelCard` in `postcard.ts`,
   headed "My Weatherpin level", with the level's emblem and ring, points, badges, what's explored and
   the weather of the place shown now and the next 3 days; share sheet or
@@ -305,7 +310,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   0.009°, columns about as wide; `"row:col"`): a new square 3 points × the
   weather (×2 rain, snow, gusts ≥ 15 m/s, ≤ −15 °C, ≥ 30 °C; ×3 thunder),
   each square once, back in harsher weather tops it up; no daily limit;
-  been-there badges (`{ kind: 'checkin' }` in `award.ts`). "📸 Share my squares" (levels card): a 1080×1080 picture, the squares on
+  been-there badges (`{ kind: 'checkin' }` in `award.ts`). Both pictures and the Done step show "12 squares: 36
+  points · ⛈️ Storm: 413 points in total" (`squaresTally()`: each square 3 ×
+  its weather), so the level's total isn't read as one check-in's. "📸 Share my squares" (levels card): a 1080×1080 picture, the squares on
   an OSM map (a few standard tiles per press, CORS allowed, credited on
   it; plain background offline). "My squares" in
   the map layers menu (canvas, no requests, not kept on). Saved as

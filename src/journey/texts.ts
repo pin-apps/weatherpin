@@ -501,17 +501,23 @@ const TEXTS = {
     sv: '📸 Dela mina rutor',
     nb: '📸 Del rutene mine',
   },
+  squaresTally: {
+    en: '{squares}: {points}',
+    fi: '{squares}: {points}',
+    sv: '{squares}: {points}',
+    nb: '{squares}: {points}',
+  },
+  levelTotal: {
+    en: '{level}: {points} in total',
+    fi: '{level}: yhteensä {points}',
+    sv: '{level}: {points} totalt',
+    nb: '{level}: {points} totalt',
+  },
   squaresHeading: {
     en: 'My Weatherpin squares',
     fi: 'Weatherpin-ruutuni',
     sv: 'Mina Weatherpin-rutor',
     nb: 'Weatherpin-rutene mine',
-  },
-  squaresPicture: {
-    en: '{squares} · {points}',
-    fi: '{squares} · {points}',
-    sv: '{squares} · {points}',
-    nb: '{squares} · {points}',
   },
   squaresPlain: {
     en: '{count} squares',

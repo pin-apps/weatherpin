@@ -11,9 +11,9 @@ export type { JourneyEvent };
 
 let refresh = () => {};
 
-/** Counts something towards the level (award.ts, on demand), then redraws. */
-export function noteJourney(event: JourneyEvent): void {
-  void import('./award')
+/** Counts something towards the level (award.ts, on demand), then redraws; resolves once saved. */
+export function noteJourney(event: JourneyEvent): Promise<void> {
+  return import('./award')
     .then(({ award }) => {
       const news = award(event);
       refresh();

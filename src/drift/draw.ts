@@ -15,7 +15,18 @@ export interface Colours {
   skid: string;
   gate: string;
   ink: string;
+  /** A thin edge round the car (a white or black car on the track). */
+  outline?: string;
 }
+
+/** The garage's paints (car.ts `CAR_COLOURS`; 'theme' is the app's accent). */
+export const PAINT: Record<string, string> = {
+  red: '#d62828',
+  yellow: '#f2c200',
+  green: '#2a9d4b',
+  white: '#f7f7f7',
+  black: '#1c1c1c',
+};
 
 /** The weather around the track: night, fog and the wind. */
 export interface Scene {
@@ -233,6 +244,11 @@ function drawCar(
   context.rotate(world.heading);
   context.fillStyle = colours.car;
   context.fillRect(-length / 2, -width / 2, length, width);
+  if (colours.outline) {
+    context.lineWidth = 1;
+    context.strokeStyle = colours.outline;
+    context.strokeRect(-length / 2, -width / 2, length, width);
+  }
   // Windscreen towards the front, headlights at it.
   context.fillStyle = colours.glass;
   context.fillRect(length * 0.08, -width / 2 + 2, length * 0.18, width - 4);
@@ -317,7 +333,7 @@ function drawDarkness(context: CanvasRenderingContext2D, world: World, scene: Sc
   };
   if (scene.night) {
     // The headlights: a soft wedge ahead, shorter in fog.
-    const reach = scene.fog ? 140 : 240;
+    const reach = (scene.fog ? 140 : 240) * world.stats.nightView;
     const gradient = layer.createRadialGradient(world.x, world.y, 10, world.x, world.y, reach);
     gradient.addColorStop(0, 'rgb(0 0 0 / 100%)');
     gradient.addColorStop(1, 'rgb(0 0 0 / 0%)');
@@ -327,9 +343,9 @@ function drawDarkness(context: CanvasRenderingContext2D, world: World, scene: Sc
     layer.arc(world.x, world.y, reach, world.heading - 0.6, world.heading + 0.6);
     layer.closePath();
     layer.fill();
-    glow(scene.fog ? 55 : 60);
+    glow((scene.fog ? 55 : 60) * (scene.fog ? world.stats.fogView : 1));
   } else {
-    glow(140);
+    glow(140 * world.stats.fogView);
   }
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -389,5 +405,44 @@ function drawWindsock(context: CanvasRenderingContext2D, scene: Scene, motion: b
     context.closePath();
     context.fill();
   }
+  context.restore();
+}
+
+/**
+ * The garage's picture of the car: big, in its paint, with the name on its
+ * side. Drawn on its own small canvas (`width` × `height` in CSS pixels).
+ */
+export function drawCarPreview(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  colours: Colours,
+  door: string,
+): void {
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = colours.track;
+  context.fillRect(0, 0, width, height);
+  const scale = Math.min(width / (CAR_RADIUS * 3), height / (CAR_RADIUS * 2));
+  context.save();
+  context.translate(width / 2, height / 2);
+  context.scale(scale, scale);
+  drawCar(
+    context,
+    { x: 0, y: 0, heading: 0 },
+    { ...colours, outline: colours.outline && colours.ink },
+  );
+  context.restore();
+  if (!door) return;
+  context.save();
+  context.font = `700 ${Math.round(scale * 4)}px system-ui, sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.lineWidth = Math.max(2, scale * 0.6);
+  context.strokeStyle = 'rgb(0 0 0 / 55%)';
+  context.fillStyle = '#ffffff';
+  // On the body behind the windscreen.
+  const x = width / 2 - scale * 5;
+  context.strokeText(door, x, height / 2, scale * 13);
+  context.fillText(door, x, height / 2, scale * 13);
   context.restore();
 }

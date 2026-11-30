@@ -10,7 +10,7 @@
 import type { Surface } from './physics';
 
 export const TYRES = ['allSeason', 'summer', 'studded', 'slicks'] as const;
-export const ENGINES = ['medium', 'small', 'big'] as const;
+export const ENGINES = ['medium', 'small', 'big', 'electric'] as const;
 export const DRIVES = ['rear', 'front', 'awd'] as const;
 export const BODIES = ['coupe', 'hatch', 'estate'] as const;
 export const STEERINGS = ['normal', 'quick', 'slow'] as const;
@@ -98,7 +98,7 @@ export const STANDARD_STATS: CarStats = {
   fogView: 1,
 };
 
-/** The weather the car drives in (from the forecast already loaded). */
+/** The air where the car drives (from the forecast already loaded). */
 export interface Air {
   /** °C now. */
   temperature?: number;
@@ -144,8 +144,30 @@ export function airPower(air: Air): number {
   return clamp(density, 0.88, 1.08);
 }
 
+/** The weather a build drives in: the temperature, and the engine's air. */
+export interface Weather {
+  /** °C now (tyres by temperature). */
+  temperature?: number;
+  /** `airPower()` there: 1 when not known. */
+  power?: number;
+}
+
+/**
+ * A cold battery gives less power (said to be noticeable below about
+ * +5 °C): down to 85 % at −20 °C and colder; 1 when the weather isn't known.
+ */
+export function batteryPower(temperature: number | undefined): number {
+  if (temperature === undefined) return 1;
+  return 1 - 0.15 * clamp((5 - temperature) / 25, 0, 1);
+}
+
+/** The engine's power here: the air for fuel engines, the cold for a battery. */
+export function enginePower(car: Car, weather: Weather): number {
+  return car.engine === 'electric' ? batteryPower(weather.temperature) : (weather.power ?? 1);
+}
+
 /** The numbers a build drives with in this weather. */
-export function carStats(car: Car, air: Air = {}): CarStats {
+export function carStats(car: Car, weather: Weather = {}): CarStats {
   let grip = 1;
   let accel = 1;
   let maxSpeed = 1;
@@ -168,6 +190,13 @@ export function carStats(car: Car, air: Air = {}): CarStats {
       accel *= 1.25;
       maxSpeed *= 1.08;
       grip *= 0.95;
+      break;
+    case 'electric':
+      // Instant pull; the heavy battery steadies it in wind but slides wide.
+      accel *= 1.35;
+      maxSpeed *= 0.97;
+      grip *= 0.94;
+      wind *= 0.8;
       break;
   }
   switch (car.drive) {
@@ -225,12 +254,12 @@ export function carStats(car: Car, air: Air = {}): CarStats {
   }
   if (car.tyres === 'slicks') puddleGrip = 0.2;
 
-  // The air: all of it to the pull, a little to the top speed.
-  const power = airPower(air);
+  // The air (or a cold battery): all of it to the pull, a little to the top speed.
+  const power = enginePower(car, weather);
   accel *= power;
   maxSpeed *= 1 + (power - 1) * 0.3;
 
-  const warmth = tyreWarmth(car.tyres, air.temperature);
+  const warmth = tyreWarmth(car.tyres, weather.temperature);
   const roadGrip = {} as Record<Surface, number>;
   for (const road of ROADS) {
     roadGrip[road] = BASE_GRIP[road] * TYRE_GRIP[car.tyres][road] * warmth * grip;

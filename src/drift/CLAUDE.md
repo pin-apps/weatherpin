@@ -37,3 +37,19 @@ only when working here. The root file's rules still apply.
   and are drawn over the track; a windsock shows the wind (not in a
   friend's link: day and clear).
   Texts side by side in `texts.ts`
+- The garage (`car.ts`, 2026-11-30, the user's design): optional ("Drive"
+  uses the standard car, exactly the pre-garage car: a test replays
+  recorded runs), all parts open, each a trade-off, no score bonuses (a
+  build changes the score only through driving). Parts: tyres (all-season,
+  summer, studded, slicks), engine (medium, small, big, electric), drive,
+  body, steering, spoiler, lights; colour and a name on the door (looks).
+  The weather: tyres by temperature (summer below ~+7 °C, studs soft in
+  heat), wind vs body weight, engine power from the air's density
+  (`airPower`: temperature, `surface_pressure` or elevation; −12…+8 %),
+  a cold battery for electric (`batteryPower`), lights' reach at night/in
+  fog. `carStats()` gives `physics.ts` its numbers (`world.stats`). Facts
+  worded as rules of thumb, "A game, not driving advice" note (and in
+  About); no "suggest a car" button (user: everyone builds). Saved in
+  `nordic-weather:drift` (`car` code, `door`, `bestCar` per road); links
+  version 4 carry the car and the air (older: standard car, power 1).
+  Numbers are starting points: the user tunes them on the iPhone.

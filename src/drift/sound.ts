@@ -92,13 +92,21 @@ export async function setSound(wanted: boolean): Promise<void> {
   }
 }
 
-/** Engine and tyres for this frame. */
-export function soundFrame(speed: number, driftAngle: number, drifting: boolean, running: boolean) {
+/** Engine and tyres for this frame; an electric car whines instead of humming. */
+export function soundFrame(
+  speed: number,
+  driftAngle: number,
+  drifting: boolean,
+  running: boolean,
+  electric = false,
+) {
   const v = live();
   if (!v) return;
   const t = v.context.currentTime;
-  v.engineGain.gain.setTargetAtTime(running ? 0.05 : 0, t, 0.05);
-  v.engine.frequency.setTargetAtTime(55 + speed * 45, t, 0.08);
+  const type: OscillatorType = electric ? 'sine' : 'sawtooth';
+  if (v.engine.type !== type) v.engine.type = type;
+  v.engineGain.gain.setTargetAtTime(running ? (electric ? 0.035 : 0.05) : 0, t, 0.05);
+  v.engine.frequency.setTargetAtTime(electric ? 200 + speed * 85 : 55 + speed * 45, t, 0.08);
   const squeal = running && drifting ? Math.min(0.12, (driftAngle / 1.2) * 0.12) : 0;
   v.squealGain.gain.setTargetAtTime(squeal, t, 0.04);
 }

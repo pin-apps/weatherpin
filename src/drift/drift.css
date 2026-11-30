@@ -155,3 +155,118 @@
     grid-column: 2;
   }
 }
+
+/* The garage (🔧): the parts as rows of toggle buttons, the car's picture,
+   the game-only note. It takes the card's place until "Drive this car". */
+.drift__garage-title {
+  margin: 8px 0 0;
+  font-size: 1.125rem;
+}
+
+.drift__preview {
+  display: block;
+  width: min(100%, 20rem);
+  margin: 8px auto 0;
+  border-radius: var(--radius);
+}
+
+.drift__car-summary {
+  text-align: center;
+  font-weight: 600;
+}
+
+.drift__part {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.drift__body .drift__part-name {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.drift__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drift__option {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.drift__option[aria-pressed='true'] {
+  padding: 5px 11px;
+  border: 2px solid var(--color-accent);
+  font-weight: 600;
+}
+
+.drift__body .drift__part-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.drift__swatch {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.drift__swatch[aria-pressed='true'] {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The paints as in draw.ts PAINT; 'theme' is the app's accent. */
+.drift__swatch--theme {
+  background: var(--color-accent);
+}
+.drift__swatch--red {
+  background: #d62828;
+}
+.drift__swatch--yellow {
+  background: #f2c200;
+}
+.drift__swatch--green {
+  background: #2a9d4b;
+}
+.drift__swatch--white {
+  background: #f7f7f7;
+}
+.drift__swatch--black {
+  background: #1c1c1c;
+}
+
+/* The card blocks text selection for steering; the name box needs it. */
+.drift__door {
+  box-sizing: border-box;
+  width: min(100%, 16rem);
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* "Drive this car": the way back to the track, the main button. */
+.drift__done {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}

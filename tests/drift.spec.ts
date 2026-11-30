@@ -6,6 +6,7 @@
 
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { STANDARD_CAR } from '../src/drift/car';
 import { forecastFixture } from './fixtures/forecast';
 import { expect, offScreen, placeAction, test, visibleBoxes } from './helpers';
 
@@ -103,7 +104,7 @@ test.describe('drift game', () => {
     await expect.poll(sharedData).toBeTruthy();
     const shared = (await sharedData())!;
     expect(shared.text).toMatch(
-      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=3\.\d{8}\.5991,1075\.rain\.46\.57\.225\.-\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
+      /^I drifted [\d,]+ pts on a wet road in Oslo, .?5 °C, on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#drift=4\.\d{8}\.5991,1075\.rain\.46\.57\.225\.-\.00000000\.\d{3,4}\.\d+\.[A-Za-z0-9_-]+\.Oslo$/,
     );
   });
 
@@ -171,6 +172,8 @@ test.describe('drift game', () => {
       windFrom: 270,
       night: true,
       fog: false,
+      power: 1,
+      car: STANDARD_CAR,
       score: 3420,
       path: [190, 360, -157, 190, 330, -157, 190, 300, -157],
       name: 'Tromsø',
@@ -237,6 +240,106 @@ test.describe('drift game', () => {
     await expect(page.locator('.drift__wind')).toHaveCount(0);
   });
 
+  test('the garage: build a car, kept for next time, back to standard', async ({ page }) => {
+    const savedDrift = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:drift') ?? '{}'));
+    await openDrift(page);
+    // Optional: the standard car until the garage is opened.
+    await expect(overlay(page)).toHaveText('Tap to start drifting');
+    await card(page).getByRole('button', { name: '🔧 Garage' }).click();
+    const garage = card(page);
+    await expect(garage.getByRole('heading', { name: 'Garage' })).toBeFocused();
+    // Today's conditions and the game-only note.
+    await expect(garage.locator('.drift__road').first()).toHaveText(/^Wet road, .?5 °C/);
+    await expect(garage).toContainText('A game, not driving advice.');
+    const tyres = garage.getByRole('group', { name: 'Tyres' });
+    await expect(tyres.getByRole('button', { name: 'All-season' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // Facts, in the units shown: summer tyres and about +7 °C.
+    await tyres.getByRole('button', { name: 'Summer' }).click();
+    await expect(garage.locator('.drift__part-hint').first()).toContainText('below about 7 °C');
+    await tyres.getByRole('button', { name: 'Studded winter' }).click();
+    await expect(tyres.getByRole('button', { name: 'Studded winter' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(tyres.getByRole('button', { name: 'All-season' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await garage
+      .getByRole('group', { name: 'Drive' })
+      .getByRole('button', { name: 'All-wheel' })
+      .click();
+    // An electric motor: the power line follows it (the air doesn't matter
+    // to a battery; at 5 °C it gives full power, so no line).
+    const engine = garage.getByRole('group', { name: 'Engine' });
+    await expect(garage.getByText(/^Air: \+\d+ % engine power$/)).toBeVisible();
+    await engine.getByRole('button', { name: 'Electric' }).click();
+    await expect(garage.getByText(/^Air: /)).toBeHidden();
+    await expect(garage.locator('.drift__part-hint').nth(1)).toContainText(
+      'less power in the cold',
+    );
+    await engine.getByRole('button', { name: 'Medium' }).click();
+    await garage
+      .getByRole('group', { name: 'Colour' })
+      .getByRole('button', { name: 'Red' })
+      .click();
+    const door = garage.getByLabel('Name on the door (optional)');
+    await door.fill('Kimi');
+    // The arrows move in the name box: no run starts behind the garage.
+    await door.press('ArrowLeft');
+    await expect(garage.locator('.drift__car-summary')).toHaveText(
+      'Your car: studded winter, all-wheel',
+    );
+    await garage.getByRole('button', { name: 'Drive this car' }).click();
+    await expect(overlay(page)).toHaveText('Tap to start drifting');
+    await expect(card(page).getByRole('button', { name: '🔧 Garage' })).toBeFocused();
+    expect(await savedDrift()).toMatchObject({ car: '20200001', door: 'Kimi' });
+
+    // Kept: the next time the garage shows this car.
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await openDrift(page);
+    await card(page).getByRole('button', { name: '🔧 Garage' }).click();
+    await expect(
+      card(page)
+        .getByRole('group', { name: 'Tyres' })
+        .getByRole('button', { name: 'Studded winter' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(card(page).getByLabel('Name on the door (optional)')).toHaveValue('Kimi');
+    await card(page).getByRole('button', { name: 'Reset to standard' }).click();
+    await expect(card(page).locator('.drift__car-summary')).toHaveText('Your car: standard car');
+    await card(page).getByRole('button', { name: 'Drive this car' }).click();
+    const saved = await savedDrift();
+    expect(saved.car).toBeUndefined();
+    expect(saved.door).toBe('Kimi');
+    expect(STANDARD_CAR.tyres).toBe('allSeason');
+  });
+
+  test('the garage fits the screen', { tag: '@layout' }, async ({ page }) => {
+    await openDrift(page);
+    await card(page).getByRole('button', { name: '🔧 Garage' }).click();
+    const garage = card(page);
+    await expect(garage.getByRole('heading', { name: 'Garage' })).toBeVisible();
+    const viewport = page.viewportSize()!;
+    // Every button a finger-sized target, nothing out to the side.
+    for (const button of await garage.locator('.drift__body button').all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    }
+    const overflow = await garage
+      .locator('.drift__body')
+      .evaluate((body) => body.scrollWidth - body.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    const preview = (await garage.locator('.drift__preview').boundingBox())!;
+    expect(preview.width).toBeGreaterThan(100);
+  });
+
   test('the card fits the screen', { tag: '@layout' }, async ({ page }) => {
     await openDrift(page);
     const boxes = await visibleBoxes(page, {
@@ -257,13 +360,19 @@ test.describe('drift game', () => {
     expect(track.width).toBeGreaterThanOrEqual(160);
   });
 
-  test('accessibility of the card', async ({ page }) => {
+  test('accessibility of the card and the garage', async ({ page }) => {
     await openDrift(page);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .include('#drift')
-      .analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    const scan = async () =>
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .include('#drift')
+          .analyze()
+      ).violations.map((v) => `${v.id}: ${v.help}`);
+    expect(await scan()).toEqual([]);
+    await card(page).getByRole('button', { name: '🔧 Garage' }).click();
+    await expect(card(page).getByRole('heading', { name: 'Garage' })).toBeVisible();
+    expect(await scan()).toEqual([]);
   });
 
   test.describe('in Finnish', () => {
@@ -278,6 +387,11 @@ test.describe('drift game', () => {
       await expect(page.locator('.drift__title-text')).toHaveText('Driftaa: Oslo');
       await expect(road(page)).toHaveText(/^Märkä tie, .?5 °C, pito 50 %$/);
       await expect(overlay(page)).toHaveText('Napauta ja aloita driftaus');
+      await page.getByRole('button', { name: '🔧 Varikko' }).click();
+      await expect(page.getByRole('heading', { name: 'Varikko' })).toBeVisible();
+      await expect(page.getByRole('group', { name: 'Renkaat' })).toBeVisible();
+      await expect(page.locator('#drift')).toContainText('Peli, ei ajo-ohje.');
+      await expect(page.locator('#drift')).not.toContainText('Tyres');
     });
   });
 });

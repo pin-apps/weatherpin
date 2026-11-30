@@ -206,3 +206,16 @@
   border-radius: 50%;
   background: #ffffff;
 }
+
+/* The sound switch beside ×: the same size, so the header keeps its height. */
+.balloon__sound {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -4px -8px auto;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}

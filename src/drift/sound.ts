@@ -5,6 +5,8 @@
 // on an iPhone it then plays even with the silent switch on, as a video
 // would: the player chose it. Tried in the drift lab (2026-11-28).
 
+import { noise, wakeAudio } from '../game-audio';
+
 interface Voices {
   context: AudioContext;
   master: GainNode;
@@ -15,17 +17,6 @@ interface Voices {
 
 let voices: Voices | undefined;
 let on = false;
-
-function noise(context: AudioContext, seconds: number): AudioBuffer {
-  const buffer = context.createBuffer(
-    1,
-    Math.ceil(context.sampleRate * seconds),
-    context.sampleRate,
-  );
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return buffer;
-}
 
 function setUp(): Voices {
   if (voices) return voices;
@@ -95,20 +86,7 @@ export async function setSound(wanted: boolean): Promise<void> {
     return;
   }
   try {
-    // iPhone: play like a video, not muted by the silent switch.
-    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = 'playback';
-  } catch {
-    // Older Safari: follows the silent switch.
-  }
-  try {
-    const v = setUp();
-    // The usual iPhone unlock: a silent sound inside the tap.
-    const source = v.context.createBufferSource();
-    source.buffer = v.context.createBuffer(1, 1, 22050);
-    source.connect(v.context.destination);
-    source.start(0);
-    await v.context.resume();
+    await wakeAudio(() => setUp().context);
   } catch {
     // No Web Audio: the game plays silent.
   }

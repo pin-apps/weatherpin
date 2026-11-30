@@ -231,6 +231,8 @@ const TEXTS = {
     sv: 'Skicka en egen från {place}',
     nb: 'Send en egen fra {place}',
   },
+  soundOn: { en: 'Sound on', fi: 'Äänet päällä', sv: 'Ljud på', nb: 'Lyd på' },
+  soundOff: { en: 'Sound off', fi: 'Äänet pois', sv: 'Ljud av', nb: 'Lyd av' },
 } satisfies Record<string, Texts>;
 
 export type TextName = keyof typeof TEXTS;

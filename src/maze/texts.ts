@@ -93,10 +93,10 @@ const TEXTS = {
     nb: '{seconds} s',
   },
   tapToStart: {
-    en: 'Tap to start: find the way out',
-    fi: 'Napauta ja aloita: etsi ulospääsy',
-    sv: 'Tryck för att börja: hitta ut',
-    nb: 'Trykk for å begynne: finn veien ut',
+    en: 'Tap to start: find the sun ☀️ (clouds are a bonus)',
+    fi: 'Napauta ja aloita: etsi aurinko ☀️ (pilvet ovat lisäpisteitä)',
+    sv: 'Tryck för att börja: hitta solen ☀️ (molnen ger bonus)',
+    nb: 'Trykk for å begynne: finn solen ☀️ (skyene gir bonus)',
   },
   again: {
     en: 'Tap to play again',
@@ -135,10 +135,10 @@ const TEXTS = {
     nb: 'Regnet på: 3 s tapt.',
   },
   hint: {
-    en: 'Find the glowing sun: it’s the way out. Clouds rain on you (3 s lost); clear them with the sun blaster. On a phone, hold and drag on the left to walk and turn, tap on the right to shoot. Keys: arrows or W A S D, Space to shoot.',
-    fi: 'Etsi hehkuva aurinko: se on ulospääsy. Pilvet sataa päällesi (3 s menee); selätä ne aurinkotykillä. Puhelimella pidä ja vedä vasemmalla kävelläksesi ja kääntyäksesi, napauta oikealla ampuaksesi. Näppäimet: nuolet tai W A S D, välilyönti ampuu.',
-    sv: 'Hitta den lysande solen: den är vägen ut. Moln regnar på dig (3 s förlorade); jaga bort dem med solkanonen. På en mobil, håll och dra till vänster för att gå och svänga, tryck till höger för att skjuta. Tangenter: pilar eller W A S D, mellanslag skjuter.',
-    nb: 'Finn den lysende solen: den er veien ut. Skyer regner på deg (3 s tapt); jag dem bort med solkanonen. På mobil, hold og dra til venstre for å gå og snu, trykk til høyre for å skyte. Taster: piler eller W A S D, mellomrom skyter.',
+    en: 'Find the glowing sun: it’s the way out, and the ☀️ arrow at the top points to it. Clouds are a bonus: clear them with the sun blaster (+100), or they rain on you (3 s lost). On a phone, hold and drag on the left to walk and turn, tap on the right to shoot. Keys: arrows or W A S D, Space to shoot.',
+    fi: 'Etsi hehkuva aurinko: se on ulospääsy, ja ylhäällä oleva ☀️-nuoli osoittaa sinne. Pilvet ovat lisäpisteitä: selätä ne aurinkotykillä (+100), tai ne sataa päällesi (3 s menee). Puhelimella pidä ja vedä vasemmalla kävelläksesi ja kääntyäksesi, napauta oikealla ampuaksesi. Näppäimet: nuolet tai W A S D, välilyönti ampuu.',
+    sv: 'Hitta den lysande solen: den är vägen ut, och ☀️-pilen högst upp pekar dit. Molnen ger bonus: jaga bort dem med solkanonen (+100), annars regnar de på dig (3 s förlorade). På en mobil, håll och dra till vänster för att gå och svänga, tryck till höger för att skjuta. Tangenter: pilar eller W A S D, mellanslag skjuter.',
+    nb: 'Finn den lysende solen: den er veien ut, og ☀️-pilen øverst peker dit. Skyene gir bonus: jag dem bort med solkanonen (+100), ellers regner de på deg (3 s tapt). På mobil, hold og dra til venstre for å gå og snu, trykk til høyre for å skyte. Taster: piler eller W A S D, mellomrom skyter.',
   },
   slowTurning: {
     en: 'Slow turning',

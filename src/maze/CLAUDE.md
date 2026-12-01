@@ -13,12 +13,13 @@ still apply.
 - `src/maze-button.ts` + `src/maze/`: "🌦️ Weather maze" (Beta) under ⋯ →
   Games (`panel-actions.ts`; the game, its CSS and texts load on the first
   tap): a modal card (`#maze` in `index.html`). `maze.ts`: the day's maze
-  from the UTC date (7×7 rooms = 15×15 tiles, some loops, the exit at the
+  from the UTC date (7×7 rooms = 15×15 tiles, 20 % loops, the exit at the
   farthest room, cloud places ≥ 6 tiles' walk from the start, puddle or
   snowdrift patches on ~20 % of the floor). `world.ts` (pure): walking at a
-  fixed 60 steps a second, sliding along walls, 60 s to get out (+500 and
-  10 a second left), 8 clouds that drift toward you when they see you
-  within 4 tiles and rain on you on contact (3 s lost, back home), the sun
+  fixed 60 steps a second, sliding along walls, 3 minutes to get out (+500
+  and 10 a second left; 1 minute was too hard: user feedback 2026-12-01),
+  6 slow clouds (a bonus, not the goal) that drift toward you when they
+  see you within 3 tiles and rain on you on contact (3 s lost, back home), the sun
   blaster (a shot every 18 steps; a hit: the cloud turns to sunshine,
   +100), the ground (puddles and ice slide, snowdrifts slow), the wind
   blowing shots, a slower turn option against motion sickness (kept while
@@ -28,7 +29,8 @@ still apply.
   `draw.ts`: 320 × 240, a wall strip per 2 px, shaded into fog or the dark;
   clouds (friendly faces), sunshine, shots, patches and the exit (a glowing
   sun) as pictures hidden behind nearer walls; rain or snow, soft
-  lightning (none with reduced motion), the blaster, the thumb pad. Touch:
+  lightning (none with reduced motion), the blaster, the ☀️ pointer (`exitBearing`: a straight line toward the
+  exit, not the route), the thumb pad. Touch:
   hold and drag on the left 55 % to walk and turn, press the right to
   shoot; keys: arrows or WASD, Space or Enter. Texts side by side in
   `texts.ts` (`m()`). Nothing saved yet.

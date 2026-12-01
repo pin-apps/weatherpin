@@ -2,11 +2,11 @@
 // ground, a wall strip per column from the raycaster (world.ts `view`),
 // shaded by distance into the fog or the dark, then the clouds, shots,
 // puddles, snowdrifts and the exit as flat pictures hidden behind nearer
-// walls, the falling rain or snow, lightning, the sun blaster and the
-// thumb pad. Its own palette (a scene, not the app's UI); 320 × 240.
+// walls, the falling rain or snow, lightning, the sun blaster, the ☀️
+// pointer toward the exit and the thumb pad. Its own palette (a scene, not the app's UI); 320 × 240.
 
 import type { MazeWeather } from './weather';
-import { FIELD_OF_VIEW, view, type MazeWorld } from './world';
+import { FIELD_OF_VIEW, exitBearing, view, type MazeWorld } from './world';
 
 export const WIDTH = 320;
 export const HEIGHT = 240;
@@ -170,6 +170,7 @@ export function drawMaze(
   }
 
   drawBlaster(context, world);
+  if (!world.out) drawSunPointer(context, exitBearing(world));
   if (scene.pad) drawPad(context, scene.pad);
 }
 
@@ -351,6 +352,33 @@ function drawBlaster(context: CanvasRenderingContext2D, world: MazeWorld) {
   context.beginPath();
   context.arc(x, HORIZON, 5, 0, Math.PI * 2);
   context.stroke();
+}
+
+/**
+ * A small sun at the top with an arrow round it toward the exit (up:
+ * straight ahead), the way a compass needle points: a straight line, so
+ * the route round the walls is still yours to find.
+ */
+function drawSunPointer(context: CanvasRenderingContext2D, bearing: number) {
+  const x = WIDTH / 2;
+  const y = 18;
+  const dx = Math.sin(bearing);
+  const dy = -Math.cos(bearing);
+  context.fillStyle = 'rgba(0,0,0,0.3)';
+  context.beginPath();
+  context.arc(x, y, 15, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#ffd34d';
+  context.beginPath();
+  context.arc(x, y, 5, 0, Math.PI * 2);
+  context.fill();
+  // The arrowhead on the ring, pointing out.
+  context.beginPath();
+  context.moveTo(x + dx * 14, y + dy * 14);
+  context.lineTo(x + dx * 8 - dy * 5, y + dy * 8 + dx * 5);
+  context.lineTo(x + dx * 8 + dy * 5, y + dy * 8 - dx * 5);
+  context.closePath();
+  context.fill();
 }
 
 function drawPad(context: CanvasRenderingContext2D, pad: NonNullable<Scene['pad']>) {

@@ -31,7 +31,7 @@ export interface Maze {
 const ROOMS = 7;
 export const SIZE = ROOMS * 2 + 1;
 // The share of inner walls knocked through after the maze is dug.
-const LOOPS = 0.12;
+const LOOPS = 0.2;
 // Clouds keep at least this many tiles' walk from the start.
 const SPAWN_AWAY = 6;
 const MAX_SPAWNS = 10;

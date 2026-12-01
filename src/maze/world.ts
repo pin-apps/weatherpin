@@ -10,8 +10,8 @@
 import { STEPS_PER_SECOND } from '../game-steps';
 import { isWall, type Maze, type Point } from './maze';
 
-/** One minute to find the exit. */
-export const RUN_STEPS = 60 * STEPS_PER_SECOND;
+/** Three minutes to find the exit (one was too hard: user feedback 2026-12-01). */
+export const RUN_STEPS = 180 * STEPS_PER_SECOND;
 /** How wide you see (60°). */
 export const FIELD_OF_VIEW = Math.PI / 3;
 
@@ -37,9 +37,9 @@ const SHOT_STEPS = 60;
 const COOLDOWN = 18;
 const SHOT_REACH = 0.4;
 // Clouds: how many, how fast, how near they notice you, and how near rains on you.
-const CLOUDS = 8;
-const CLOUD_SPEED = 0.012;
-const CLOUD_NOTICES = 4;
+const CLOUDS = 6;
+const CLOUD_SPEED = 0.008;
+const CLOUD_NOTICES = 3;
 const CLOUD_REACH = 0.5;
 // Rained on: this many steps off the clock.
 const SOAKED_STEPS = 3 * STEPS_PER_SECOND;
@@ -157,6 +157,17 @@ export const secondsLeft = (world: MazeWorld) =>
 
 export const cloudsLeft = (world: MazeWorld) =>
   world.clouds.filter((cloud) => cloud.clearedAt === undefined).length;
+
+/**
+ * Which way the exit is from where you face, radians: 0 straight ahead,
+ * positive to the right, −π…π. A straight line, not the way round the walls
+ * (the ☀️ pointer: it helps without solving the maze).
+ */
+export function exitBearing(world: MazeWorld): number {
+  const { exit } = world.maze;
+  const bearing = Math.atan2(exit.y - world.y, exit.x - world.x) - world.angle;
+  return Math.atan2(Math.sin(bearing), Math.cos(bearing));
+}
 
 const clamp1 = (value: number) => Math.max(-1, Math.min(1, value));
 

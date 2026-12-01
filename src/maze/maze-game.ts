@@ -23,6 +23,23 @@ import type { Forecast } from '../weather/api';
 import { courseDay, untilNextCourse } from '../drift/course';
 import { HEIGHT, WIDTH, drawMaze, makeScene, moveScene, type Scene } from './draw';
 import { makeMaze } from './maze';
+import {
+  airFrame,
+  pauseSound,
+  playBump,
+  playCleared,
+  playOut,
+  playShot,
+  playSoaked,
+  playStep,
+  playThunder,
+  playTick,
+  playTimeUp,
+  setSound,
+  soundAwake,
+  soundOn,
+  weatherSound,
+} from './sound';
 import { m } from './texts';
 import { isMazeLink, mazeHash, readMazeHash, type SharedMaze } from './link';
 import { mazeWeatherFor, mazeWeatherFromLink, type MazeWeather } from './weather';
@@ -30,12 +47,17 @@ import {
   cloudsLeft,
   finished,
   newWorld,
+  onPatch,
   secondsLeft,
   step,
   type Input,
   type MazeWorld,
 } from './world';
 
+// Tiles walked between footsteps.
+const STRIDE = 0.6;
+// The last seconds tick.
+const TICKING = 10;
 // A tap right as the run ends shouldn't start the next one.
 const RESTART_DELAY_MS = 700;
 // Wind worth mentioning, m/s.
@@ -129,6 +151,11 @@ class Game {
   private readonly announce = el('p', 'maze__status');
   private readonly slowButton = el('button', 'button maze__slow', `🐢 ${m('slowTurning')}`);
   private readonly shareButton = el('button', 'button maze__share', m('shareResult'));
+  private readonly soundButton = el('button', 'button maze__sound');
+  /** Tiles walked since the last footstep, and where from. */
+  private stride = 0;
+  private walkedFrom = { x: 0, y: 0 };
+  private lastSecond = 0;
   private readonly cleanUp = new AbortController();
 
   constructor(
@@ -154,6 +181,9 @@ class Game {
     this.slowButton.setAttribute('aria-pressed', String(slowTurning));
     this.slowButton.title = m('slowTurningHint');
     this.shareButton.type = 'button';
+    this.soundButton.type = 'button';
+    this.showSound();
+    weatherSound(weather);
     this.shareButton.disabled = true;
 
     const stats = el('p', 'maze__stats');
@@ -189,6 +219,10 @@ class Game {
 
     const actions = el('div', 'maze__actions');
     actions.append(this.slowButton, this.shareButton);
+    // 🔇 in the title bar beside ×: the row under the view is full on a
+    // small phone.
+    dialog.querySelector('.maze__sound')?.remove();
+    dialog.querySelector('.maze__close')!.before(this.soundButton);
     const wind = this.windText();
     // An old day's maze from a link: no "new maze in" (it's not today's).
     const today = day === courseDay();
@@ -219,6 +253,7 @@ class Game {
   }
 
   stop() {
+    pauseSound();
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.cleanUp.abort();
@@ -304,6 +339,9 @@ class Game {
     }
     // iPhone Safari: a held touch would select text, zoom or open a callout.
     for (const area of [stage, this.cross, this.fireButton]) {
+      // Sound left on, but the iPhone put it to sleep: only a finished tap
+      // may wake it.
+      area.addEventListener('touchend', () => this.wakeSound(), { signal });
       area.addEventListener('touchstart', (event) => event.preventDefault(), {
         signal,
         passive: false,
@@ -319,6 +357,7 @@ class Game {
         // Space and Enter on a button press it, as always (unless playing).
         if (event.target instanceof HTMLButtonElement && this.phase !== 'running') return;
         event.preventDefault();
+        this.wakeSound();
         if (this.begin()) return;
         this.keys.add(key);
       },
@@ -351,6 +390,27 @@ class Game {
       { signal },
     );
     this.shareButton.addEventListener('click', () => void this.share(), { signal });
+    this.soundButton.addEventListener(
+      'click',
+      () => {
+        const wanted = !soundOn();
+        // A chime to say it's on (once the browser lets it play).
+        void setSound(wanted).then(() => playCleared());
+        this.showSound();
+      },
+      { signal },
+    );
+  }
+
+  private wakeSound() {
+    if (soundOn() && !soundAwake()) void setSound(true);
+  }
+
+  private showSound() {
+    const on = soundOn();
+    this.soundButton.textContent = on ? '🔊' : '🔇';
+    this.soundButton.setAttribute('aria-pressed', String(on));
+    this.soundButton.setAttribute('aria-label', m('sound'));
   }
 
   /** The cross's ways held now (none: lifted), shown pressed. */
@@ -397,6 +457,9 @@ class Game {
     this.phase = 'running';
     this.overlay.hidden = true;
     this.letGo();
+    this.wakeSound();
+    this.walkedFrom = { x: this.world.x, y: this.world.y };
+    this.lastSecond = secondsLeft(this.world);
     this.last = performance.now();
     this.spare = 0;
     this.loop();
@@ -408,6 +471,7 @@ class Game {
     this.phase = 'paused';
     cancelAnimationFrame(this.frame);
     this.letGo();
+    airFrame(false);
     this.overlay.textContent = m('paused');
     this.overlay.hidden = false;
   }
@@ -423,7 +487,10 @@ class Game {
       this.last = now;
       const input = this.input();
       for (let i = 0; i < due.steps; i++) step(this.world, input);
+      const flash = this.scene.flash;
       moveScene(this.scene, this.weather, due.steps, this.calm);
+      if (this.scene.flash > flash + 0.1) playThunder();
+      this.sounds();
       this.happened();
       this.render();
       this.updateStats();
@@ -432,9 +499,28 @@ class Game {
     });
   }
 
-  /** The steps' events, said for screen readers (the screen shows them). */
+  /** Footsteps, the weather and the last seconds' ticks this frame. */
+  private sounds() {
+    const { world } = this;
+    airFrame(!finished(world));
+    this.stride += Math.hypot(world.x - this.walkedFrom.x, world.y - this.walkedFrom.y);
+    this.walkedFrom = { x: world.x, y: world.y };
+    if (this.stride >= STRIDE) {
+      this.stride = 0;
+      playStep(world.conditions.ground, onPatch(world));
+    }
+    const second = secondsLeft(world);
+    if (second !== this.lastSecond && second > 0 && second <= TICKING && !world.out) playTick();
+    this.lastSecond = second;
+  }
+
+  /** The steps' events: sounds, and words for screen readers (the screen shows them). */
   private happened() {
     for (const event of this.world.events) {
+      if (event.type === 'bump') playBump();
+      if (event.type === 'shot') playShot();
+      if (event.type === 'cleared') playCleared();
+      if (event.type === 'soaked') playSoaked();
       if (event.type === 'cleared') this.announce.textContent = m('cleared', { left: event.left });
       if (event.type === 'soaked') this.announce.textContent = m('soaked');
     }
@@ -445,6 +531,9 @@ class Game {
     this.phase = 'over';
     this.overAt = performance.now();
     this.letGo();
+    airFrame(false);
+    if (this.world.out) playOut();
+    else playTimeUp();
     const values = {
       score: number(this.world.score),
       cleared: this.world.clouds.length - cloudsLeft(this.world),

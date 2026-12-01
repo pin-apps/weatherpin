@@ -7,6 +7,7 @@
 
 import { roadFor } from '../drift/surface';
 import type { Forecast } from '../weather/api';
+import type { SharedMaze } from './link';
 import { CALM, windOnShots, type Conditions, type Ground } from './world';
 
 export interface MazeWeather {
@@ -46,5 +47,19 @@ export function mazeWeatherFor(forecast: Forecast | undefined): MazeWeather {
     fog: road.fog,
     thunder: THUNDER.includes(code),
     falling: SNOWING.includes(code) ? 'snow' : RAINING.includes(code) ? 'rain' : 'none',
+  };
+}
+
+/** A friend's run's weather (from a #maze= link): the same as they had. */
+export function mazeWeatherFromLink(run: SharedMaze): MazeWeather {
+  return {
+    conditions: { ground: run.ground, wind: windOnShots(run.windSpeed, run.windFrom) },
+    temperature: run.temperature,
+    windSpeed: run.windSpeed,
+    windFrom: run.windFrom,
+    night: run.night,
+    fog: run.fog,
+    thunder: run.thunder,
+    falling: run.falling,
   };
 }

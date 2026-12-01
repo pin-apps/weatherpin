@@ -24,6 +24,7 @@ import {
   type MazeWorld,
 } from '../src/maze/world';
 import { seededRandom } from '../src/game-steps';
+import { mazeHash, readMazeHash, type SharedMaze } from '../src/maze/link';
 
 const dayOf = (n: number) => new Date(Date.UTC(2027, 0, n)).toISOString().slice(0, 10);
 
@@ -321,5 +322,49 @@ test.describe('weather maze', () => {
     expect(exitBearing(world)).toBeCloseTo(Math.PI / 2, 8);
     world.angle = Math.PI + 4 * Math.PI;
     expect(Math.abs(exitBearing(world))).toBeCloseTo(Math.PI, 8);
+  });
+
+  test('a run as a link: read back the same; odd links ignored', () => {
+    const run: SharedMaze = {
+      day: '2026-12-01',
+      lat: 60.17,
+      lng: 24.94,
+      ground: 'puddles',
+      temperature: 4.6,
+      windSpeed: 5.7,
+      windFrom: 225,
+      night: false,
+      fog: true,
+      thunder: true,
+      falling: 'rain',
+      score: 1820,
+      name: 'Helsinki. Kamppi',
+    };
+    expect(readMazeHash(mazeHash(run))).toEqual(run);
+    const nameless: SharedMaze = {
+      ...run,
+      temperature: undefined,
+      fog: false,
+      thunder: false,
+      falling: 'none',
+      name: undefined,
+    };
+    delete nameless.temperature;
+    delete nameless.name;
+    expect(mazeHash(nameless)).toBe('#maze=1.20261201.6017,2494.puddles.n.57.225.-.1820');
+    expect(readMazeHash(mazeHash(nameless))).toEqual(nameless);
+    for (const odd of [
+      '#maze=1.nonsense',
+      '#maze=2.20261201.6017,2494.puddles.46.57.225.-.1820',
+      '#maze=1.20261201.6017,2494.lava.46.57.225.-.1820',
+      '#maze=1.20261201.9100,2494.dry.46.57.225.-.1820',
+      '#maze=1.20261201.6017,2494.dry.46.57.400.-.1820',
+      '#maze=1.20261201.6017,2494.dry.46.57.225.rn.1820',
+      '#maze=1.20261201.6017,2494.dry.46.57.225..1820',
+      '#maze=1.20261201.6017,2494.dry.46.57.225.-.-5',
+      '#drift=1.20261201',
+    ]) {
+      expect(readMazeHash(odd), odd).toBeUndefined();
+    }
   });
 });

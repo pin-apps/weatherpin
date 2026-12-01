@@ -34,8 +34,13 @@ still apply.
   hold and drag on the left 55 % to walk and turn, press the right to
   shoot; keys: arrows or WASD, Space or Enter. Texts side by side in
   `texts.ts` (`m()`). Nothing saved yet.
-- Still to come (PR 3): share links, best scores (and About's privacy
-  text), sound. Tests: `tests/maze-engine.spec.ts` (rules),
+- "Share result" (after a run) sends a text and a `#maze=` link
+  (`link.ts`: the day, the place in centidegrees, the ground, temperature,
+  wind, the sky (night, fog, thunder, rain or snow) of the run, the score,
+  the name; odd links ignored). Opening one (`main.ts` → `openMazeLink`)
+  gives that day's maze in the run's own weather, "Beat 1,820", and says
+  at the end whether you beat it; closing clears the address.
+- Still to come: best scores (and About's privacy text), sound. Tests: `tests/maze-engine.spec.ts` (rules),
   `tests/maze.spec.ts` (the card).
 - `src/game-steps.ts` (shared with drift): the seeded random numbers and
   `stepsDue`.

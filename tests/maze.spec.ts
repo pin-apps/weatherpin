@@ -7,6 +7,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { forecastFixture } from './fixtures/forecast';
+import { mazeHash } from '../src/maze/link';
 import { expect, offScreen, placeAction, test, visibleBoxes } from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo';
@@ -102,6 +103,71 @@ test.describe('weather maze', () => {
     await expect(status(page)).toHaveText('');
   });
 
+  test("a friend's link: their maze and weather, the score to beat, share", async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          (window as unknown as { shared?: ShareData }).shared = data;
+        },
+      });
+    });
+    await page.clock.install();
+    const hash = mazeHash({
+      day: '2026-11-20',
+      lat: 69.65,
+      lng: 18.96,
+      ground: 'snow',
+      temperature: -6,
+      windSpeed: 1,
+      windFrom: 270,
+      night: true,
+      fog: false,
+      thunder: false,
+      falling: 'snow',
+      score: 9_999_999,
+      name: 'Tromsø',
+    });
+    expect(hash).toBe('#maze=1.20261120.6965,1896.snow.-60.10.270.ns.9999999.Troms%C3%B8');
+    await page.goto('/' + hash);
+    const friend = page.getByRole('dialog', { name: 'Weather maze: Tromsø' });
+    await expect(friend).toBeVisible();
+    await expect(weather(page)).toHaveText(
+      /^Snowdrifts slow you down, .6 °C · Night: a torch only$/,
+    );
+    await expect(overlay(page)).toHaveText('Beat 9,999,999: tap to start');
+    // An old day's maze: no "new maze in".
+    await expect(friend).not.toContainText('New maze in');
+    const share = friend.getByRole('button', { name: 'Share result' });
+    await expect(share).toBeDisabled();
+
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.down('ArrowRight');
+    await page.clock.runFor(185_000);
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('ArrowUp');
+    await expect(status(page)).toHaveText(/ 9,999,999 to beat: try again!$/);
+
+    // Sharing passes on the same day and weather, with this run's score.
+    await share.click();
+    const sharedData = () =>
+      page.evaluate(() => (window as unknown as { shared?: ShareData }).shared);
+    await expect.poll(sharedData).toBeTruthy();
+    expect((await sharedData())!.text).toMatch(
+      /^I scored [\d,]+ points in the weather maze in Tromsø, .6 °C, on weatherpin\.app\nTry the same maze in the same weather:\nhttps:\/\/.+\/#maze=1\.20261120\.6965,1896\.snow\.-60\.10\.270\.ns\.\d+\.Troms%C3%B8$/,
+    );
+
+    // Closing: the address goes back to plain.
+    await friend.getByRole('button', { name: 'Close' }).click();
+    await expect(friend).toBeHidden();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    // An odd link: nothing opens.
+    await page.goto('/#maze=1.nonsense');
+    await page.clock.runFor(800);
+    await expect(page.locator('#maze')).toBeHidden();
+  });
+
   test('the thumb pad and the blaster by pointer', async ({ page }) => {
     await openMaze(page);
     const canvas = page.locator('.maze__canvas');
@@ -165,14 +231,22 @@ test.describe('weather maze', () => {
       view: '.maze__canvas',
       'close button': '.maze__close',
       'slow turning': '.maze__slow',
+      'share result': '.maze__share',
     });
-    expect(boxes.map((b) => b.name)).toEqual(['maze card', 'view', 'close button', 'slow turning']);
+    expect(boxes.map((b) => b.name)).toEqual([
+      'maze card',
+      'view',
+      'close button',
+      'slow turning',
+      'share result',
+    ]);
     expect(offScreen(page, boxes)).toEqual([]);
     const view = boxes.find((b) => b.name === 'view')!;
     expect(view.width / view.height).toBeCloseTo(320 / 240, 1);
     expect(view.width).toBeGreaterThanOrEqual(200);
     const slow = boxes.find((b) => b.name === 'slow turning')!;
     expect(slow.height).toBeGreaterThanOrEqual(44);
+    expect(boxes.find((b) => b.name === 'share result')!.height).toBeGreaterThanOrEqual(44);
   });
 
   test('accessibility of the card', async ({ page }) => {

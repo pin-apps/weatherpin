@@ -212,7 +212,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/backup.ts` + `src/storage-more.ts` — "Move to another device" in
   Settings (loaded on the first press): "📤 Export my data" puts the app's
   own items (favourites, start place, units, language, theme, skin, layer
-  choices, folded sections, levels, squares, quiz, balloon, drift; no
+  choices, folded sections, levels, squares, quiz, balloon, drift, advent; no
   caches) in `weatherpin-backup-<date>.json` (`{ app, version: 1, saved }`;
   the share sheet, else a download); "📥 Import data" reads one (≤ 2 MB,
   only known keys, each checked again when read), asks, replaces those
@@ -235,6 +235,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
   reach the games through `placeAction`
+- `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
+  menu's main level through December (this device's date; the owner chose
+  the menu: nothing over the map): see `src/advent/CLAUDE.md`
 - `src/game-steps.ts` — what the games' pure worlds share: seeded random
   numbers (the day's course or maze) and `stepsDue` (60 steps a second)
 - `src/game-audio.ts` — what the drift and balloon sounds share (noise,
@@ -307,7 +310,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 

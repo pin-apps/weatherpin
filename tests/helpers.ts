@@ -400,6 +400,7 @@ export async function placeAction(
     | 'Drift here'
     | 'Weather maze'
     | 'Weather on a day…'
+    | 'Advent calendar'
     | 'Start here',
 ) {
   await page.getByRole('button', { name: 'More actions' }).click();

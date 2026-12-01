@@ -3,21 +3,37 @@
 Notes for this folder (loaded when working here). The root file's rules
 still apply.
 
-- The weather maze (Beta, a user's request, planned 2026-12-01): an
+- The weather maze (Beta, a user's request, 2026-12-01): an
   original first-person maze game, family-friendly (a sun blaster turns
   clouds into sunshine; no violence, nothing copied from other games).
   The weather now at the place shown sets the maze's look and rules (fog:
   short sight; night: a torch; rain: puddles that slide; snow: drifts;
   wind: shots drift; thunder: lightning flashes), from the forecast
   already loaded: no requests.
-- Built in lean PRs: 1. the engine (this): `maze.ts` (the day's maze from
-  the UTC date, 7×7 rooms = 15×15 tiles, some loops, the exit at the
-  farthest room, cloud places ≥ 6 tiles' walk from the start) and
-  `world.ts` (walking at a fixed 60 steps a second, sliding along walls,
-  60 s to get out, a slower turn option against motion sickness, the
-  raycaster: a ray per screen column, distances straight ahead so walls
-  look flat). Pure, tested in `tests/maze-engine.spec.ts`. 2. the game
-  (drawing, clouds, sun blaster, score, the weather, touch and keys, the
-  ⋯ → Games entry, texts). 3. share links, best scores, sound.
+- `src/maze-button.ts` + `src/maze/`: "🌦️ Weather maze" (Beta) under ⋯ →
+  Games (`panel-actions.ts`; the game, its CSS and texts load on the first
+  tap): a modal card (`#maze` in `index.html`). `maze.ts`: the day's maze
+  from the UTC date (7×7 rooms = 15×15 tiles, some loops, the exit at the
+  farthest room, cloud places ≥ 6 tiles' walk from the start, puddle or
+  snowdrift patches on ~20 % of the floor). `world.ts` (pure): walking at a
+  fixed 60 steps a second, sliding along walls, 60 s to get out (+500 and
+  10 a second left), 8 clouds that drift toward you when they see you
+  within 4 tiles and rain on you on contact (3 s lost, back home), the sun
+  blaster (a shot every 18 steps; a hit: the cloud turns to sunshine,
+  +100), the ground (puddles and ice slide, snowdrifts slow), the wind
+  blowing shots, a slower turn option against motion sickness (kept while
+  the page is open), and the raycaster. `weather.ts`: the drift game's road
+  rules (`drift/surface.ts`) give the ground; fog, night, thunder, falling
+  rain or snow and the temperature from the forecast already loaded.
+  `draw.ts`: 320 × 240, a wall strip per 2 px, shaded into fog or the dark;
+  clouds (friendly faces), sunshine, shots, patches and the exit (a glowing
+  sun) as pictures hidden behind nearer walls; rain or snow, soft
+  lightning (none with reduced motion), the blaster, the thumb pad. Touch:
+  hold and drag on the left 55 % to walk and turn, press the right to
+  shoot; keys: arrows or WASD, Space or Enter. Texts side by side in
+  `texts.ts` (`m()`). Nothing saved yet.
+- Still to come (PR 3): share links, best scores (and About's privacy
+  text), sound. Tests: `tests/maze-engine.spec.ts` (rules),
+  `tests/maze.spec.ts` (the card).
 - `src/game-steps.ts` (shared with drift): the seeded random numbers and
   `stepsDue`.

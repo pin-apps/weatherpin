@@ -1,0 +1,202 @@
+// "🌦️ Weather maze" (src/maze/): the ⋯ menu → Games opens a first-person
+// maze for the place shown, its weather from the weather there (the test
+// forecast: light rain, 4.6 °C, wind 5.7 m/s from SW: puddles); a one-minute
+// run with the keys or the thumb pad; no weather request of its own and no
+// game code until it's opened. (The rules themselves: maze-engine.spec.ts.)
+
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { forecastFixture } from './fixtures/forecast';
+import { expect, offScreen, placeAction, test, visibleBoxes } from './helpers';
+
+const OSLO = '/#at=59.91,10.75&name=Oslo';
+const card = (page: Page) => page.getByRole('dialog', { name: /Weather maze: Oslo/ });
+const weather = (page: Page) => page.locator('.maze__weather');
+const time = (page: Page) => page.locator('.maze__time');
+const overlay = (page: Page) => page.locator('.maze__overlay');
+const status = (page: Page) => page.locator('.maze__status');
+
+async function openMaze(page: Page) {
+  await page.goto(OSLO);
+  await expect(page.locator('.current__temp')).toBeVisible();
+  await placeAction(page, 'Weather maze');
+  await expect(card(page)).toBeVisible();
+}
+
+/** Serves this forecast instead of the usual test one. */
+async function withForecast(page: Page, forecast: ReturnType<typeof forecastFixture>) {
+  await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+    const url = new URL(route.request().url());
+    if (!url.searchParams.get('hourly')?.startsWith('temperature_2m,weather_code,')) {
+      return route.fallback();
+    }
+    return route.fulfill({ json: forecast });
+  });
+}
+
+test.describe('weather maze', () => {
+  test('opens from Games: the weather there, no requests of its own', async ({ page }) => {
+    const seen = { game: 0, weather: 0 };
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (/^\/assets\/maze-game-[^/]+\.js$/.test(url.pathname)) seen.game++;
+      if (url.hostname.endsWith('.open-meteo.com')) seen.weather++;
+    });
+    await page.goto(OSLO);
+    await expect(page.locator('.current__temp')).toBeVisible();
+    // Give everything else time to load: still no game code.
+    await page.waitForTimeout(500);
+    expect(seen.game).toBe(0);
+    const weatherBefore = seen.weather;
+
+    await placeAction(page, 'Weather maze');
+    await expect(card(page)).toBeVisible();
+    expect(seen.game).toBe(1);
+    await expect(weather(page)).toHaveText(/^Puddles: you slide in them, .?5 °C$/);
+    await expect(page.locator('.maze__wind')).toHaveText(
+      /^Wind .+ from SW: it blows your sunshine sideways\.$/,
+    );
+    await expect(overlay(page)).toHaveText('Tap to start: find the way out');
+    await expect(time(page)).toHaveText('60 s');
+    await expect(page.locator('.maze__clouds')).toHaveText('Clouds 8');
+    await expect(card(page)).toContainText('Just a game');
+    // The view has the focus: the keys play straight away.
+    await expect(page.locator('.maze__canvas')).toBeFocused();
+
+    // Walking and turning asks nothing either.
+    await page.keyboard.down('ArrowUp');
+    await expect(overlay(page)).toBeHidden();
+    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await page.keyboard.up('ArrowUp');
+    expect(seen.weather).toBe(weatherBefore);
+
+    // Closing stops it; opening again starts a fresh run.
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await expect(card(page)).toBeHidden();
+    await placeAction(page, 'Weather maze');
+    await expect(time(page)).toHaveText('60 s');
+  });
+
+  test('a run to the end with the keys: time, the result, play again', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openMaze(page);
+    // Walk, turn and shoot round the maze until time runs out (or you're out).
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.down('ArrowRight');
+    await page.keyboard.down(' ');
+    await expect(status(page)).toHaveText(/^(Time|Out)! /, { timeout: 90_000 });
+    await page.keyboard.up(' ');
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('ArrowUp');
+    await expect(status(page)).toHaveText(
+      /^(Time! [\d,]+ points, \d clouds cleared\. The exit is the glowing sun\.|Out! [\d,]+ points, \d clouds cleared\.)$/,
+    );
+    await expect(overlay(page)).toHaveText('Tap to play again');
+    // Again: a fresh minute.
+    await page.waitForTimeout(800);
+    await page.keyboard.press('ArrowUp');
+    await expect(overlay(page)).toBeHidden();
+    await expect(status(page)).toHaveText('');
+  });
+
+  test('the thumb pad and the blaster by pointer', async ({ page }) => {
+    await openMaze(page);
+    const canvas = page.locator('.maze__canvas');
+    const box = (await canvas.boundingBox())!;
+    // A press starts it; holding on the left and dragging up walks (a
+    // mouse here: the same pointer events as a finger).
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.7);
+    await page.mouse.down();
+    await expect(overlay(page)).toBeHidden();
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4, { steps: 4 });
+    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await page.mouse.up();
+    // A press on the right shoots (no errors drawing the sunshine).
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
+  });
+
+  test('slow turning: a toggle that stays on while the page is open', async ({ page }) => {
+    await openMaze(page);
+    const slow = card(page).getByRole('button', { name: '🐢 Slow turning' });
+    await expect(slow).toHaveAttribute('aria-pressed', 'false');
+    await slow.click();
+    await expect(slow).toHaveAttribute('aria-pressed', 'true');
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await placeAction(page, 'Weather maze');
+    await expect(card(page).getByRole('button', { name: '🐢 Slow turning' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('night, fog and thunder from the weather there', async ({ page }) => {
+    const stormy = forecastFixture();
+    stormy.current.is_day = 0;
+    stormy.current.weather_code = 95;
+    await withForecast(page, stormy);
+    await openMaze(page);
+    await expect(weather(page)).toHaveText(/ · Night: a torch only · Thunder$/);
+    // It plays in the dark and the storm (no errors drawing them).
+    await page.keyboard.down('ArrowUp');
+    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await page.keyboard.up('ArrowUp');
+
+    const foggy = forecastFixture();
+    foggy.current.weather_code = 45;
+    foggy.current.temperature_2m = -3;
+    foggy.current.precipitation = 0;
+    foggy.current.snow_depth = 0.2;
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await withForecast(page, foggy);
+    await page.goto('/');
+    await openMaze(page);
+    await expect(weather(page)).toHaveText(
+      /^Ice: you slide everywhere, .3 °C · Fog: you see only a little way$/,
+    );
+  });
+
+  test('the card fits the screen', { tag: '@layout' }, async ({ page }) => {
+    await openMaze(page);
+    const boxes = await visibleBoxes(page, {
+      'maze card': '#maze',
+      view: '.maze__canvas',
+      'close button': '.maze__close',
+      'slow turning': '.maze__slow',
+    });
+    expect(boxes.map((b) => b.name)).toEqual(['maze card', 'view', 'close button', 'slow turning']);
+    expect(offScreen(page, boxes)).toEqual([]);
+    const view = boxes.find((b) => b.name === 'view')!;
+    expect(view.width / view.height).toBeCloseTo(320 / 240, 1);
+    expect(view.width).toBeGreaterThanOrEqual(200);
+    const slow = boxes.find((b) => b.name === 'slow turning')!;
+    expect(slow.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('accessibility of the card', async ({ page }) => {
+    await openMaze(page);
+    const violations = (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .include('#maze')
+        .analyze()
+    ).violations.map((v) => `${v.id}: ${v.help}`);
+    expect(violations).toEqual([]);
+  });
+
+  test.describe('in Finnish', () => {
+    test.use({ locale: 'fi-FI' });
+
+    test('the card in Finnish', async ({ page }) => {
+      await page.goto(OSLO);
+      await expect(page.locator('.current__temp')).toBeVisible();
+      await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
+      await page.locator('#panel-menu').getByRole('button', { name: 'Pelit…' }).click();
+      await page.locator('#panel-menu').getByRole('button', { name: 'Säälabyrintti' }).click();
+      await expect(page.locator('.maze__title-text')).toHaveText('Säälabyrintti: Oslo');
+      await expect(weather(page)).toHaveText(/^Lätäköitä: niissä liukuu, .?5 °C$/);
+      await expect(overlay(page)).toHaveText('Napauta ja aloita: etsi ulospääsy');
+      await expect(page.locator('#maze')).toContainText('Vain peli');
+      await expect(page.locator('#maze')).not.toContainText('Puddles');
+    });
+  });
+});

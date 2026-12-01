@@ -529,6 +529,7 @@ export const NORWEGIAN: Record<string, string> = {
   'Weather haiku': 'Værhaiku',
   'Launch a balloon': 'Send av gårde en ballong',
   'Drift here': 'Drift her',
+  'Weather maze': 'Værlabyrint',
   'Games…': 'Spill…',
   Back: 'Tilbake',
   Beta: 'Beta',

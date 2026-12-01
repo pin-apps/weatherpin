@@ -23,6 +23,8 @@ export interface Maze {
   exit: Point;
   /** Tile middles for the clouds, away from the start, in the day's order. */
   spawns: Point[];
+  /** One per tile: 1 where the ground has a patch (a puddle or a snowdrift). */
+  patches: Uint8Array;
 }
 
 // Rooms across and down; the tiles are the rooms plus the walls between.
@@ -33,6 +35,8 @@ const LOOPS = 0.12;
 // Clouds keep at least this many tiles' walk from the start.
 const SPAWN_AWAY = 6;
 const MAX_SPAWNS = 10;
+// The share of floor tiles with a puddle or a snowdrift (when it rains or snows).
+const PATCHES = 0.2;
 
 /** Is there a wall at this point (a tile's whole square)? Outside is wall. */
 export function isWall(maze: Maze, x: number, y: number): boolean {
@@ -116,6 +120,7 @@ export function makeMaze(day: string): Maze {
     start: { x: 1.5, y: 1.5, angle: 0 },
     exit: { x: 1.5, y: 1.5 },
     spawns: [],
+    patches: new Uint8Array(size * size),
   };
   maze.start.angle = isWall(maze, 2.5, 1.5) ? Math.PI / 2 : 0;
 
@@ -139,5 +144,12 @@ export function makeMaze(day: string): Maze {
     [far[i], far[j]] = [far[j], far[i]];
   }
   maze.spawns = far.slice(0, MAX_SPAWNS).map((room) => ({ x: room.x + 0.5, y: room.y + 0.5 }));
+
+  // Puddles or snowdrifts on the floor (not at the start or the exit).
+  for (let i = 0; i < walls.length; i++) {
+    if (walls[i] === 0 && r() < PATCHES) maze.patches[i] = 1;
+  }
+  for (const p of [maze.start, maze.exit])
+    maze.patches[Math.floor(p.y) * size + Math.floor(p.x)] = 0;
   return maze;
 }

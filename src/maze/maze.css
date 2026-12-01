@@ -1,0 +1,131 @@
+/* The weather maze's card (maze/maze-game.ts; loaded with it): a modal card
+   like the drift game's, sized so the whole view fits on the screen, a
+   phone held sideways too. */
+.maze {
+  width: min(30rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  /* A held finger walks: no text selection, magnifier or callout on the
+     card (iPhone Safari). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.maze::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.maze__content {
+  padding: 4px 16px 12px;
+}
+
+.maze__body p {
+  margin: 4px 0;
+}
+
+.maze__weather {
+  font-weight: 600;
+}
+
+.maze__wind,
+.maze__hint,
+.maze__note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.maze__stats {
+  font-variant-numeric: tabular-nums;
+}
+
+.maze__score {
+  font-weight: 700;
+}
+
+/* The view: 320 × 240, no wider than the card and no taller than the
+   screen leaves room for (the title, weather, score and the button around
+   it take ~15rem; the hints below may scroll). */
+.maze__stage {
+  position: relative;
+  width: min(100%, calc((100dvh - 24px - 15rem) * 320 / 240));
+  min-width: 200px;
+  margin: 8px auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.maze__canvas {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 320 / 240;
+  border-radius: 8px;
+}
+
+.maze__canvas:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.maze__overlay {
+  position: absolute;
+  inset: auto 12px 35% 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.maze__overlay[hidden] {
+  display: none;
+}
+
+.maze__slow {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.maze__slow[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  font-weight: 700;
+}
+
+/* A phone held sideways: the view on the left, the rest beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .maze {
+    width: min(46rem, calc(100% - 24px));
+  }
+
+  .maze__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .maze__stage {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    width: calc((100dvh - 24px - 5rem) * 320 / 240);
+    margin: 0;
+  }
+
+  .maze__body > :not(.maze__stage) {
+    grid-column: 2;
+  }
+}

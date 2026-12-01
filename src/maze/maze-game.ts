@@ -4,6 +4,8 @@
 // glowing sun, a ☀️ pointer shows which way); clouds rain on you, the sun
 // blaster clears them (a bonus). Loaded on
 // demand with its CSS; the card is the #maze dialog in index.html (modal).
+// "Share result" sends a #maze= link (link.ts): the same maze in the same
+// weather, with the score to beat.
 
 import './maze.css';
 import { el } from '../dom';
@@ -22,7 +24,8 @@ import { courseDay, untilNextCourse } from '../drift/course';
 import { HEIGHT, WIDTH, drawMaze, makeScene, moveScene, type Scene } from './draw';
 import { makeMaze } from './maze';
 import { m } from './texts';
-import { mazeWeatherFor, type MazeWeather } from './weather';
+import { isMazeLink, mazeHash, readMazeHash, type SharedMaze } from './link';
+import { mazeWeatherFor, mazeWeatherFromLink, type MazeWeather } from './weather';
 import {
   cloudsLeft,
   finished,
@@ -55,19 +58,43 @@ let slowTurning = false;
 dialog.addEventListener('close', () => {
   game?.stop();
   game = undefined;
+  // A friend's link is used up: the address goes back to plain.
+  if (isMazeLink(window.location.hash)) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 });
 
 /** Opens the maze for the place shown and its weather now. */
 export function openMaze(point: PickedPoint, forecast: Forecast | undefined): void {
+  show(point, mazeWeatherFor(forecast), courseDay());
+}
+
+/**
+ * A friend's run from a #maze= link: that day's maze in the weather they
+ * had, their score to beat. False for an odd link.
+ */
+export function openMazeLink(hash: string): boolean {
+  const run = readMazeHash(hash);
+  if (!run) return false;
+  const point: PickedPoint = {
+    lat: run.lat,
+    lng: run.lng,
+    ...(run.name ? { name: run.name } : {}),
+  };
+  show(point, mazeWeatherFromLink(run), run.day, run);
+  return true;
+}
+
+function show(point: PickedPoint, weather: MazeWeather, day: string, challenge?: SharedMaze) {
   game?.stop();
-  title.textContent = m('title', {
-    place: point.name ?? formatCoordinates(point.lat, point.lng),
-  });
-  game = new Game(mazeWeatherFor(forecast));
+  title.textContent = m('title', { place: placeText(point) });
+  game = new Game(point, weather, day, challenge);
   body.replaceChildren(...game.elements);
   if (!dialog.open) dialog.showModal();
   game.start();
 }
+
+const placeText = (point: PickedPoint) => point.name ?? formatCoordinates(point.lat, point.lng);
 
 const clamp1 = (value: number) => Math.max(-1, Math.min(1, value));
 
@@ -93,10 +120,15 @@ class Game {
   private readonly overlay = el('p', 'maze__overlay');
   private readonly announce = el('p', 'maze__status');
   private readonly slowButton = el('button', 'button maze__slow', `🐢 ${m('slowTurning')}`);
+  private readonly shareButton = el('button', 'button maze__share', m('shareResult'));
   private readonly cleanUp = new AbortController();
-  private readonly day = courseDay();
 
-  constructor(private readonly weather: MazeWeather) {
+  constructor(
+    private readonly point: PickedPoint,
+    private readonly weather: MazeWeather,
+    private readonly day: string,
+    private readonly challenge?: SharedMaze,
+  ) {
     this.world = this.newRun();
     this.scene = makeScene(weather, this.calm ? 15 : 70);
     this.context = this.canvas.getContext('2d')!;
@@ -113,6 +145,8 @@ class Game {
     this.slowButton.type = 'button';
     this.slowButton.setAttribute('aria-pressed', String(slowTurning));
     this.slowButton.title = m('slowTurningHint');
+    this.shareButton.type = 'button';
+    this.shareButton.disabled = true;
 
     const stats = el('p', 'maze__stats');
     stats.append(
@@ -126,20 +160,28 @@ class Game {
     const stage = el('div', 'maze__stage');
     stage.append(this.canvas, this.overlay);
 
+    const actions = el('div', 'maze__actions');
+    actions.append(this.slowButton, this.shareButton);
     const wind = this.windText();
+    // An old day's maze from a link: no "new maze in" (it's not today's).
+    const today = day === courseDay();
     this.elements = [
       el('p', 'maze__weather', this.weatherText()),
       ...(wind ? [el('p', 'maze__wind', wind)] : []),
       stats,
       stage,
-      this.slowButton,
+      actions,
       this.announce,
       el('p', 'maze__hint', m('hint')),
-      el('p', 'maze__note', m('nextMaze', { time: formatDuration(untilNextCourse() / 1000) })),
+      ...(today
+        ? [el('p', 'maze__note', m('nextMaze', { time: formatDuration(untilNextCourse() / 1000) }))]
+        : []),
       el('p', 'maze__note', m('game')),
     ];
     this.updateStats();
-    this.overlay.textContent = m('tapToStart');
+    this.overlay.textContent = challenge
+      ? m('beat', { score: number(challenge.score) })
+      : m('tapToStart');
     this.listen();
   }
 
@@ -254,6 +296,7 @@ class Game {
       },
       { signal },
     );
+    this.shareButton.addEventListener('click', () => void this.share(), { signal });
   }
 
   /** What the keys, the thumb pad and the blaster ask for now. */
@@ -281,6 +324,7 @@ class Game {
       if (performance.now() - this.overAt < RESTART_DELAY_MS) return true;
       this.world = this.newRun();
       this.announce.textContent = '';
+      this.shareButton.disabled = true;
     }
     this.phase = 'running';
     this.overlay.hidden = true;
@@ -342,10 +386,58 @@ class Game {
       score: number(this.world.score),
       cleared: this.world.clouds.length - cloudsLeft(this.world),
     };
-    this.announce.textContent = m(this.world.out ? 'out' : 'timeUp', values);
+    const result = m(this.world.out ? 'out' : 'timeUp', values);
+    const challenge = this.challenge;
+    this.announce.textContent = challenge
+      ? `${result} ${m(this.world.score > challenge.score ? 'beaten' : 'notBeaten', { score: number(challenge.score) })}`
+      : result;
+    this.shareButton.disabled = false;
     this.overlay.textContent = m('again');
     this.overlay.hidden = false;
     this.render();
+  }
+
+  /** The result and a link to the same maze in the same weather. */
+  private async share() {
+    const { temperature } = this.weather;
+    const text = m('shareText', {
+      score: number(this.world.score),
+      place: placeText(this.point),
+      temperature: temperature === undefined ? '–' : formatTemperature(temperature),
+    });
+    const link = mazeHash({
+      day: this.day,
+      lat: this.point.lat,
+      lng: this.point.lng,
+      ground: this.weather.conditions.ground,
+      temperature,
+      windSpeed: this.weather.windSpeed,
+      windFrom: this.weather.windFrom,
+      night: this.weather.night,
+      fog: this.weather.fog,
+      thunder: this.weather.thunder,
+      falling: this.weather.falling,
+      score: this.world.score,
+      name: this.point.name,
+    });
+    const url = `${window.location.origin}${window.location.pathname}${link}`;
+    const message = `${text}\n${m('beatMine')}\n${url}`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: message });
+        window.dispatchEvent(new Event('weatherpin:shared'));
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(message);
+      this.announce.textContent = m('copied');
+      window.dispatchEvent(new Event('weatherpin:shared'));
+    } catch {
+      this.announce.textContent = m('copyFailed');
+    }
   }
 
   private render() {

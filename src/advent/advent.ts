@@ -4,8 +4,10 @@
 // map, its weather in the panel) and a dad joke, the answer on a tap.
 // Missed doors can be opened later; doors ahead stay shut. Which doors are
 // open is saved (`nordic-weather:advent`, this year's only; in About's
-// privacy text and the backup). Loaded on demand with its CSS; the card is
-// the #advent dialog in index.html (modal).
+// privacy text and the backup), with the sound choice. Snow falls in the
+// card; sounds and a music box (sound.ts) once turned on. A link to
+// #advent opens it (December only). Loaded on demand with its CSS; the
+// card is the #advent dialog in index.html (modal).
 
 import './advent.css';
 import { el } from '../dom';
@@ -14,6 +16,16 @@ import { placeHash } from '../place-link';
 import { readStored, writeStored } from '../storage';
 import { currentLanguage } from '../i18n';
 import { DOORS, JOKES } from './doors';
+import {
+  playDoor,
+  playHello,
+  playRimshot,
+  playWhoosh,
+  quiet,
+  setSound,
+  soundAwake,
+  winter,
+} from './sound';
 import { a } from './texts';
 
 const STORAGE_KEY = 'advent';
@@ -23,9 +35,61 @@ const ORDER = [
   7, 15, 2, 21, 11, 4, 18, 24, 9, 1, 13, 20, 5, 16, 23, 3, 10, 19, 8, 14, 6, 22, 12, 17,
 ];
 
+// Snowflakes falling in the card (still ones for reduced motion).
+const FLAKES = 14;
+
 const dialog = document.querySelector<HTMLDialogElement>('#advent')!;
 const body = dialog.querySelector<HTMLElement>('.advent__body')!;
-dialog.querySelector('.advent__close')!.addEventListener('click', () => dialog.close());
+const close = dialog.querySelector<HTMLElement>('.advent__close')!;
+close.addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => {
+  quiet();
+  // A link's address goes back to plain once the calendar is closed.
+  if (window.location.hash === '#advent') {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+});
+
+// 🔇 / 🔊 in the title bar, beside ×.
+const soundButton = el('button', 'button advent__sound');
+soundButton.type = 'button';
+soundButton.setAttribute('aria-label', a('sound'));
+close.before(soundButton);
+soundButton.addEventListener('click', () => {
+  const wanted = !loadSaved().sound;
+  save({ sound: wanted });
+  showSound();
+  void setSound(wanted).then(() => {
+    if (!wanted) return;
+    playHello();
+    winter(true);
+  });
+});
+// Sound chosen before, but the browser wants a tap first (an iPhone).
+dialog.addEventListener('click', () => {
+  if (loadSaved().sound && !soundAwake()) void setSound(true).then(() => winter(true));
+});
+
+function showSound() {
+  const sound = loadSaved().sound;
+  soundButton.textContent = sound ? '🔊' : '🔇';
+  soundButton.setAttribute('aria-pressed', String(sound));
+}
+
+const snow = el('div', 'advent__snow');
+snow.setAttribute('aria-hidden', 'true');
+for (let i = 0; i < FLAKES; i++) {
+  const flake = el('span', 'advent__flake', '❄');
+  // Spread across and down, each at its own pace (CSS variables: the CSP
+  // allows styles set from code, not style="" in markup).
+  flake.style.setProperty('--x', `${(i * 71) % 100}%`);
+  flake.style.setProperty('--y', `${(i * 37) % 100}%`);
+  flake.style.setProperty('--fall', `${9 + ((i * 5) % 8)}s`);
+  flake.style.setProperty('--delay', `${-((i * 3) % 11)}s`);
+  flake.style.setProperty('--size', `${0.7 + ((i * 7) % 5) / 10}rem`);
+  snow.append(flake);
+}
+dialog.prepend(snow);
 
 /** The day of December on this device (1…31), else 0: the calendar's day. */
 export function adventDay(now = new Date()): number {
@@ -36,20 +100,31 @@ interface Saved {
   version: number;
   year: number;
   opened: number[];
+  /** Sounds on (off until chosen). */
+  sound?: boolean;
 }
 
-/** The doors opened this year (another year's are forgotten). */
-export function openedDoors(year = new Date().getFullYear()): Set<number> {
+/** What's saved: this year's opened doors (another year's are forgotten) and the sound. */
+function loadSaved(year = new Date().getFullYear()): { opened: Set<number>; sound: boolean } {
   const stored = readStored(STORAGE_KEY) as Partial<Saved> | null;
-  if (!stored || stored.version !== VERSION || stored.year !== year) return new Set();
-  if (!Array.isArray(stored.opened)) return new Set();
-  return new Set(
-    stored.opened.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 24),
-  );
+  if (!stored || stored.version !== VERSION) return { opened: new Set(), sound: false };
+  const sound = stored.sound === true;
+  if (stored.year !== year || !Array.isArray(stored.opened)) return { opened: new Set(), sound };
+  const opened = stored.opened.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 24);
+  return { opened: new Set(opened), sound };
 }
 
-function saveOpened(opened: Set<number>, year: number) {
-  const saved: Saved = { version: VERSION, year, opened: [...opened].sort((x, y) => x - y) };
+function save(change: { opened?: Set<number>; sound?: boolean }) {
+  const year = new Date().getFullYear();
+  const now = loadSaved(year);
+  const opened = change.opened ?? now.opened;
+  const sound = change.sound ?? now.sound;
+  const saved: Saved = {
+    version: VERSION,
+    year,
+    opened: [...opened].sort((x, y) => x - y),
+    ...(sound ? { sound: true } : {}),
+  };
   writeStored(STORAGE_KEY, saved);
 }
 
@@ -61,13 +136,21 @@ function decemberDate(day: number): string {
 /** Opens the calendar on its doors. */
 export function openAdvent(): void {
   showDoors();
+  showSound();
   if (!dialog.open) dialog.showModal();
+  winter(true);
+}
+
+/** A link to #advent: the calendar in December; otherwise the plain app. */
+export function openAdventLink(): void {
+  if (adventDay() > 0) openAdvent();
+  else history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
 function showDoors(focusDoor?: number) {
   const now = new Date();
   const today = adventDay(now);
-  const opened = openedDoors(now.getFullYear());
+  const { opened } = loadSaved(now.getFullYear());
   const grid = el('ol', 'advent__doors');
   for (const n of ORDER) {
     const door = el('button', 'advent__door');
@@ -87,7 +170,8 @@ function showDoors(focusDoor?: number) {
       );
       door.addEventListener('click', () => {
         opened.add(n);
-        saveOpened(opened, now.getFullYear());
+        save({ opened });
+        playDoor(n === 24);
         showDoor(n);
       });
     }
@@ -119,6 +203,7 @@ function showDoor(n: number) {
   );
   showMe.type = 'button';
   showMe.addEventListener('click', () => {
+    playWhoosh();
     dialog.close();
     // The place opens as from a link: the map goes there, its weather shows.
     window.location.hash = placeHash(door.place);
@@ -132,6 +217,7 @@ function showDoor(n: number) {
   reveal.addEventListener('click', () => {
     punchline.hidden = false;
     reveal.hidden = true;
+    playRimshot();
     punchline.tabIndex = -1;
     punchline.focus();
   });

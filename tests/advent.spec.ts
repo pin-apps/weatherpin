@@ -108,6 +108,53 @@ test.describe('advent calendar', () => {
     await expect(door(page, 1)).toHaveAccessibleName('Door 1');
   });
 
+  test('a link to #advent opens it in December, not before', async ({ page }) => {
+    await page.clock.setSystemTime(new Date(2026, 11, 2, 12, 0));
+    await page.goto('/#advent');
+    await expect(card(page)).toBeVisible();
+    await expect(door(page, 2)).toBeEnabled();
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await expect(card(page)).toBeHidden();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+
+    // In November the address goes back to plain and nothing opens.
+    await page.clock.setSystemTime(new Date(2026, 10, 30, 12, 0));
+    await page.goto('/#advent');
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    await expect(card(page)).toBeHidden();
+  });
+
+  test('snow, and sounds: off at first, a saved choice', async ({ page }) => {
+    await onDay(page, 6);
+    await placeAction(page, 'Advent calendar');
+    // Snowflakes, hidden from screen readers.
+    await expect(page.locator('.advent__snow')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.advent__flake')).toHaveCount(14);
+    const sound = card(page).getByRole('button', { name: 'Sound' });
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await sound.click();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound).toHaveText('🔊');
+    // A door, the joke's answer and Show me with sound on (no errors).
+    await door(page, 6).click();
+    await card(page).getByRole('button', { name: 'Show the answer' }).click();
+    await expect(page.locator('.advent__answer')).toBeVisible();
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nordic-weather:advent') ?? 'null'),
+    );
+    expect(saved).toEqual({ version: 1, year: 2026, opened: [6], sound: true });
+    await page.goto('/');
+    await page.goto(OSLO);
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await placeAction(page, 'Advent calendar');
+    await expect(card(page).getByRole('button', { name: 'Sound' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await sound.click();
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('the menu and the calendar fit the screen', { tag: '@layout' }, async ({ page }) => {
     await onDay(page, 12);
     await page.getByRole('button', { name: 'More actions' }).click();
@@ -121,8 +168,15 @@ test.describe('advent calendar', () => {
       'first door': '.advent__item:first-child .advent__door',
       'last door': '.advent__item:last-child .advent__door',
       'close button': '.advent__close',
+      sound: '.advent__sound',
     });
-    expect(boxes.map((b) => b.name)).toEqual(['card', 'first door', 'last door', 'close button']);
+    expect(boxes.map((b) => b.name)).toEqual([
+      'card',
+      'first door',
+      'last door',
+      'close button',
+      'sound',
+    ]);
     expect(offScreen(page, boxes)).toEqual([]);
     for (const b of boxes.slice(1)) expect(b.height).toBeGreaterThanOrEqual(44);
 

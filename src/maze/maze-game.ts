@@ -1,7 +1,8 @@
-// "🌦️ Weather maze" (the ⋯ menu → Games, Beta): a one-minute first-person
+// "🌦️ Weather maze" (the ⋯ menu → Games, Beta): a three-minute first-person
 // maze for the place shown, its weather from the weather there now (the
 // forecast already loaded: no request of its own). Find the way out (a
-// glowing sun); clouds rain on you, the sun blaster clears them. Loaded on
+// glowing sun, a ☀️ pointer shows which way); clouds rain on you, the sun
+// blaster clears them (a bonus). Loaded on
 // demand with its CSS; the card is the #maze dialog in index.html (modal).
 
 import './maze.css';

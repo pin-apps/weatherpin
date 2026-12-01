@@ -1,6 +1,6 @@
 // "🌦️ Weather maze" (src/maze/): the ⋯ menu → Games opens a first-person
 // maze for the place shown, its weather from the weather there (the test
-// forecast: light rain, 4.6 °C, wind 5.7 m/s from SW: puddles); a one-minute
+// forecast: light rain, 4.6 °C, wind 5.7 m/s from SW: puddles); a three-minute
 // run with the keys or the thumb pad; no weather request of its own and no
 // game code until it's opened. (The rules themselves: maze-engine.spec.ts.)
 
@@ -56,9 +56,9 @@ test.describe('weather maze', () => {
     await expect(page.locator('.maze__wind')).toHaveText(
       /^Wind .+ from SW: it blows your sunshine sideways\.$/,
     );
-    await expect(overlay(page)).toHaveText('Tap to start: find the way out');
-    await expect(time(page)).toHaveText('60 s');
-    await expect(page.locator('.maze__clouds')).toHaveText('Clouds 8');
+    await expect(overlay(page)).toHaveText('Tap to start: find the sun ☀️ (clouds are a bonus)');
+    await expect(time(page)).toHaveText('180 s');
+    await expect(page.locator('.maze__clouds')).toHaveText('Clouds 6');
     await expect(card(page)).toContainText('Just a game');
     // The view has the focus: the keys play straight away.
     await expect(page.locator('.maze__canvas')).toBeFocused();
@@ -66,7 +66,7 @@ test.describe('weather maze', () => {
     // Walking and turning asks nothing either.
     await page.keyboard.down('ArrowUp');
     await expect(overlay(page)).toBeHidden();
-    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await expect(time(page)).not.toHaveText('180 s', { timeout: 3000 });
     await page.keyboard.up('ArrowUp');
     expect(seen.weather).toBe(weatherBefore);
 
@@ -74,17 +74,20 @@ test.describe('weather maze', () => {
     await card(page).getByRole('button', { name: 'Close' }).click();
     await expect(card(page)).toBeHidden();
     await placeAction(page, 'Weather maze');
-    await expect(time(page)).toHaveText('60 s');
+    await expect(time(page)).toHaveText('180 s');
   });
 
   test('a run to the end with the keys: time, the result, play again', async ({ page }) => {
     test.setTimeout(150_000);
+    // The page's clock under the test's hand: three minutes pass in seconds.
+    await page.clock.install();
     await openMaze(page);
     // Walk, turn and shoot round the maze until time runs out (or you're out).
     await page.keyboard.down('ArrowUp');
     await page.keyboard.down('ArrowRight');
     await page.keyboard.down(' ');
-    await expect(status(page)).toHaveText(/^(Time|Out)! /, { timeout: 90_000 });
+    await page.clock.runFor(185_000);
+    await expect(status(page)).toHaveText(/^(Time|Out)! /);
     await page.keyboard.up(' ');
     await page.keyboard.up('ArrowRight');
     await page.keyboard.up('ArrowUp');
@@ -92,8 +95,8 @@ test.describe('weather maze', () => {
       /^(Time! [\d,]+ points, \d clouds cleared\. The exit is the glowing sun\.|Out! [\d,]+ points, \d clouds cleared\.)$/,
     );
     await expect(overlay(page)).toHaveText('Tap to play again');
-    // Again: a fresh minute.
-    await page.waitForTimeout(800);
+    // Again: a fresh run.
+    await page.clock.runFor(800);
     await page.keyboard.press('ArrowUp');
     await expect(overlay(page)).toBeHidden();
     await expect(status(page)).toHaveText('');
@@ -109,7 +112,7 @@ test.describe('weather maze', () => {
     await page.mouse.down();
     await expect(overlay(page)).toBeHidden();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4, { steps: 4 });
-    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await expect(time(page)).not.toHaveText('180 s', { timeout: 3000 });
     await page.mouse.up();
     // A press on the right shoots (no errors drawing the sunshine).
     await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
@@ -138,7 +141,7 @@ test.describe('weather maze', () => {
     await expect(weather(page)).toHaveText(/ · Night: a torch only · Thunder$/);
     // It plays in the dark and the storm (no errors drawing them).
     await page.keyboard.down('ArrowUp');
-    await expect(time(page)).not.toHaveText('60 s', { timeout: 3000 });
+    await expect(time(page)).not.toHaveText('180 s', { timeout: 3000 });
     await page.keyboard.up('ArrowUp');
 
     const foggy = forecastFixture();
@@ -194,7 +197,9 @@ test.describe('weather maze', () => {
       await page.locator('#panel-menu').getByRole('button', { name: 'Säälabyrintti' }).click();
       await expect(page.locator('.maze__title-text')).toHaveText('Säälabyrintti: Oslo');
       await expect(weather(page)).toHaveText(/^Lätäköitä: niissä liukuu, .?5 °C$/);
-      await expect(overlay(page)).toHaveText('Napauta ja aloita: etsi ulospääsy');
+      await expect(overlay(page)).toHaveText(
+        'Napauta ja aloita: etsi aurinko ☀️ (pilvet ovat lisäpisteitä)',
+      );
       await expect(page.locator('#maze')).toContainText('Vain peli');
       await expect(page.locator('#maze')).not.toContainText('Puddles');
     });

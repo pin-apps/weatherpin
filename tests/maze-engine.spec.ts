@@ -19,6 +19,7 @@ import {
   view,
   windOnShots,
   cloudsLeft,
+  exitBearing,
   type Input,
   type MazeWorld,
 } from '../src/maze/world';
@@ -173,7 +174,7 @@ test.describe('weather maze', () => {
     expect(world.x).toBe(x);
 
     const timed = newWorld(maze);
-    expect(secondsLeft(timed)).toBe(60);
+    expect(secondsLeft(timed)).toBe(180);
     walk(timed, RUN_STEPS, still);
     expect(finished(timed)).toBe(true);
     expect(secondsLeft(timed)).toBe(0);
@@ -269,13 +270,13 @@ test.describe('weather maze', () => {
 
     // Not shooting: a cloud near enough sees you and comes; when it reaches
     // you, it rains.
-    maze.spawns = [{ x: 4.5, y: 1.5 }];
+    maze.spawns = [{ x: 4, y: 1.5 }];
     const wet = newWorld(maze);
     for (let i = 0; i < 600 && !wet.events.some((e) => e.type === 'soaked'); i++) step(wet, still);
     expect(wet.events).toContainEqual({ type: 'soaked' });
     expect(wet.endAt).toBe(RUN_STEPS - 180);
     // …and floats back home.
-    expect(wet.clouds[0].x).toBe(4.5);
+    expect(wet.clouds[0].x).toBe(4);
   });
 
   test('the wind blows the sunshine sideways', () => {
@@ -302,7 +303,23 @@ test.describe('weather maze', () => {
     const world = newWorld(maze);
     walk(world, 60);
     expect(world.out).toBe(true);
-    // Under a second gone: 60 whole seconds still left.
-    expect(world.score).toBe(EXIT_POINTS + 60 * 10);
+    // Under a second gone: 180 whole seconds still left.
+    expect(world.score).toBe(EXIT_POINTS + 180 * 10);
+  });
+
+  test('the ☀️ pointer: which way the exit is from where you face', () => {
+    const maze = drawn(['#####', '#...#', '#...#', '#...#', '#####']);
+    maze.exit = { x: 3.5, y: 1.5 };
+    const world = newWorld(maze);
+    // Facing east, the exit due east: straight ahead.
+    expect(exitBearing(world)).toBeCloseTo(0, 8);
+    // Facing south (y grows down): the exit is to the left.
+    world.angle = Math.PI / 2;
+    expect(exitBearing(world)).toBeCloseTo(-Math.PI / 2, 8);
+    // Facing north: to the right; facing west: behind, kept within −π…π.
+    world.angle = -Math.PI / 2;
+    expect(exitBearing(world)).toBeCloseTo(Math.PI / 2, 8);
+    world.angle = Math.PI + 4 * Math.PI;
+    expect(Math.abs(exitBearing(world))).toBeCloseTo(Math.PI, 8);
   });
 });

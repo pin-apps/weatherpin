@@ -248,6 +248,12 @@ const TEXTS = {
     sv: '{score} att slå: försök igen!',
     nb: '{score} å slå: prøv igjen!',
   },
+  sound: {
+    en: 'Sound',
+    fi: 'Äänet',
+    sv: 'Ljud',
+    nb: 'Lyd',
+  },
 } satisfies Record<string, Texts>;
 
 export type TextName = keyof typeof TEXTS;

@@ -234,6 +234,30 @@ test.describe('weather maze', () => {
     );
   });
 
+  test('sound: off at first, a toggle kept while the page is open', async ({ page }) => {
+    await openMaze(page);
+    const sound = card(page).getByRole('button', { name: 'Sound' });
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound).toHaveText('🔇');
+    await sound.click();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound).toHaveText('🔊');
+    // It plays with sound: walking, bumping, shooting (no errors).
+    await page.locator('.maze__canvas').focus();
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.down(' ');
+    await expect(time(page)).not.toHaveText('180 s', { timeout: 3000 });
+    await page.waitForTimeout(1500);
+    await page.keyboard.up(' ');
+    await page.keyboard.up('ArrowUp');
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await placeAction(page, 'Weather maze');
+    await expect(card(page).getByRole('button', { name: 'Sound' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   test('night, fog and thunder from the weather there', async ({ page }) => {
     const stormy = forecastFixture();
     stormy.current.is_day = 0;
@@ -268,6 +292,7 @@ test.describe('weather maze', () => {
       'close button': '.maze__close',
       'slow turning': '.maze__slow',
       'share result': '.maze__share',
+      sound: '.maze__sound',
       cross: '.maze__cross',
       shoot: '.maze__fire',
     });
@@ -277,6 +302,7 @@ test.describe('weather maze', () => {
       'close button',
       'slow turning',
       'share result',
+      'sound',
       // The touch controls only with a touch screen.
       ...(hasTouch ? ['cross', 'shoot'] : []),
     ]);

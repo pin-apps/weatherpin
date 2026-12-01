@@ -44,7 +44,17 @@ still apply.
   the name; odd links ignored). Opening one (`main.ts` → `openMazeLink`)
   gives that day's maze in the run's own weather, "Beat 1,820", and says
   at the end whether you beat it; closing clears the address.
-- Still to come: best scores (and About's privacy text), sound. Tests: `tests/maze-engine.spec.ts` (rules),
+- Sound (`sound.ts`, 2026-12-01, Web Audio, no files, like drift's):
+  the weather around you (rain hiss, snow's hush, wind by its speed),
+  footsteps by the ground (tap, puddle splash, snow crunch, ice click),
+  the blaster, a chime for sunshine, a shower when rained on, a soft bump
+  at walls (one at a time), thunder after a flash, ticks in the last 10 s,
+  a fanfare out / three notes down at time up. 🔇/🔊 in the title bar
+  (beside ×: the row under the view is full on a small phone); off until
+  turned on, kept while the page is open (not saved: nothing is yet).
+  A finished tap or a key wakes it if the iPhone put it to sleep.
+- Still to come: best scores (and About's privacy text; then save the
+  sound choice too). Tests: `tests/maze-engine.spec.ts` (rules),
   `tests/maze.spec.ts` (the card).
 - `src/game-steps.ts` (shared with drift): the seeded random numbers and
   `stepsDue`.

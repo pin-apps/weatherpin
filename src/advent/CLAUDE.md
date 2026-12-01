@@ -17,8 +17,20 @@ still apply.
   shows); and a dad joke, the answer on "Show the answer". Jokes are each
   language's own lists (puns don't translate), door n = joke n; the owner:
   no proofreading needed, and no joke item in the ⋯ menu (calendar only).
-- Saved: `nordic-weather:advent` `{ version: 1, year, opened: [n…] }`;
-  another year's doors are forgotten. In About's privacy text and the
+- Festive, still weather and the app's own (owner, 2026-12-01): snow
+  falling in the card (still for reduced motion; flakes positioned with
+  CSS variables set from code: the CSP forbids style="" in markup), doors
+  as frosted windows in Christmas red with snow on top, opened ones green;
+  `--advent-red/green` lighter in dark mode. Sounds (`sound.ts`, Web
+  Audio, no files): winter wind and sleigh bells while open, a door's
+  creak + snow puff + "Jingle Bells" on a music box (public domain, 1857;
+  the whole chorus on the 24th), "ba-dum-tss" for a joke's answer, a
+  whoosh for Show me. 🔇/🔊 in the title bar; off until chosen; saved.
+- A link: `#advent` opens it in December (`advent-button.ts`, loaded right after start-up: in `main.ts` it put
+  start-up code over budget → `openAdventLink`),
+  otherwise the address goes plain; closing clears it.
+- Saved: `nordic-weather:advent` `{ version: 1, year, opened: [n…], sound? }`;
+  another year's doors are forgotten (the sound choice stays). In About's privacy text and the
   backup (`backup.ts` KEYS).
 - The date text uses `formatLongDay` (format.ts): importing `units.ts`
   here split a start-up chunk and cost 0.2 KB of the start-up budget.

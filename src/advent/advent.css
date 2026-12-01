@@ -1,6 +1,12 @@
 /* The advent calendar's card (advent/advent.ts; loaded with it): a modal
-   card like the games', a grid of 24 doors, then a door's fact and joke. */
+   card like the games', a grid of 24 doors, then a door's fact and joke.
+   Festive but the app's own: its colours (light, dark, every skin) with
+   a Christmas red and green on the doors, snow falling behind. */
 .advent {
+  --advent-red: #c62828;
+  --advent-green: #2e7d32;
+  /* A modal dialog is already positioned: the snow below fills it. */
+  overflow: hidden auto;
   width: min(30rem, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   padding: 0;
@@ -13,6 +19,71 @@
 
 .advent::backdrop {
   background: rgb(0 0 0 / 45%);
+}
+
+[data-theme='dark'] .advent {
+  --advent-red: #ff8a80;
+  --advent-green: #81c784;
+}
+
+/* Snow falling behind everything in the card; still for reduced motion. */
+.advent__snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.advent__flake {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  color: var(--color-accent);
+  font-size: var(--size);
+  opacity: 0.35;
+  animation: advent-fall var(--fall) linear var(--delay) infinite;
+}
+
+@keyframes advent-fall {
+  from {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(1rem, 22rem);
+  }
+
+  to {
+    transform: translate(0, 44rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advent__flake {
+    top: var(--y);
+    animation: none;
+  }
+}
+
+.advent__content,
+.advent .about__header {
+  position: relative;
+}
+
+/* 🔇 / 🔊 in the title bar beside ×. */
+.advent__sound {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.2rem;
+}
+
+.advent__sound[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .advent__content {
@@ -41,6 +112,7 @@
 }
 
 .advent__door {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -57,14 +129,36 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Today's and missed doors: ready to open, in the accent colour. */
+/* Today's and missed doors: ready to open, a frosted window in Christmas
+   red with snow lying on top. */
 .advent__door--ready {
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--advent-red);
+  background: var(--color-bg);
+  background: linear-gradient(
+    160deg,
+    var(--color-surface),
+    color-mix(in srgb, var(--advent-red) 10%, var(--color-bg))
+  );
   color: var(--color-text);
   cursor: pointer;
 }
 
+.advent__door--ready::before {
+  position: absolute;
+  top: -4px;
+  right: 10%;
+  left: 10%;
+  height: 8px;
+  border-radius: 6px 6px 8px 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  content: '';
+}
+
+/* Opened: in Christmas green, its picture showing. */
 .advent__door--open {
+  border: 2px solid var(--advent-green);
+  background: color-mix(in srgb, var(--advent-green) 14%, var(--color-bg));
   cursor: pointer;
 }
 

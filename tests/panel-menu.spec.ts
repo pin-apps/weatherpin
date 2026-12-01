@@ -37,6 +37,7 @@ const GAME_ITEMS = {
   quiz: '.panel__quiz',
   balloon: '.panel__balloon',
   drift: '.panel__drift',
+  maze: '.panel__maze',
 };
 
 test.describe('⋯ menu', () => {

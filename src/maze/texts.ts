@@ -1,0 +1,182 @@
+// The weather maze's texts, in every language the app speaks, side by side
+// (a missing one won't compile). Kept here, not in the start-up language
+// files: they load with the game, only when it's played.
+// scripts/check-i18n.mjs checks each text's {placeholders} match.
+
+import { currentLanguage, type Language } from '../i18n';
+
+type Texts = Record<Language, string>;
+
+const TEXTS = {
+  title: {
+    en: 'Weather maze: {place}',
+    fi: 'Säälabyrintti: {place}',
+    sv: 'Väderlabyrint: {place}',
+    nb: 'Værlabyrint: {place}',
+  },
+  dry: {
+    en: 'Dry floor',
+    fi: 'Kuiva lattia',
+    sv: 'Torrt golv',
+    nb: 'Tørt gulv',
+  },
+  puddles: {
+    en: 'Puddles: you slide in them',
+    fi: 'Lätäköitä: niissä liukuu',
+    sv: 'Vattenpölar: du glider i dem',
+    nb: 'Vanndammer: du sklir i dem',
+  },
+  snow: {
+    en: 'Snowdrifts slow you down',
+    fi: 'Kinokset hidastavat',
+    sv: 'Snödrivor saktar ner dig',
+    nb: 'Snøfonner bremser deg',
+  },
+  ice: {
+    en: 'Ice: you slide everywhere',
+    fi: 'Jäätä: liukuu joka paikassa',
+    sv: 'Is: du glider överallt',
+    nb: 'Is: du sklir overalt',
+  },
+  weather: {
+    en: '{ground}, {temperature}',
+    fi: '{ground}, {temperature}',
+    sv: '{ground}, {temperature}',
+    nb: '{ground}, {temperature}',
+  },
+  night: {
+    en: 'Night: a torch only',
+    fi: 'Yö: vain taskulamppu',
+    sv: 'Natt: bara en ficklampa',
+    nb: 'Natt: bare en lommelykt',
+  },
+  fog: {
+    en: 'Fog: you see only a little way',
+    fi: 'Sumua: näkyvyys on lyhyt',
+    sv: 'Dimma: du ser bara en bit',
+    nb: 'Tåke: du ser bare et lite stykke',
+  },
+  thunder: {
+    en: 'Thunder',
+    fi: 'Ukkosta',
+    sv: 'Åska',
+    nb: 'Torden',
+  },
+  wind: {
+    en: 'Wind {speed} {from}: it blows your sunshine sideways.',
+    fi: 'Tuuli {speed} {from}: se kääntää auringonsäteitäsi sivuun.',
+    sv: 'Vind {speed} {from}: den blåser ditt solsken åt sidan.',
+    nb: 'Vind {speed} {from}: den blåser solskinnet ditt til siden.',
+  },
+  noWeather: {
+    en: 'Weather unavailable: a dry, calm maze.',
+    fi: 'Säätietoja ei ole: kuiva ja tyyni labyrintti.',
+    sv: 'Inget väder att tillgå: en torr och lugn labyrint.',
+    nb: 'Været er ikke tilgjengelig: en tørr og rolig labyrint.',
+  },
+  score: {
+    en: 'Score',
+    fi: 'Pisteet',
+    sv: 'Poäng',
+    nb: 'Poeng',
+  },
+  clouds: {
+    en: 'Clouds {left}',
+    fi: 'Pilviä {left}',
+    sv: 'Moln {left}',
+    nb: 'Skyer {left}',
+  },
+  time: {
+    en: '{seconds} s',
+    fi: '{seconds} s',
+    sv: '{seconds} s',
+    nb: '{seconds} s',
+  },
+  tapToStart: {
+    en: 'Tap to start: find the way out',
+    fi: 'Napauta ja aloita: etsi ulospääsy',
+    sv: 'Tryck för att börja: hitta ut',
+    nb: 'Trykk for å begynne: finn veien ut',
+  },
+  again: {
+    en: 'Tap to play again',
+    fi: 'Napauta ja pelaa uudelleen',
+    sv: 'Tryck för att spela igen',
+    nb: 'Trykk for å spille igjen',
+  },
+  paused: {
+    en: 'Paused. Tap to go on.',
+    fi: 'Tauko. Jatka napauttamalla.',
+    sv: 'Pausat. Tryck för att fortsätta.',
+    nb: 'Pause. Trykk for å fortsette.',
+  },
+  out: {
+    en: 'Out! {score} points, {cleared} clouds cleared.',
+    fi: 'Ulkona! {score} pistettä, {cleared} pilveä selätetty.',
+    sv: 'Ute! {score} poäng, {cleared} moln bortjagade.',
+    nb: 'Ute! {score} poeng, {cleared} skyer jaget bort.',
+  },
+  timeUp: {
+    en: 'Time! {score} points, {cleared} clouds cleared. The exit is the glowing sun.',
+    fi: 'Aika loppui! {score} pistettä, {cleared} pilveä selätetty. Uloskäynti on hehkuva aurinko.',
+    sv: 'Tiden är ute! {score} poäng, {cleared} moln bortjagade. Utgången är den lysande solen.',
+    nb: 'Tiden er ute! {score} poeng, {cleared} skyer jaget bort. Utgangen er den lysende solen.',
+  },
+  cleared: {
+    en: 'Sunshine! {left} clouds left.',
+    fi: 'Aurinkoa! Pilviä jäljellä {left}.',
+    sv: 'Solsken! {left} moln kvar.',
+    nb: 'Solskinn! {left} skyer igjen.',
+  },
+  soaked: {
+    en: 'Rained on: 3 s lost.',
+    fi: 'Kastuit: 3 s meni.',
+    sv: 'Regnad på: 3 s förlorade.',
+    nb: 'Regnet på: 3 s tapt.',
+  },
+  hint: {
+    en: 'Find the glowing sun: it’s the way out. Clouds rain on you (3 s lost); clear them with the sun blaster. On a phone, hold and drag on the left to walk and turn, tap on the right to shoot. Keys: arrows or W A S D, Space to shoot.',
+    fi: 'Etsi hehkuva aurinko: se on ulospääsy. Pilvet sataa päällesi (3 s menee); selätä ne aurinkotykillä. Puhelimella pidä ja vedä vasemmalla kävelläksesi ja kääntyäksesi, napauta oikealla ampuaksesi. Näppäimet: nuolet tai W A S D, välilyönti ampuu.',
+    sv: 'Hitta den lysande solen: den är vägen ut. Moln regnar på dig (3 s förlorade); jaga bort dem med solkanonen. På en mobil, håll och dra till vänster för att gå och svänga, tryck till höger för att skjuta. Tangenter: pilar eller W A S D, mellanslag skjuter.',
+    nb: 'Finn den lysende solen: den er veien ut. Skyer regner på deg (3 s tapt); jag dem bort med solkanonen. På mobil, hold og dra til venstre for å gå og snu, trykk til høyre for å skyte. Taster: piler eller W A S D, mellomrom skyter.',
+  },
+  slowTurning: {
+    en: 'Slow turning',
+    fi: 'Hidas kääntyminen',
+    sv: 'Långsam svängning',
+    nb: 'Sakte svinging',
+  },
+  slowTurningHint: {
+    en: 'For anyone who gets dizzy in first-person games.',
+    fi: 'Jos ensimmäisen persoonan pelit huimaavat.',
+    sv: 'För den som blir yr av förstapersonsspel.',
+    nb: 'For den som blir svimmel av førstepersonsspill.',
+  },
+  nextMaze: {
+    en: 'New maze in {time}',
+    fi: 'Uusi labyrintti {time} kuluttua',
+    sv: 'Ny labyrint om {time}',
+    nb: 'Ny labyrint om {time}',
+  },
+  game: {
+    en: 'Just a game: the maze’s weather comes from the weather there now.',
+    fi: 'Vain peli: labyrintin sää tulee paikan säästä nyt.',
+    sv: 'Bara ett spel: labyrintens väder kommer från vädret där just nu.',
+    nb: 'Bare et spill: labyrintens vær kommer fra været der nå.',
+  },
+  canvas: {
+    en: 'Weather maze: a maze seen in first person, {ground}.',
+    fi: 'Säälabyrintti: labyrintti ensimmäisen persoonan näkymässä, {ground}.',
+    sv: 'Väderlabyrint: en labyrint sedd i förstaperson, {ground}.',
+    nb: 'Værlabyrint: en labyrint sett i førsteperson, {ground}.',
+  },
+} satisfies Record<string, Texts>;
+
+export type TextName = keyof typeof TEXTS;
+
+/** A maze text in the app's language, with {placeholders} filled in. */
+export function m(name: TextName, values: Record<string, string | number> = {}): string {
+  return TEXTS[name][currentLanguage()].replace(/\{(\w+)\}/g, (placeholder, key: string) =>
+    key in values ? String(values[key]) : placeholder,
+  );
+}

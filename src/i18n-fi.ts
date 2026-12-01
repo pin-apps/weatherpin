@@ -532,6 +532,7 @@ export const FINNISH: Record<string, string> = {
   'Weather haiku': 'Säähaiku',
   'Launch a balloon': 'Lähetä pallo matkaan',
   'Drift here': 'Driftaa täällä',
+  'Weather maze': 'Säälabyrintti',
   'Games…': 'Pelit…',
   Back: 'Takaisin',
   Beta: 'Beta',

@@ -384,7 +384,7 @@ export async function chooseLayer(
 }
 
 /** Presses one of the place's actions in the weather panel's ⋯ menu. */
-const GAMES: string[] = ['Temperature quiz', 'Launch a balloon', 'Drift here'];
+const GAMES: string[] = ['Temperature quiz', 'Launch a balloon', 'Drift here', 'Weather maze'];
 
 export async function placeAction(
   page: Page,
@@ -398,6 +398,7 @@ export async function placeAction(
     | 'Temperature quiz'
     | 'Launch a balloon'
     | 'Drift here'
+    | 'Weather maze'
     | 'Weather on a day…'
     | 'Start here',
 ) {

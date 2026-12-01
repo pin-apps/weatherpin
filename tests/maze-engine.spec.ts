@@ -5,6 +5,9 @@
 import { expect, test } from '@playwright/test';
 import { SIZE, isWall, makeMaze, walkingDistances, type Maze } from '../src/maze/maze';
 import {
+  CALM,
+  CLOUD_POINTS,
+  EXIT_POINTS,
   RADIUS,
   RUN_STEPS,
   blocked,
@@ -14,6 +17,9 @@ import {
   secondsLeft,
   step,
   view,
+  windOnShots,
+  cloudsLeft,
+  type Input,
   type MazeWorld,
 } from '../src/maze/world';
 import { seededRandom } from '../src/game-steps';
@@ -25,14 +31,23 @@ function drawn(rows: string[]): Maze {
   const size = rows.length;
   const walls = new Uint8Array(size * size);
   rows.forEach((row, y) => [...row].forEach((c, x) => (walls[y * size + x] = c === '#' ? 1 : 0)));
-  return { size, walls, start: { x: 1.5, y: 1.5, angle: 0 }, exit: { x: 99, y: 99 }, spawns: [] };
+  const patches = new Uint8Array(size * size);
+  rows.forEach((row, y) => [...row].forEach((c, x) => (patches[y * size + x] = c === '~' ? 1 : 0)));
+  return {
+    size,
+    walls,
+    start: { x: 1.5, y: 1.5, angle: 0 },
+    exit: { x: 99, y: 99 },
+    spawns: [],
+    patches,
+  };
 }
 
 const ROOM = drawn(['#####', '#...#', '#...#', '#...#', '#####']);
 
-const still = { move: 0, turn: 0, strafe: 0 };
+const still: Input = { move: 0, turn: 0, strafe: 0 };
 
-function walk(world: MazeWorld, steps: number, input = { ...still, move: 1 }) {
+function walk(world: MazeWorld, steps: number, input: Input = { ...still, move: 1 }) {
   for (let i = 0; i < steps; i++) step(world, input);
 }
 
@@ -102,7 +117,7 @@ test.describe('weather maze', () => {
     const turning = newWorld(ROOM);
     walk(turning, 60, { ...still, turn: 1 });
     expect(turning.angle).toBeCloseTo(2.7, 5);
-    const slow = newWorld(ROOM, 0.5);
+    const slow = newWorld(ROOM, CALM, 0.5);
     walk(slow, 60, { ...still, turn: 1 });
     expect(slow.angle).toBeCloseTo(1.35, 5);
 
@@ -151,7 +166,7 @@ test.describe('weather maze', () => {
       step(world, { ...still, move: 1 });
     }
     expect(world.out).toBe(true);
-    expect(world.events.at(-1)).toEqual({ type: 'exit' });
+    expect(world.events.at(-1)).toMatchObject({ type: 'exit' });
     expect(finished(world)).toBe(true);
     const x = world.x;
     step(world, { ...still, move: 1 });
@@ -185,5 +200,109 @@ test.describe('weather maze', () => {
     for (const hit of hits) expect(hit.distance).toBeCloseTo(2.5, 5);
     // Left to right: the wall's face runs from north (top) to south.
     expect(hits[0].along).toBeLessThan(hits[31].along);
+  });
+  test('the ground: puddles slide, snowdrifts slow you, ice slides everywhere', () => {
+    // A corridor with a patch (~) in the middle.
+    const corridor = drawn([
+      '#########',
+      '#...~...#',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+    ]);
+    const walkFrom = (ground: 'dry' | 'puddles' | 'snow' | 'ice', x: number, steps: number) => {
+      const world = newWorld(corridor, { ground, wind: { x: 0, y: 0 } });
+      world.x = x;
+      world.y = 1.5;
+      walk(world, steps);
+      return world;
+    };
+    // Dry: the same as no weather.
+    expect(walkFrom('dry', 4.5, 5).x).toBeCloseTo(4.5 + 5 * 0.045, 5);
+    // A snowdrift slows you while you're on it.
+    expect(walkFrom('snow', 4.1, 5).x).toBeCloseTo(4.1 + 5 * 0.045 * 0.55, 5);
+    expect(walkFrom('snow', 1.5, 5).x).toBeCloseTo(1.5 + 5 * 0.045, 5);
+    // In a puddle your steps take hold slowly: slower off the mark…
+    expect(walkFrom('puddles', 4.1, 5).x).toBeLessThan(4.1 + 5 * 0.045 * 0.6);
+    // …and you keep sliding after you stop.
+    const sliding = walkFrom('ice', 1.5, 60);
+    const x = sliding.x;
+    walk(sliding, 5, still);
+    expect(sliding.x).toBeGreaterThan(x + 0.1);
+    const dry = walkFrom('dry', 1.5, 20);
+    const dryX = dry.x;
+    walk(dry, 5, still);
+    expect(dry.x).toBe(dryX);
+  });
+
+  test('the sun blaster clears a cloud; a cloud rains on you (3 s lost)', () => {
+    const maze = drawn([
+      '#########',
+      '#.......#',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+      '#########',
+    ]);
+    maze.spawns = [{ x: 6.5, y: 1.5 }];
+    const world = newWorld(maze);
+    expect(cloudsLeft(world)).toBe(1);
+    // Facing east down the corridor at the cloud: one shot.
+    step(world, { ...still, fire: true });
+    expect(world.events).toContainEqual({ type: 'shot' });
+    walk(world, 60, still);
+    expect(cloudsLeft(world)).toBe(0);
+    expect(world.score).toBe(CLOUD_POINTS);
+    expect(world.events).toContainEqual({ type: 'cleared', points: CLOUD_POINTS, left: 0 });
+    // Holding the blaster shoots every 18 steps, not every step.
+    const holding = newWorld(maze);
+    holding.clouds = [];
+    walk(holding, 40, { ...still, fire: true });
+    expect(holding.events.filter((e) => e.type === 'shot')).toHaveLength(3);
+
+    // Not shooting: a cloud near enough sees you and comes; when it reaches
+    // you, it rains.
+    maze.spawns = [{ x: 4.5, y: 1.5 }];
+    const wet = newWorld(maze);
+    for (let i = 0; i < 600 && !wet.events.some((e) => e.type === 'soaked'); i++) step(wet, still);
+    expect(wet.events).toContainEqual({ type: 'soaked' });
+    expect(wet.endAt).toBe(RUN_STEPS - 180);
+    // …and floats back home.
+    expect(wet.clouds[0].x).toBe(4.5);
+  });
+
+  test('the wind blows the sunshine sideways', () => {
+    // From the south (180°): blows north, up the screen (−y).
+    const north = windOnShots(10, 180);
+    expect(north.x).toBeCloseTo(0, 8);
+    expect(north.y).toBeLessThan(0);
+    // From the west: east (+x); stronger wind, more push, capped at 20 m/s.
+    expect(windOnShots(10, 270).x).toBeGreaterThan(0);
+    expect(windOnShots(20, 270).x).toBeCloseTo(2 * windOnShots(10, 270).x, 8);
+    expect(windOnShots(40, 270).x).toBeCloseTo(windOnShots(20, 270).x, 8);
+
+    const world = newWorld(ROOM, { ground: 'dry', wind: windOnShots(15, 180) });
+    world.x = 1.5;
+    world.y = 2.5;
+    step(world, { ...still, fire: true });
+    walk(world, 10, still);
+    expect(world.shots[0].y).toBeLessThan(2.5);
+  });
+
+  test('getting out scores 500 and 10 a second left', () => {
+    const maze = drawn(['#####', '#...#', '#####', '#####', '#####']);
+    maze.exit = { x: 3.5, y: 1.5 };
+    const world = newWorld(maze);
+    walk(world, 60);
+    expect(world.out).toBe(true);
+    // Under a second gone: 60 whole seconds still left.
+    expect(world.score).toBe(EXIT_POINTS + 60 * 10);
   });
 });

@@ -465,6 +465,12 @@
                   <span data-i18n>Drift here</span>
                   <span class="beta-tag" data-i18n>Beta</span>
                 </button>
+                <!-- A first-person maze in the weather here (maze/). -->
+                <button type="button" class="panel__menu-item panel__maze" hidden>
+                  <span class="panel__menu-icon" aria-hidden="true">🌦️</span>
+                  <span data-i18n>Weather maze</span>
+                  <span class="beta-tag" data-i18n>Beta</span>
+                </button>
               </div>
             </div>
             <button
@@ -740,6 +746,27 @@
           </button>
         </header>
         <div class="drift__body"></div>
+      </div>
+    </dialog>
+    <!-- The weather maze (src/maze/, loaded on demand with its CSS): a modal
+         card for the place shown. Filled by the code. -->
+    <dialog id="maze" class="maze" aria-labelledby="maze-title">
+      <div class="maze__content">
+        <header class="about__header">
+          <h2 id="maze-title" class="about__title">
+            <span class="maze__title-text"></span>
+            <span class="beta-tag" data-i18n>Beta</span>
+          </h2>
+          <button
+            type="button"
+            class="about__close maze__close"
+            aria-label="Close"
+            data-i18n-attrs="aria-label"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="maze__body"></div>
       </div>
     </dialog>
 

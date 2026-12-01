@@ -7,7 +7,7 @@
 // Closes on Escape (focus back on ⋯), on a click outside it, after an item
 // is pressed, and when the panel shows another place or closes.
 //
-// "🎮 Games…" swaps the menu's contents to the games (balloon, drift) with
+// "🎮 Games…" swaps the menu's contents to the games (balloon, drift, maze) with
 // "‹ Back" first: the menu stays short, so it fits a phone's sheet without
 // moving it. Closing goes back to the main list. (Those two buttons have
 // data-menu-nav: pressing them doesn't close.)

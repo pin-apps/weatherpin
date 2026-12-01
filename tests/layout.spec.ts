@@ -145,6 +145,69 @@ test.describe('layout', { tag: '@layout' }, () => {
     await expect(page.locator('.panel__body')).toBeHidden();
   });
 
+  test('tall bottom sheet: swipe up for more room, down step by step', async ({
+    page,
+  }, testInfo) => {
+    test.skip(!isMobileLayout(page), 'bottom sheet is phone-only');
+    await openApp(page);
+    await pickPoint(page);
+    const sheet = page.locator('#panel');
+    /** A swipe on the sheet's top bar (a mouse here: the same pointer events). */
+    const swipe = async (dy: number) => {
+      const box = (await page.locator('.panel__handle').boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + dy, { steps: 5 });
+      await page.mouse.up();
+      await waitUntilStill(sheet);
+    };
+    const half = (await sheet.boundingBox())!.height;
+
+    // Up: almost the whole screen, under the search box; the credits still
+    // show, the round map buttons wait.
+    await swipe(-150);
+    await expect(sheet).toHaveClass(/panel--tall/);
+    await expect(page.locator('.panel__handle')).toHaveAttribute('aria-expanded', 'true');
+    await snapshot(page, testInfo, 'sheet tall');
+    const tall = (await sheet.boundingBox())!.height;
+    expect(tall).toBeGreaterThan(half + 40);
+    const boxes = await visibleBoxes(page, WITH_PANEL);
+    const names = boxes.map((b) => b.name);
+    expect(names).toContain('search box');
+    expect(names).toContain('attribution');
+    expect(names).not.toContain('location button');
+    expect(names).not.toContain('map layers button');
+    expect(names).not.toContain('zoom buttons');
+    expect(overlappingPairs(boxes)).toEqual([]);
+    expect(offScreen(page, boxes)).toEqual([]);
+    // Further up stays tall.
+    await swipe(-150);
+    await expect(sheet).toHaveClass(/panel--tall/);
+
+    // Down: half again, the buttons back.
+    await swipe(150);
+    await expect(sheet).not.toHaveClass(/panel--tall/);
+    await expect(page.locator('#locate-button')).toBeVisible();
+    await expect(page.locator('.leaflet-control-zoom')).toBeVisible();
+    expect(Math.round((await sheet.boundingBox())!.height)).toBe(Math.round(half));
+
+    // A new place while tall: back to half, so the map shows it.
+    await swipe(-150);
+    await expect(sheet).toHaveClass(/panel--tall/);
+    await page.evaluate(() => (window.location.hash = '#at=59.91,10.75&name=Oslo'));
+    await expect(page.locator('.panel__title')).toHaveText(/Oslo/);
+    await expect(sheet).not.toHaveClass(/panel--tall/);
+
+    // Down twice from tall: collapsed.
+    await swipe(-150);
+    await swipe(150);
+    await swipe(150);
+    await expect(page.locator('.panel__handle')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.panel__body')).toBeHidden();
+  });
+
   test('page never scrolls sideways', async ({ page }) => {
     await openApp(page);
     await pickPoint(page);

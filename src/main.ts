@@ -419,18 +419,6 @@ function openDriftLink(hash: string) {
 }
 if (driftLink(window.location.hash)) openDriftLink(window.location.hash);
 
-// A friend's weather maze run (#maze=, maze/link.ts): the same maze and weather.
-const mazeLink = (hash: string) => hash.startsWith('#maze=');
-function openMazeLink(hash: string) {
-  void import('./maze/maze-game').then(
-    ({ openMazeLink: open }) => {
-      if (!open(hash)) history.replaceState(null, '', window.location.pathname);
-    },
-    () => undefined,
-  );
-}
-if (mazeLink(window.location.hash)) openMazeLink(window.location.hash);
-
 /** How much of the map the panel hides: a bottom sheet, or a side panel. */
 function panelCoveredArea(): CoveredArea {
   const rect = panelElement.getBoundingClientRect();
@@ -485,6 +473,8 @@ async function loadWeather(
   inFlight?.abort();
   const controller = new AbortController();
   inFlight = controller;
+  // A new place: a tall phone sheet comes back to half, so the map shows it.
+  if (!quiet) sheet.settle();
   currentPoint = point;
   updateAddress(point, address);
   // Bookmarks and the history list name the place.
@@ -649,8 +639,6 @@ window.addEventListener('hashchange', () => {
     openBalloon(window.location.hash);
   } else if (driftLink(window.location.hash)) {
     openDriftLink(window.location.hash);
-  } else if (mazeLink(window.location.hash)) {
-    openMazeLink(window.location.hash);
   } else if (window.location.hash === '' && currentPoint) {
     // Back to the plain map. (Other hashes, like #about, leave it alone.)
     closePanel();
@@ -670,8 +658,9 @@ const startPlace =
   (quizOpen ||
   balloonLink(window.location.hash) ||
   driftLink(window.location.hash) ||
-  mazeLink(window.location.hash) ||
-  window.location.hash === '#advent'
+  // A friend's maze run, the advent calendar: opened by their buttons'
+  // code (maze-button.ts, advent-button.ts), loaded right after start-up.
+  /^#(maze=|advent$)/.test(window.location.hash)
     ? undefined
     : loadStartPlace());
 if (startPlace) {

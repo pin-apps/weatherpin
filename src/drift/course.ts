@@ -19,9 +19,14 @@ export interface Course {
   eight: boolean;
 }
 
-// Gates and the line keep this far from the walls.
+// The line (and so each gate's middle) keeps this far from the walls.
 const MARGIN = 48;
 const GATE_HALF = 36;
+// A gate's cones may go nearer the wall than the line, so a gate by the
+// wall keeps its full width (clamped to the line's margin, a quarter of the
+// gates were squeezed to half: the car barely fitted). Still too near the
+// wall for the car to pass outside a cone.
+const CONE_MARGIN = MARGIN - GATE_HALF;
 
 /** Today's date (UTC), as the course's name: "2026-11-28". */
 export function courseDay(now = new Date()): string {
@@ -44,9 +49,9 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-const inside = (p: Point): Point => ({
-  x: Math.min(WIDTH - MARGIN, Math.max(MARGIN, p.x)),
-  y: Math.min(HEIGHT - MARGIN, Math.max(MARGIN, p.y)),
+const inside = (p: Point, margin = MARGIN): Point => ({
+  x: Math.min(WIDTH - margin, Math.max(margin, p.x)),
+  y: Math.min(HEIGHT - margin, Math.max(margin, p.y)),
 });
 
 export function makeCourse(day: string): Course {
@@ -89,13 +94,16 @@ export function makeCourse(day: string): Course {
     }
     along.push(t);
     const p = inside(at(t));
-    const q = inside(at(t + 0.02));
-    const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-    const nx = -(q.y - p.y) / length;
-    const ny = (q.x - p.x) / length;
+    // Across the line where it runs (unclamped: clamped points in a corner
+    // could give no direction at all).
+    const here = at(t);
+    const next = at(t + 0.02);
+    const length = Math.hypot(next.x - here.x, next.y - here.y) || 1;
+    const nx = -(next.y - here.y) / length;
+    const ny = (next.x - here.x) / length;
     gates.push({
-      a: inside({ x: p.x + nx * GATE_HALF, y: p.y + ny * GATE_HALF }),
-      b: inside({ x: p.x - nx * GATE_HALF, y: p.y - ny * GATE_HALF }),
+      a: inside({ x: p.x + nx * GATE_HALF, y: p.y + ny * GATE_HALF }, CONE_MARGIN),
+      b: inside({ x: p.x - nx * GATE_HALF, y: p.y - ny * GATE_HALF }, CONE_MARGIN),
     });
   }
 

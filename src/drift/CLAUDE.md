@@ -9,7 +9,8 @@ only when working here. The root file's rules still apply.
   with a 30 s drift game on a 380×420 track, tuned with the user in a
   private drift lab (2026-11-28). The day's course (`course.ts`, from the
   UTC date, the same for everyone): a loop or a figure 8 around pylons,
-  4–6 gates in order (+150, drifting through ×2, a clean lap +300 and
+  4–6 gates in order (each 72 px wide, even by a wall: cones may go
+  nearer the wall than the line, 2026-12-01; +150, drifting through ×2, a clean lap +300 and
   +2 s). Drift points collect while sliding and are banked when the drift
   ends cleanly ("Nice/Big/Huge drift"; a hit wipes them; a 2 s drift +1 s);
   cones and walls cost 2 s. The road comes from the weather now at the place

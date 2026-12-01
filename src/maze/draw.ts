@@ -2,8 +2,9 @@
 // ground, a wall strip per column from the raycaster (world.ts `view`),
 // shaded by distance into the fog or the dark, then the clouds, shots,
 // puddles, snowdrifts and the exit as flat pictures hidden behind nearer
-// walls, the falling rain or snow, lightning, the sun blaster, the ☀️
-// pointer toward the exit and the thumb pad. Its own palette (a scene, not the app's UI); 320 × 240.
+// walls, the falling rain or snow, lightning, the sun blaster and the ☀️
+// pointer toward the exit. Its own palette (a scene, not the app's UI);
+// 320 × 240.
 
 import type { MazeWeather } from './weather';
 import { FIELD_OF_VIEW, exitBearing, view, type MazeWorld } from './world';
@@ -69,8 +70,6 @@ export interface Scene {
   drops: { x: number; y: number; speed: number }[];
   /** Lightning's brightness now, 0…1 (fades). */
   flash: number;
-  /** The thumb pad while a finger holds it: where it started and is now. */
-  pad?: { x: number; y: number; atX: number; atY: number };
 }
 
 export function makeScene(weather: MazeWeather, count: number): Scene {
@@ -171,7 +170,6 @@ export function drawMaze(
 
   drawBlaster(context, world);
   if (!world.out) drawSunPointer(context, exitBearing(world));
-  if (scene.pad) drawPad(context, scene.pad);
 }
 
 function drawSprites(
@@ -378,17 +376,5 @@ function drawSunPointer(context: CanvasRenderingContext2D, bearing: number) {
   context.lineTo(x + dx * 8 - dy * 5, y + dy * 8 + dx * 5);
   context.lineTo(x + dx * 8 + dy * 5, y + dy * 8 - dx * 5);
   context.closePath();
-  context.fill();
-}
-
-function drawPad(context: CanvasRenderingContext2D, pad: NonNullable<Scene['pad']>) {
-  context.strokeStyle = 'rgba(255,255,255,0.6)';
-  context.lineWidth = 2;
-  context.beginPath();
-  context.arc(pad.x, pad.y, 28, 0, Math.PI * 2);
-  context.stroke();
-  context.fillStyle = 'rgba(255,255,255,0.5)';
-  context.beginPath();
-  context.arc(pad.atX, pad.atY, 12, 0, Math.PI * 2);
   context.fill();
 }

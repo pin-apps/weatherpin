@@ -40,12 +40,15 @@ import {
 const RESTART_DELAY_MS = 700;
 // Wind worth mentioning, m/s.
 const WINDY = 3;
-// The left part of the view is the thumb pad; the rest shoots.
-const PAD_SHARE = 0.55;
-// How far (canvas pixels) a thumb drags for full speed or a full turn.
-const PAD_REACH = 28;
+// The cross's middle (a share of its half width) where a thumb asks for nothing.
+const DEAD_ZONE = 0.2;
+// A thumb this far round from straight up (sin 22.5°) also turns or walks:
+// eight ways, the diagonals walking and turning at once.
+const DIAGONAL = 0.38;
 
 type Phase = 'ready' | 'running' | 'paused' | 'over';
+/** What a key or a touch control does. */
+type Key = 'up' | 'down' | 'left' | 'right' | 'fire';
 
 const dialog = document.querySelector<HTMLDialogElement>('#maze')!;
 const title = dialog.querySelector<HTMLElement>('.maze__title-text')!;
@@ -96,8 +99,6 @@ function show(point: PickedPoint, weather: MazeWeather, day: string, challenge?:
 
 const placeText = (point: PickedPoint) => point.name ?? formatCoordinates(point.lat, point.lng);
 
-const clamp1 = (value: number) => Math.max(-1, Math.min(1, value));
-
 class Game {
   readonly elements: HTMLElement[];
   private world: MazeWorld;
@@ -107,10 +108,17 @@ class Game {
   private spare = 0;
   private overAt = 0;
   private scene: Scene;
-  private readonly keys = new Set<string>();
-  /** Fingers or the mouse: the thumb pad's, and those holding the blaster. */
-  private padPointer: number | undefined;
-  private readonly firing = new Set<number>();
+  private readonly keys = new Set<Key>();
+  /** What the touch controls hold now (the cross and ☀️), as keys. */
+  private readonly touch = new Set<Key>();
+  private readonly cross = el('div', 'maze__cross');
+  private readonly arrows = {
+    up: el('button', 'maze__arrow maze__arrow--up', '▲'),
+    left: el('button', 'maze__arrow maze__arrow--left', '◀'),
+    right: el('button', 'maze__arrow maze__arrow--right', '▶'),
+    down: el('button', 'maze__arrow maze__arrow--down', '▼'),
+  };
+  private readonly fireButton = el('button', 'maze__fire', '☀️');
   private readonly calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private readonly canvas = el('canvas', 'maze__canvas');
   private readonly context: CanvasRenderingContext2D;
@@ -159,6 +167,25 @@ class Game {
     );
     const stage = el('div', 'maze__stage');
     stage.append(this.canvas, this.overlay);
+    // Touch screens: a cross and a ☀️ button (Game Boy style), fixed in
+    // place, so the thumbs learn where they are (CSS hides them without touch).
+    for (const [way, label] of [
+      ['up', 'walkForward'],
+      ['left', 'turnLeft'],
+      ['right', 'turnRight'],
+      ['down', 'walkBack'],
+    ] as const) {
+      const arrow = this.arrows[way];
+      arrow.type = 'button';
+      arrow.tabIndex = -1;
+      arrow.setAttribute('aria-label', m(label));
+      this.cross.append(arrow);
+    }
+    this.fireButton.type = 'button';
+    this.fireButton.tabIndex = -1;
+    this.fireButton.setAttribute('aria-label', m('shoot'));
+    const play = el('div', 'maze__play');
+    play.append(stage, this.cross, this.fireButton);
 
     const actions = el('div', 'maze__actions');
     actions.append(this.slowButton, this.shareButton);
@@ -169,7 +196,7 @@ class Game {
       el('p', 'maze__weather', this.weatherText()),
       ...(wind ? [el('p', 'maze__wind', wind)] : []),
       stats,
-      stage,
+      play,
       actions,
       this.announce,
       el('p', 'maze__hint', m('hint')),
@@ -206,56 +233,83 @@ class Game {
   private listen() {
     const signal = this.cleanUp.signal;
     const stage = this.canvas.parentElement ?? this.canvas;
-    /** A pointer's place on the canvas, in its own 320 × 240 pixels. */
-    const at = (event: PointerEvent) => {
-      const box = this.canvas.getBoundingClientRect();
-      return {
-        x: ((event.clientX - box.left) / box.width) * WIDTH,
-        y: ((event.clientY - box.top) / box.height) * HEIGHT,
-      };
-    };
+    // A tap on the view starts, resumes or restarts.
     stage.addEventListener(
       'pointerdown',
       (event) => {
         event.preventDefault();
-        if (this.begin()) return;
-        stage.setPointerCapture?.(event.pointerId);
-        const p = at(event);
-        if (p.x < WIDTH * PAD_SHARE && this.padPointer === undefined) {
-          this.padPointer = event.pointerId;
-          this.scene.pad = { x: p.x, y: p.y, atX: p.x, atY: p.y };
-        } else {
-          this.firing.add(event.pointerId);
-        }
+        this.begin();
       },
       { signal },
     );
-    stage.addEventListener(
+
+    // The cross: one touch area; where the thumb is from its middle says
+    // which way (sliding round it changes way without lifting, as on a
+    // Game Boy). Captured, so a thumb slipping off still counts.
+    let crossPointer: number | undefined;
+    const aim = (event: PointerEvent) => {
+      const box = this.cross.getBoundingClientRect();
+      const dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
+      const dy = (event.clientY - (box.top + box.height / 2)) / (box.height / 2);
+      const length = Math.hypot(dx, dy);
+      const ways = {
+        up: length > DEAD_ZONE && dy / length < -DIAGONAL,
+        down: length > DEAD_ZONE && dy / length > DIAGONAL,
+        left: length > DEAD_ZONE && dx / length < -DIAGONAL,
+        right: length > DEAD_ZONE && dx / length > DIAGONAL,
+      };
+      this.holdCross(ways);
+    };
+    this.cross.addEventListener(
+      'pointerdown',
+      (event) => {
+        event.preventDefault();
+        if (this.begin()) return;
+        crossPointer = event.pointerId;
+        this.cross.setPointerCapture?.(event.pointerId);
+        aim(event);
+      },
+      { signal },
+    );
+    this.cross.addEventListener(
       'pointermove',
       (event) => {
-        if (event.pointerId !== this.padPointer || !this.scene.pad) return;
-        const p = at(event);
-        this.scene.pad.atX = p.x;
-        this.scene.pad.atY = p.y;
+        if (event.pointerId === crossPointer) aim(event);
       },
       { signal },
     );
-    const lift = (event: PointerEvent) => {
-      this.firing.delete(event.pointerId);
-      if (event.pointerId === this.padPointer) {
-        this.padPointer = undefined;
-        this.scene.pad = undefined;
-      }
+    const liftCross = (event: PointerEvent) => {
+      if (event.pointerId !== crossPointer) return;
+      crossPointer = undefined;
+      this.holdCross({});
+    };
+    this.fireButton.addEventListener(
+      'pointerdown',
+      (event) => {
+        event.preventDefault();
+        if (this.begin()) return;
+        this.fireButton.setPointerCapture?.(event.pointerId);
+        this.touch.add('fire');
+        this.fireButton.dataset.held = '';
+      },
+      { signal },
+    );
+    const liftFire = () => {
+      this.touch.delete('fire');
+      delete this.fireButton.dataset.held;
     };
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      stage.addEventListener(type, lift, { signal });
+      this.cross.addEventListener(type, liftCross, { signal });
+      this.fireButton.addEventListener(type, liftFire, { signal });
     }
-    // iPhone Safari: a held touch would select text or open a callout.
-    stage.addEventListener('touchstart', (event) => event.preventDefault(), {
-      signal,
-      passive: false,
-    });
-    stage.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    // iPhone Safari: a held touch would select text, zoom or open a callout.
+    for (const area of [stage, this.cross, this.fireButton]) {
+      area.addEventListener('touchstart', (event) => event.preventDefault(), {
+        signal,
+        passive: false,
+      });
+      area.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    }
 
     dialog.addEventListener(
       'keydown',
@@ -299,21 +353,35 @@ class Game {
     this.shareButton.addEventListener('click', () => void this.share(), { signal });
   }
 
-  /** What the keys, the thumb pad and the blaster ask for now. */
-  private input(): Input {
-    const held = (key: string) => (this.keys.has(key) ? 1 : 0);
-    let move = held('up') - held('down');
-    let turn = held('right') - held('left');
-    const pad = this.scene.pad;
-    if (pad) {
-      move += clamp1((pad.y - pad.atY) / PAD_REACH);
-      turn += clamp1((pad.atX - pad.x) / PAD_REACH);
+  /** The cross's ways held now (none: lifted), shown pressed. */
+  private holdCross(ways: Partial<Record<'up' | 'down' | 'left' | 'right', boolean>>) {
+    for (const way of ['up', 'down', 'left', 'right'] as const) {
+      if (ways[way]) {
+        this.touch.add(way);
+        this.arrows[way].dataset.held = '';
+      } else {
+        this.touch.delete(way);
+        delete this.arrows[way].dataset.held;
+      }
     }
+  }
+
+  /** Lets go of everything held: keys and the touch controls. */
+  private letGo() {
+    this.keys.clear();
+    this.holdCross({});
+    this.touch.delete('fire');
+    delete this.fireButton.dataset.held;
+  }
+
+  /** What the keys and the touch controls ask for now. */
+  private input(): Input {
+    const held = (key: Key) => (this.keys.has(key) || this.touch.has(key) ? 1 : 0);
     return {
-      move: clamp1(move),
-      turn: clamp1(turn),
+      move: held('up') - held('down'),
+      turn: held('right') - held('left'),
       strafe: 0,
-      fire: this.keys.has('fire') || this.firing.size > 0,
+      fire: held('fire') === 1,
     };
   }
 
@@ -328,10 +396,7 @@ class Game {
     }
     this.phase = 'running';
     this.overlay.hidden = true;
-    this.keys.clear();
-    this.firing.clear();
-    this.padPointer = undefined;
-    this.scene.pad = undefined;
+    this.letGo();
     this.last = performance.now();
     this.spare = 0;
     this.loop();
@@ -342,7 +407,7 @@ class Game {
   private pause() {
     this.phase = 'paused';
     cancelAnimationFrame(this.frame);
-    this.keys.clear();
+    this.letGo();
     this.overlay.textContent = m('paused');
     this.overlay.hidden = false;
   }
@@ -379,9 +444,7 @@ class Game {
   private end() {
     this.phase = 'over';
     this.overAt = performance.now();
-    this.keys.clear();
-    this.firing.clear();
-    this.scene.pad = undefined;
+    this.letGo();
     const values = {
       score: number(this.world.score),
       cleared: this.world.clouds.length - cloudsLeft(this.world),
@@ -492,7 +555,7 @@ class Game {
 }
 
 /** The keys the maze listens to, by what they do. */
-function keyName(key: string): 'up' | 'down' | 'left' | 'right' | 'fire' | undefined {
+function keyName(key: string): Key | undefined {
   switch (key) {
     case 'ArrowUp':
     case 'w':

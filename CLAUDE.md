@@ -244,7 +244,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   the iPhone unlock and playing despite the silent switch); loaded with a
   game
 - `src/style.css` — all styles; side panel on desktop, bottom sheet below
-  768px; light colours on `:root`, dark ones on `[data-theme='dark']`
+  768px (`src/sheet.ts`: collapsed, half by default, or swiped up tall to
+  just under the search box; a new place comes back to half); light colours on `:root`, dark ones on `[data-theme='dark']`
 - `public/_headers` — security headers incl. CSP and HSTS, a one-year cache
   for `/assets/*` (hashed file names). `img-src` allows only the
   OSM tile host, `tilecache.rainviewer.com` and `geo.weather.gc.ca`,

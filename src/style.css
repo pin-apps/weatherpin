@@ -372,6 +372,9 @@ button {
    sheet.ts), or the quiz card while it's open (--quiz-bottom/--quiz-right,
    quiz/quiz.ts; both 0 in a wide screen's free bottom-left corner). */
 body {
+  /* Room a tall phone sheet leaves at the top: the search box and, under
+     it, a line of map credits. */
+  --sheet-tall-gap: 100px;
   --covered-bottom: var(--sheet-height, 0px);
   --covered-right: 0px;
 }
@@ -1598,6 +1601,12 @@ body:has(.quiz[open]) {
     display: none;
   }
 
+  /* Tall (swiped up, sheet.ts): almost the whole screen, under the search
+     box, with the map credits still showing in the strip between. */
+  .panel--tall {
+    height: calc(100dvh - var(--sheet-tall-gap));
+  }
+
   /* Swipes here are handled in sheet.ts, not by the browser. */
   .panel__top {
     touch-action: none;
@@ -1681,10 +1690,22 @@ body:has(.quiz[open]) {
   body:has(.panel:not([hidden], .panel--collapsed)) .radar-bar {
     display: none;
   }
+
+  /* A tall sheet covers the map: its buttons (zoom too: pinching still
+     works) and the weather symbols' bar wait until it's swiped down; the
+     search box and the credits stay. */
+  body:has(.panel--tall:not([hidden]))
+    :is(.locate, .layers-menu, .weather-bar, .leaflet-control-zoom) {
+    display: none;
+  }
 }
 
 /* Very narrow phones: the credits (with the radar's) take two lines. */
 @media (max-width: 359px) {
+  body {
+    --sheet-tall-gap: 116px;
+  }
+
   .locate,
   .layers-menu,
   .radar-bar {

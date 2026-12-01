@@ -1,5 +1,10 @@
 // Mobile bottom sheet behaviour for the weather panel. The layout itself is
-// CSS (a media query); this only toggles the collapsed state.
+// CSS (a media query); this only sets its height: collapsed (the header),
+// half (the default: the map stays in view) or tall (almost the whole
+// screen, under the search box, for reading; the owner's idea,
+// 2026-12-01). Swipes on the top bar move one height at a time; a tap on
+// the grabber opens or collapses, as before. A new place, or the panel
+// closing and opening again, comes back to half, so the map shows where it is.
 
 // Matches the CSS breakpoint where the panel becomes a bottom sheet.
 const MOBILE_QUERY = window.matchMedia('(max-width: 767px)');
@@ -13,24 +18,32 @@ const CLICK_AFTER_SWIPE_MS = 300;
 export interface Sheet {
   /** Opens a collapsed phone sheet (nothing on desktop). */
   expand(): void;
+  /** Back to half height from tall (a new place: the map shows it). */
+  settle(): void;
 }
+
+type Height = 'collapsed' | 'half' | 'tall';
 
 export function setUpSheet(panel: HTMLElement): Sheet {
   const handle = panel.querySelector<HTMLButtonElement>('.panel__handle')!;
   const dragArea = panel.querySelector<HTMLElement>('.panel__top')!;
 
-  function setCollapsed(collapsed: boolean) {
-    panel.classList.toggle('panel--collapsed', collapsed);
+  let height: Height = 'half';
+  function setHeight(next: Height) {
+    height = next;
+    panel.classList.toggle('panel--collapsed', next === 'collapsed');
+    panel.classList.toggle('panel--tall', next === 'tall');
     // The label stays fixed; aria-expanded tells screen readers the state.
-    handle.setAttribute('aria-expanded', String(!collapsed));
+    handle.setAttribute('aria-expanded', String(next !== 'collapsed'));
   }
 
   handle.addEventListener('click', () => {
-    setCollapsed(!panel.classList.contains('panel--collapsed'));
+    setHeight(height === 'collapsed' ? 'half' : 'collapsed');
   });
 
-  // Swipe on the top bar: down collapses, up expands. Taps (e.g. on the
-  // close button) move less than the threshold and are left alone.
+  // Swipe on the top bar: up one height (collapsed → half → tall), down one
+  // (tall → half → collapsed). Taps (e.g. on the close button) move less
+  // than the threshold and are left alone.
   let startY: number | undefined;
   // A swipe that ends on a button would also "click" it (toggling the sheet
   // straight back, or closing it), so the click right after a swipe is eaten.
@@ -40,17 +53,22 @@ export function setUpSheet(panel: HTMLElement): Sheet {
     startY = event.clientY;
     swallowNextClick = false;
   });
-  dragArea.addEventListener('pointerup', (event) => {
+  // On the window: a finger stays with the top bar, but a mouse (a narrow
+  // desktop window) may be let go of anywhere.
+  window.addEventListener('pointerup', (event) => {
     if (startY === undefined) return;
     const distance = event.clientY - startY;
     startY = undefined;
     if (Math.abs(distance) < SWIPE_THRESHOLD) return;
-    setCollapsed(distance > 0);
+    const up = distance < 0;
+    if (height === 'collapsed') setHeight(up ? 'half' : 'collapsed');
+    else if (height === 'half') setHeight(up ? 'tall' : 'collapsed');
+    else setHeight(up ? 'tall' : 'half');
     swallowNextClick = true;
     // The browser sends that click immediately; don't eat a later real one.
     window.setTimeout(() => (swallowNextClick = false), CLICK_AFTER_SWIPE_MS);
   });
-  dragArea.addEventListener('pointercancel', () => {
+  window.addEventListener('pointercancel', () => {
     startY = undefined;
   });
 
@@ -66,9 +84,13 @@ export function setUpSheet(panel: HTMLElement): Sheet {
     true,
   );
 
-  setCollapsed(false);
+  setHeight('half');
   trackSheetHeight(panel);
-  return { expand: () => setCollapsed(false) };
+  // Each only from the one height it changes: half stays half.
+  const to = (from: Height) => () => {
+    if (height === from) setHeight('half');
+  };
+  return { expand: to('collapsed'), settle: to('tall') };
 }
 
 /**

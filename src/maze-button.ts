@@ -1,6 +1,7 @@
 // "🌦️ Weather maze" in the weather panel's ⋯ menu (Games): opens the maze
 // (maze/maze-game.ts, fetched the first time) in the weather now at the
-// place shown. Presses while it loads open it once.
+// place shown. Presses while it loads open it once. Also opens #maze=
+// links (a friend's run).
 
 import { t } from './i18n';
 import type { PickedPoint } from './map';
@@ -17,6 +18,21 @@ export function setUpMazeButton(button: HTMLButtonElement, status: HTMLElement):
   let shown: { point: PickedPoint; forecast: Forecast } | undefined;
   let loading = false;
   const { say, clear } = statusLine(status);
+
+  // A friend's run from a #maze= link (maze/link.ts): here, not in main.ts,
+  // as this loads right after start-up, outside the start-up size budget.
+  const openLink = () => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#maze=')) return;
+    import('./maze/maze-game').then(
+      ({ openMazeLink }) => {
+        if (!openMazeLink(hash)) history.replaceState(null, '', window.location.pathname);
+      },
+      () => undefined,
+    );
+  };
+  openLink();
+  window.addEventListener('hashchange', openLink);
 
   button.addEventListener('click', async () => {
     if (!shown || loading) return;

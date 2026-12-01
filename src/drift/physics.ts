@@ -8,6 +8,9 @@
 import { BASE_GRIP, STANDARD_STATS, type CarStats } from './car';
 import type { Course } from './course';
 
+// Shared with the other games; drift's own modules import them from here.
+export { seededRandom, stepsDue } from '../game-steps';
+
 export type Surface = 'dry' | 'rain' | 'snow' | 'ice' | 'glare';
 export type Steer = -1 | 0 | 1;
 
@@ -112,18 +115,6 @@ export interface World {
   path: number[];
 }
 
-/** A small seeded random number generator (mulberry32). */
-export function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /**
  * The wind's push on the car: m/s and the direction it blows from (0 =
  * north, as Open-Meteo gives it), north up on the track.
@@ -182,21 +173,6 @@ export const speedOf = (world: World) => Math.hypot(world.vx, world.vy);
 export const finished = (world: World) => world.steps >= world.endAt;
 export const secondsLeft = (world: World) =>
   Math.max(0, Math.ceil((world.endAt - world.steps) / STEPS_PER_SECOND));
-
-const STEP_MS = 1000 / STEPS_PER_SECOND;
-// After a hitch (a slow frame, a tab coming back), catch up at most this many.
-const MAX_STEPS_PER_FRAME = 5;
-
-/**
- * How many fixed steps a frame `elapsedMs` after the last one runs, and the
- * time left over for the next frame: 60 steps a second whatever the screen.
- */
-export function stepsDue(spare: number, elapsedMs: number): { steps: number; spare: number } {
-  const time = spare + Math.max(0, elapsedMs);
-  const steps = Math.floor(time / STEP_MS + 1e-9);
-  if (steps >= MAX_STEPS_PER_FRAME) return { steps: MAX_STEPS_PER_FRAME, spare: 0 };
-  return { steps, spare: Math.max(0, time - steps * STEP_MS) };
-}
 
 /** The angle between where the car points and where it goes, in radians. */
 export function driftAngle(world: World): number {

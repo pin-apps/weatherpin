@@ -663,12 +663,15 @@ window.addEventListener('hashchange', () => {
 // press "My location".
 const linkedPlace = placeFromHash(window.location.hash);
 // Not under the quiz (a link to #quiz): its places need the map to themselves.
+// Nor for a link to the advent calendar: the start place would replace
+// #advent in the address before the calendar (loaded later) sees it.
 const startPlace =
   linkedPlace ??
   (quizOpen ||
   balloonLink(window.location.hash) ||
   driftLink(window.location.hash) ||
-  mazeLink(window.location.hash)
+  mazeLink(window.location.hash) ||
+  window.location.hash === '#advent'
     ? undefined
     : loadStartPlace());
 if (startPlace) {

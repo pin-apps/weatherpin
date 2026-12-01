@@ -1,0 +1,189 @@
+// The weather maze's engine without a browser page: the day's maze
+// (src/maze/maze.ts), walking it and the walls (world.ts), and what you see
+// (the raycaster).
+
+import { expect, test } from '@playwright/test';
+import { SIZE, isWall, makeMaze, walkingDistances, type Maze } from '../src/maze/maze';
+import {
+  RADIUS,
+  RUN_STEPS,
+  blocked,
+  castRay,
+  finished,
+  newWorld,
+  secondsLeft,
+  step,
+  view,
+  type MazeWorld,
+} from '../src/maze/world';
+import { seededRandom } from '../src/game-steps';
+
+const dayOf = (n: number) => new Date(Date.UTC(2027, 0, n)).toISOString().slice(0, 10);
+
+/** A hand-made maze from rows of '#' (wall) and '.' (floor). */
+function drawn(rows: string[]): Maze {
+  const size = rows.length;
+  const walls = new Uint8Array(size * size);
+  rows.forEach((row, y) => [...row].forEach((c, x) => (walls[y * size + x] = c === '#' ? 1 : 0)));
+  return { size, walls, start: { x: 1.5, y: 1.5, angle: 0 }, exit: { x: 99, y: 99 }, spawns: [] };
+}
+
+const ROOM = drawn(['#####', '#...#', '#...#', '#...#', '#####']);
+
+const still = { move: 0, turn: 0, strafe: 0 };
+
+function walk(world: MazeWorld, steps: number, input = { ...still, move: 1 }) {
+  for (let i = 0; i < steps; i++) step(world, input);
+}
+
+test.describe('weather maze', () => {
+  test('a maze a day: the same all day, another tomorrow', () => {
+    expect(makeMaze('2026-12-01')).toEqual(makeMaze('2026-12-01'));
+    expect(makeMaze('2026-12-02').walls).not.toEqual(makeMaze('2026-12-01').walls);
+  });
+
+  test('every day: walled all round, the exit far and reachable, clouds away from the start', () => {
+    for (let day = 1; day <= 60; day++) {
+      const maze = makeMaze(dayOf(day));
+      expect(maze.size).toBe(SIZE);
+      for (let i = 0; i < SIZE; i++) {
+        for (const [x, y] of [
+          [i, 0],
+          [i, SIZE - 1],
+          [0, i],
+          [SIZE - 1, i],
+        ]) {
+          expect(isWall(maze, x + 0.5, y + 0.5)).toBe(true);
+        }
+      }
+      expect(isWall(maze, maze.start.x, maze.start.y)).toBe(false);
+      // Facing an open way at the start.
+      const ahead = {
+        x: maze.start.x + Math.round(Math.cos(maze.start.angle)),
+        y: maze.start.y + Math.round(Math.sin(maze.start.angle)),
+      };
+      expect(isWall(maze, ahead.x, ahead.y)).toBe(false);
+
+      const distance = walkingDistances(maze, maze.start);
+      const at = (p: { x: number; y: number }) =>
+        distance[Math.floor(p.y) * SIZE + Math.floor(p.x)];
+      // Every floor tile can be reached: no closed-off pockets.
+      for (let i = 0; i < maze.walls.length; i++) {
+        if (maze.walls[i] === 0) expect(distance[i]).toBeGreaterThanOrEqual(0);
+      }
+      expect(at(maze.exit)).toBeGreaterThanOrEqual(14);
+      expect(maze.spawns.length).toBeGreaterThanOrEqual(6);
+      for (const spawn of maze.spawns) {
+        expect(at(spawn)).toBeGreaterThanOrEqual(6);
+        expect(spawn).not.toEqual(maze.exit);
+      }
+    }
+  });
+
+  test('walking: straight on, turning, sliding along a wall, never into one', () => {
+    const world = newWorld(ROOM);
+    world.x = 1.5;
+    world.y = 2.5;
+    walk(world, 10);
+    expect(world.x).toBeCloseTo(1.95, 5);
+    expect(world.y).toBeCloseTo(2.5, 5);
+    // Into the east wall: stops a radius short of it, and says so.
+    walk(world, 200);
+    expect(world.x).toBeLessThanOrEqual(4 - RADIUS);
+    expect(world.x).toBeGreaterThan(4 - RADIUS - 0.05);
+    expect(world.events.some((e) => e.type === 'bump')).toBe(true);
+    // Half right into the same wall: slides down it.
+    world.angle = Math.PI / 4;
+    const yBefore = world.y;
+    walk(world, 10);
+    expect(world.y).toBeGreaterThan(yBefore);
+
+    // Turning: 60 steps at full turn is 2.7 rad; at half pace half that.
+    const turning = newWorld(ROOM);
+    walk(turning, 60, { ...still, turn: 1 });
+    expect(turning.angle).toBeCloseTo(2.7, 5);
+    const slow = newWorld(ROOM, 0.5);
+    walk(slow, 60, { ...still, turn: 1 });
+    expect(slow.angle).toBeCloseTo(1.35, 5);
+
+    // Forward and sideways at once is no faster than forward.
+    const both = newWorld(ROOM);
+    both.x = 2.5;
+    both.y = 2.5;
+    walk(both, 5, { move: 1, turn: 0, strafe: 1 });
+    expect(Math.hypot(both.x - 2.5, both.y - 2.5)).toBeCloseTo(5 * 0.045, 5);
+  });
+
+  test('random steering on the day’s maze never ends up in a wall', () => {
+    const r = seededRandom(7);
+    for (let day = 1; day <= 5; day++) {
+      const world = newWorld(makeMaze(dayOf(day)));
+      world.endAt = Infinity;
+      let input = still;
+      for (let i = 0; i < 6000; i++) {
+        if (i % 30 === 0) {
+          input = { move: r() * 2 - 0.5, turn: r() * 2 - 1, strafe: r() * 2 - 1 };
+        }
+        step(world, input);
+        expect(blocked(world.maze, world.x, world.y)).toBe(false);
+        if (world.out) break;
+      }
+    }
+  });
+
+  test('the exit: walking the way there gets you out; a minute to do it', () => {
+    const maze = makeMaze('2026-12-01');
+    const world = newWorld(maze);
+    world.endAt = Infinity;
+    // Follow the way back from the exit, tile to tile, facing each next one.
+    const fromExit = walkingDistances(maze, maze.exit);
+    for (let i = 0; i < 20000 && !world.out; i++) {
+      const tile = Math.floor(world.y) * maze.size + Math.floor(world.x);
+      const nearer = [tile - 1, tile + 1, tile - maze.size, tile + maze.size].find(
+        (next) => fromExit[next] >= 0 && fromExit[next] < fromExit[tile],
+      );
+      const target =
+        nearer === undefined
+          ? maze.exit
+          : { x: (nearer % maze.size) + 0.5, y: Math.floor(nearer / maze.size) + 0.5 };
+      // Keep to the corridor's middle: aim for the next tile's middle.
+      world.angle = Math.atan2(target.y - world.y, target.x - world.x);
+      step(world, { ...still, move: 1 });
+    }
+    expect(world.out).toBe(true);
+    expect(world.events.at(-1)).toEqual({ type: 'exit' });
+    expect(finished(world)).toBe(true);
+    const x = world.x;
+    step(world, { ...still, move: 1 });
+    expect(world.x).toBe(x);
+
+    const timed = newWorld(maze);
+    expect(secondsLeft(timed)).toBe(60);
+    walk(timed, RUN_STEPS, still);
+    expect(finished(timed)).toBe(true);
+    expect(secondsLeft(timed)).toBe(0);
+  });
+
+  test('what you see: the nearest wall, its face, and flat walls look flat', () => {
+    // From the room's middle: walls 1.5 tiles away each way.
+    const east = castRay(ROOM, 2.5, 2.5, 0);
+    expect(east.distance).toBeCloseTo(1.5, 5);
+    expect(east.side).toBe(0);
+    expect(east.along).toBeCloseTo(0.5, 5);
+    const south = castRay(ROOM, 2.5, 2.5, Math.PI / 2);
+    expect(south.distance).toBeCloseTo(1.5, 5);
+    expect(south.side).toBe(1);
+    // At 45° into a corner: √2 × 1.5.
+    expect(castRay(ROOM, 2.5, 2.5, Math.PI / 4).distance).toBeCloseTo(Math.SQRT2 * 1.5, 5);
+
+    // Facing a flat wall square on: every column sees it equally far.
+    const world = newWorld(ROOM);
+    world.x = 1.5;
+    world.y = 2.5;
+    const hits = view(world, 32);
+    expect(hits).toHaveLength(32);
+    for (const hit of hits) expect(hit.distance).toBeCloseTo(2.5, 5);
+    // Left to right: the wall's face runs from north (top) to south.
+    expect(hits[0].along).toBeLessThan(hits[31].along);
+  });
+});

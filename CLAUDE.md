@@ -235,6 +235,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
   reach the games through `placeAction`
+- `src/game-steps.ts` — what the games' pure worlds share: seeded random
+  numbers (the day's course or maze) and `stepsDue` (60 steps a second)
 - `src/game-audio.ts` — what the drift and balloon sounds share (noise,
   the iPhone unlock and playing despite the silent switch); loaded with a
   game
@@ -305,7 +307,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 

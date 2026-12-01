@@ -117,6 +117,20 @@ test.describe('advent calendar', () => {
     await expect(card(page)).toBeHidden();
     await expect.poll(() => new URL(page.url()).hash).toBe('');
 
+    // With a start place chosen: it doesn't take over the address first.
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'nordic-weather:start-place',
+        JSON.stringify({ version: 1, place: { lat: 60.17, lng: 24.94, name: 'Helsinki' } }),
+      ),
+    );
+    // A fresh page load, as from a chat app (not just a new hash).
+    await page.goto('about:blank');
+    await page.goto('/#advent');
+    await expect(card(page)).toBeVisible();
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+
     // In November the address goes back to plain and nothing opens.
     await page.clock.setSystemTime(new Date(2026, 10, 30, 12, 0));
     await page.goto('/#advent');

@@ -431,15 +431,6 @@ function openMazeLink(hash: string) {
 }
 if (mazeLink(window.location.hash)) openMazeLink(window.location.hash);
 
-// A link to the advent calendar (#advent; December only, advent/advent.ts).
-function openAdventLink() {
-  void import('./advent/advent').then(
-    ({ openAdventLink: open }) => open(),
-    () => undefined,
-  );
-}
-if (window.location.hash === '#advent') openAdventLink();
-
 /** How much of the map the panel hides: a bottom sheet, or a side panel. */
 function panelCoveredArea(): CoveredArea {
   const rect = panelElement.getBoundingClientRect();
@@ -660,8 +651,6 @@ window.addEventListener('hashchange', () => {
     openDriftLink(window.location.hash);
   } else if (mazeLink(window.location.hash)) {
     openMazeLink(window.location.hash);
-  } else if (window.location.hash === '#advent') {
-    openAdventLink();
   } else if (window.location.hash === '' && currentPoint) {
     // Back to the plain map. (Other hashes, like #about, leave it alone.)
     closePanel();

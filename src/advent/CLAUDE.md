@@ -26,7 +26,8 @@ still apply.
   creak + snow puff + "Jingle Bells" on a music box (public domain, 1857;
   the whole chorus on the 24th), "ba-dum-tss" for a joke's answer, a
   whoosh for Show me. 🔇/🔊 in the title bar; off until chosen; saved.
-- A link: `#advent` opens it in December (`main.ts` → `openAdventLink`),
+- A link: `#advent` opens it in December (`advent-button.ts`, loaded right after start-up: in `main.ts` it put
+  start-up code over budget → `openAdventLink`),
   otherwise the address goes plain; closing clears it.
 - Saved: `nordic-weather:advent` `{ version: 1, year, opened: [n…], sound? }`;
   another year's doors are forgotten (the sound choice stays). In About's privacy text and the

@@ -534,6 +534,7 @@ export const SWEDISH: Record<string, string> = {
   'Weather haiku': 'Väderhaiku',
   'Launch a balloon': 'Skicka iväg en ballong',
   'Drift here': 'Drifta här',
+  'Advent calendar': 'Julkalender',
   'Weather maze': 'Väderlabyrint',
   'Games…': 'Spel…',
   Back: 'Tillbaka',

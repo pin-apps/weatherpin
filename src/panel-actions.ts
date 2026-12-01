@@ -1,9 +1,10 @@
 // The weather panel's ⋯ menu actions (Start here and the ⌂ mark, Share
 // this place, Share as a picture, the weather excuse, small talk and haiku,
-// Drift here, Weather maze, Weather on a day), set up together. Loaded right after start-up, not
+// Drift here, Weather maze, Weather on a day, the advent calendar in December), set up together. Loaded right after start-up, not
 // with it (main.ts; start-up size budget): main.ts keeps the place and
 // weather shown until then and hands them over.
 
+import { setUpAdventButton } from './advent-button';
 import { setUpCheckinButton } from './checkin-button';
 import { setUpDriftButton } from './drift-button';
 import type { PickedPoint } from './map';
@@ -29,6 +30,7 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
     status,
   );
   const share = setUpShareButton(button('.panel__share'), status);
+  const advent = setUpAdventButton(button('.panel__advent'), status);
   const postcard = setUpPostcardButton(button('.panel__postcard'), status);
   const quips = setUpQuipButtons(
     button('.panel__excuse'),
@@ -47,13 +49,14 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
     show(point, forecast) {
       startPlace.showFor(point);
       share.showFor(point);
+      advent.show();
       for (const action of withWeather) {
         if (forecast) action.showFor(point, forecast);
         else action.hide();
       }
     },
     hide() {
-      for (const action of [startPlace, share, ...withWeather]) action.hide();
+      for (const action of [startPlace, share, advent, ...withWeather]) action.hide();
     },
   };
 }

@@ -33,6 +33,7 @@ const KEYS = [
   'quiz',
   'balloon',
   'drift',
+  'advent',
 ];
 
 interface Backup {

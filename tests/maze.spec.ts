@@ -1,7 +1,7 @@
 // "🌦️ Weather maze" (src/maze/): the ⋯ menu → Games opens a first-person
 // maze for the place shown, its weather from the weather there (the test
 // forecast: light rain, 4.6 °C, wind 5.7 m/s from SW: puddles); a three-minute
-// run with the keys or the thumb pad; no weather request of its own and no
+// run with the keys or the touch cross and ☀️; no weather request of its own and no
 // game code until it's opened. (The rules themselves: maze-engine.spec.ts.)
 
 import AxeBuilder from '@axe-core/playwright';
@@ -168,20 +168,56 @@ test.describe('weather maze', () => {
     await expect(page.locator('#maze')).toBeHidden();
   });
 
-  test('the thumb pad and the blaster by pointer', async ({ page }) => {
+  test('touch: the cross walks and turns, ☀️ shoots (Game Boy style)', async ({
+    page,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, 'The touch controls show only on touch screens.');
     await openMaze(page);
-    const canvas = page.locator('.maze__canvas');
-    const box = (await canvas.boundingBox())!;
-    // A press starts it; holding on the left and dragging up walks (a
-    // mouse here: the same pointer events as a finger).
-    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.7);
+    const cross = page.locator('.maze__cross');
+    const arrow = (way: string) => page.locator(`.maze__arrow--${way}`);
+    const held = async () => {
+      const ways = [];
+      for (const way of ['up', 'down', 'left', 'right']) {
+        if ((await arrow(way).getAttribute('data-held')) !== null) ways.push(way);
+      }
+      return ways.join(' ');
+    };
+    await expect(arrow('up')).toHaveAccessibleName('Walk forward');
+    await expect(page.locator('.maze__fire')).toHaveAccessibleName('Shoot sunshine');
+    const box = (await cross.boundingBox())!;
+    const at = (dx: number, dy: number) =>
+      page.mouse.move(box.x + box.width * (0.5 + dx / 2), box.y + box.height * (0.5 + dy / 2), {
+        steps: 2,
+      });
+    // Pressing ▲ starts the run and walks (a mouse here: the same pointer
+    // events as a thumb).
+    await at(0, -0.7);
     await page.mouse.down();
     await expect(overlay(page)).toBeHidden();
-    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4, { steps: 4 });
+    await expect.poll(held).toBe('up');
     await expect(time(page)).not.toHaveText('180 s', { timeout: 3000 });
+    // Sliding round without lifting: up and right (walk and turn), then right.
+    await at(0.6, -0.6);
+    await expect.poll(held).toBe('up right');
+    await at(0.7, 0);
+    await expect.poll(held).toBe('right');
+    // The middle asks for nothing; slipping off the cross still counts.
+    await at(0, 0);
+    await expect.poll(held).toBe('');
+    await at(-1.6, 0.1);
+    await expect.poll(held).toBe('left');
     await page.mouse.up();
-    // A press on the right shoots (no errors drawing the sunshine).
-    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
+    await expect.poll(held).toBe('');
+
+    // ☀️ shoots while held.
+    const fire = page.locator('.maze__fire');
+    const fireBox = (await fire.boundingBox())!;
+    await page.mouse.move(fireBox.x + fireBox.width / 2, fireBox.y + fireBox.height / 2);
+    await page.mouse.down();
+    await expect(fire).toHaveAttribute('data-held', '');
+    await page.mouse.up();
+    await expect(fire).not.toHaveAttribute('data-held');
   });
 
   test('slow turning: a toggle that stays on while the page is open', async ({ page }) => {
@@ -224,7 +260,7 @@ test.describe('weather maze', () => {
     );
   });
 
-  test('the card fits the screen', { tag: '@layout' }, async ({ page }) => {
+  test('the card fits the screen', { tag: '@layout' }, async ({ page, hasTouch }) => {
     await openMaze(page);
     const boxes = await visibleBoxes(page, {
       'maze card': '#maze',
@@ -232,6 +268,8 @@ test.describe('weather maze', () => {
       'close button': '.maze__close',
       'slow turning': '.maze__slow',
       'share result': '.maze__share',
+      cross: '.maze__cross',
+      shoot: '.maze__fire',
     });
     expect(boxes.map((b) => b.name)).toEqual([
       'maze card',
@@ -239,6 +277,8 @@ test.describe('weather maze', () => {
       'close button',
       'slow turning',
       'share result',
+      // The touch controls only with a touch screen.
+      ...(hasTouch ? ['cross', 'shoot'] : []),
     ]);
     expect(offScreen(page, boxes)).toEqual([]);
     const view = boxes.find((b) => b.name === 'view')!;
@@ -247,6 +287,21 @@ test.describe('weather maze', () => {
     const slow = boxes.find((b) => b.name === 'slow turning')!;
     expect(slow.height).toBeGreaterThanOrEqual(44);
     expect(boxes.find((b) => b.name === 'share result')!.height).toBeGreaterThanOrEqual(44);
+    if (hasTouch) {
+      // Big enough for a thumb, and apart from the view and each other.
+      const cross = boxes.find((b) => b.name === 'cross')!;
+      const shoot = boxes.find((b) => b.name === 'shoot')!;
+      expect(cross.width).toBeGreaterThanOrEqual(3 * 44);
+      expect(shoot.width).toBeGreaterThanOrEqual(56);
+      const apart = (a: typeof view, b: typeof view) =>
+        a.x + a.width <= b.x + 1 ||
+        b.x + b.width <= a.x + 1 ||
+        a.y + a.height <= b.y + 1 ||
+        b.y + b.height <= a.y + 1;
+      expect(apart(cross, view)).toBe(true);
+      expect(apart(shoot, view)).toBe(true);
+      expect(apart(cross, shoot)).toBe(true);
+    }
   });
 
   test('accessibility of the card', async ({ page }) => {
@@ -275,6 +330,14 @@ test.describe('weather maze', () => {
         'Napauta ja aloita: etsi aurinko ☀️ (pilvet ovat lisäpisteitä)',
       );
       await expect(page.locator('#maze')).toContainText('Vain peli');
+      await expect(page.locator('.maze__arrow--up')).toHaveAttribute(
+        'aria-label',
+        'Kävele eteenpäin',
+      );
+      await expect(page.locator('.maze__fire')).toHaveAttribute(
+        'aria-label',
+        'Ammu auringonpaistetta',
+      );
       await expect(page.locator('#maze')).not.toContainText('Puddles');
     });
   });

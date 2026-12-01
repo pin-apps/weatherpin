@@ -70,7 +70,7 @@ export function windOnShots(speed: number, from: number): Point {
   return { x: Math.sin(toward) * push, y: -Math.cos(toward) * push };
 }
 
-/** What the controls ask for this step, each −1…1 (a thumb pad gives less). */
+/** What the controls ask for this step, each −1…1. */
 export interface Input {
   /** Forward (1) or back (−1). */
   move: number;

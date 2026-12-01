@@ -30,9 +30,13 @@ still apply.
   clouds (friendly faces), sunshine, shots, patches and the exit (a glowing
   sun) as pictures hidden behind nearer walls; rain or snow, soft
   lightning (none with reduced motion), the blaster, the ☀️ pointer (`exitBearing`: a straight line toward the
-  exit, not the route), the thumb pad. Touch:
-  hold and drag on the left 55 % to walk and turn, press the right to
-  shoot; keys: arrows or WASD, Space or Enter. Texts side by side in
+  exit, not the route). Touch (2026-12-01: the owner found the first
+  drag pad hard): Game Boy style controls under the view (beside it on a
+  phone held sideways), only with a touch screen (`any-pointer: coarse`):
+  a cross that is one touch area (the thumb's way from its middle, 8 ways,
+  slide round without lifting) and a round ☀️ button; they hold the same
+  keys the keyboard does. A tap on the view starts, resumes or restarts.
+  Keys: arrows or WASD, Space or Enter. Texts side by side in
   `texts.ts` (`m()`). Nothing saved yet.
 - "Share result" (after a run) sends a text and a `#maze=` link
   (`link.ts`: the day, the place in centidegrees, the ground, temperature,

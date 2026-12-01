@@ -63,6 +63,110 @@
   cursor: pointer;
 }
 
+/* A narrow phone: both buttons on one line (still 44 px tall). */
+@media (max-width: 360px) {
+  .maze__slow,
+  .maze__share {
+    padding: 6px 8px;
+    font-size: 0.875rem;
+  }
+}
+
+/* The view and, on touch screens, the cross and ☀️ around it: the view on
+   top, the cross under it on the left, ☀️ on the right. */
+.maze__play {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.maze__play .maze__stage {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* Game Boy style controls: a cross (3 × 3 cells, its arms the arrows) and a
+   round ☀️ button. Shown only where there's a touch screen; keys play
+   elsewhere. */
+.maze__cross,
+.maze__fire {
+  display: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.maze__cross {
+  --cell: 48px;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(3, var(--cell));
+  grid-column: 1;
+}
+
+.maze__arrow {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.125rem;
+  /* The cross takes the touches itself (which way from its middle). */
+  pointer-events: none;
+}
+
+.maze__arrow[data-held],
+.maze__fire[data-held] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.maze__arrow--up {
+  grid-area: 1 / 2;
+}
+
+.maze__arrow--left {
+  grid-area: 2 / 1;
+}
+
+.maze__arrow--right {
+  grid-area: 2 / 3;
+}
+
+.maze__arrow--down {
+  grid-area: 3 / 2;
+}
+
+.maze__fire {
+  grid-column: 3;
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+@media (any-pointer: coarse) {
+  .maze__cross {
+    display: grid;
+  }
+
+  .maze__fire {
+    display: block;
+  }
+
+  /* Room under the view for the controls (3 cells and a gap). */
+  .maze__stage {
+    width: min(100%, calc((100dvh - 24px - 15rem - 156px) * 320 / 240));
+  }
+}
+
 .maze__canvas {
   display: block;
   box-sizing: border-box;
@@ -112,10 +216,11 @@
   font-weight: 700;
 }
 
-/* A phone held sideways: the view on the left, the rest beside it. */
+/* A phone held sideways: the view on the left (between the cross and ☀️
+   on a touch screen, as a Game Boy is held), the rest beside it. */
 @media (orientation: landscape) and (max-height: 560px) {
   .maze {
-    width: min(46rem, calc(100% - 24px));
+    width: min(52rem, calc(100% - 24px));
   }
 
   .maze__body {
@@ -125,14 +230,44 @@
     align-items: start;
   }
 
-  .maze__stage {
+  .maze__play {
     grid-column: 1;
     grid-row: 1 / span 8;
+    grid-template-columns: auto auto auto;
+  }
+
+  .maze__play .maze__stage {
+    grid-column: 2;
+    grid-row: 1;
     width: calc((100dvh - 24px - 5rem) * 320 / 240);
     margin: 0;
   }
 
-  .maze__body > :not(.maze__stage) {
+  .maze__cross,
+  .maze__fire {
+    grid-row: 1;
+  }
+
+  .maze__cross {
+    --cell: 44px;
+  }
+
+  .maze__fire {
+    width: 64px;
+    height: 64px;
+  }
+
+  .maze__body > :not(.maze__play) {
     grid-column: 2;
+  }
+}
+
+/* …with a touch screen: the controls beside the view take room from it. */
+@media (orientation: landscape) and (max-height: 560px) and (any-pointer: coarse) {
+  .maze__play .maze__stage {
+    width: min(
+      calc((100dvh - 24px - 5rem) * 320 / 240),
+      calc(100vw - 24px - 32px - 132px - 64px - 24px - 16px - 10rem)
+    );
   }
 }

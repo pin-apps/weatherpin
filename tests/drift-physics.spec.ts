@@ -206,11 +206,13 @@ test.describe('drift physics', () => {
       expect(course.gates.length).toBeGreaterThanOrEqual(4);
       expect(course.gates.length).toBeLessThanOrEqual(6);
       for (const gate of course.gates) {
+        // Every gate its full width, even by a wall (the car is 20 px wide).
+        expect(Math.hypot(gate.a.x - gate.b.x, gate.a.y - gate.b.y)).toBeCloseTo(72, 5);
         for (const p of [gate.a, gate.b]) {
-          expect(p.x).toBeGreaterThanOrEqual(48);
-          expect(p.x).toBeLessThanOrEqual(WIDTH - 48);
-          expect(p.y).toBeGreaterThanOrEqual(48);
-          expect(p.y).toBeLessThanOrEqual(HEIGHT - 48);
+          expect(p.x).toBeGreaterThanOrEqual(12);
+          expect(p.x).toBeLessThanOrEqual(WIDTH - 12);
+          expect(p.y).toBeGreaterThanOrEqual(12);
+          expect(p.y).toBeLessThanOrEqual(HEIGHT - 12);
         }
       }
     }
@@ -248,6 +250,25 @@ test.describe('drift car (the garage)', () => {
   test('the standard car drives exactly as before the garage', () => {
     // Recorded with the physics before car.ts (2026-11-30): two steering
     // patterns on the day's course, in wind: score, steps, where it ended.
+    // The course as it was then (two of its gates were widened later).
+    const course: Course = {
+      ...makeCourse('2026-11-30'),
+      gates: [
+        {
+          a: { x: 80.08644839446319, y: 167.4975034305086 },
+          b: { x: 132.3586669855472, y: 117.98371581972353 },
+        },
+        {
+          a: { x: 204.77132987348037, y: 328.2597457518856 },
+          b: { x: 207.86027823803684, y: 372 },
+        },
+        {
+          a: { x: 129.64213775324342, y: 302.98451144812896 },
+          b: { x: 79.27476157513061, y: 251.53426930163877 },
+        },
+        { a: { x: 206.56402082220922, y: 48 }, b: { x: 203.1722007403817, y: 91.73343189844255 } },
+      ],
+    };
     const patterns: Record<string, (i: number) => Steer> = {
       weave: (i) => ([1, 1, 0, -1, 0, 1, -1, -1] as Steer[])[Math.floor(i / 25) % 8],
       circle: (i) => (i % 90 < 55 ? 1 : i % 90 < 70 ? 0 : -1),
@@ -267,7 +288,7 @@ test.describe('drift car (the garage)', () => {
     for (const [name, steerAt] of Object.entries(patterns)) {
       for (const surface of ['dry', 'rain', 'ice'] as const) {
         for (const stats of [undefined, carStats(STANDARD_CAR), carStats(STANDARD_CAR, {})]) {
-          const world = newWorld(surface, windPush(9, 230), makeCourse('2026-11-30'), stats);
+          const world = newWorld(surface, windPush(9, 230), course, stats);
           for (let i = 0; world.steps < world.endAt && i < 4000; i++) step(world, steerAt(i));
           finish(world);
           const [score, steps, x, y] = expected[name as keyof typeof expected][surface];

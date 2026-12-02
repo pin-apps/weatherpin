@@ -4,6 +4,7 @@
 import { roundCoordinate } from './api';
 import { msg } from '../i18n';
 import type { HourlyPollutants } from './national-aqi';
+import { timeLimit } from './api';
 
 const AIR_QUALITY_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 
@@ -137,7 +138,7 @@ export async function fetchAirQuality(
 
   let response: Response;
   try {
-    response = await fetch(`${AIR_QUALITY_URL}?${params}`, { signal });
+    response = await fetch(`${AIR_QUALITY_URL}?${params}`, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new AirQualityError('Could not reach the air quality service.');

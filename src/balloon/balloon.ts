@@ -77,10 +77,22 @@ let layers: L.Layer[] = [];
 let stopPlaying: (() => void) | undefined;
 // While the map pans or zooms, following waits for it.
 let mapMoving = false;
+// The flight drawn now (for showing all of it when the card is lowered).
+let flightLatLngs: L.LatLng[] | undefined;
+// The card lowered to its title bar, to see the map (the grab handle).
+let lowered = false;
+/** Lowers or raises the card (set up in setUp). */
+let lower: (down: boolean) => void = () => undefined;
+
+// How far (px) a swipe must travel, and how long a click after it is
+// part of it: as on the weather sheet (sheet.ts).
+const SWIPE_PX = 40;
+const CLICK_AFTER_SWIPE_MS = 300;
 
 /** Opens the card: the launch for a place, or a flight from a link's #hash. */
 export function openBalloon(newHost: BalloonHost, target: PickedPoint | string): void {
   setUp(newHost);
+  lower(false);
   if (typeof target === 'string') {
     const shared = readBalloonHash(target);
     if (!shared) {
@@ -117,7 +129,10 @@ function setUp(newHost: BalloonHost) {
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') dialog.close();
   });
+  setUpHandle(dialog);
   dialog.addEventListener('close', () => {
+    lower(false);
+    flightLatLngs = undefined;
     screen++;
     quiet();
     clearMap();
@@ -130,11 +145,90 @@ function setUp(newHost: BalloonHost) {
   newHost.map.on('moveend', () => (mapMoving = false));
 }
 
+/**
+ * The grab handle on top of the card (owner's idea, 2026-11-28 and
+ * 2026-12-02), as on the weather sheet: a tap, or a swipe down on the
+ * handle or the title, lowers the card to its title bar (with a short
+ * summary) and shows the whole flight on the map; a tap or a swipe up
+ * raises it again. × still closes.
+ */
+function setUpHandle(dialog: HTMLDialogElement) {
+  const handle = el('button', 'balloon__handle');
+  handle.type = 'button';
+  handle.setAttribute('aria-label', b('details'));
+  const grabber = el('span', 'balloon__grabber');
+  grabber.setAttribute('aria-hidden', 'true');
+  handle.append(grabber);
+  const header = dialog.querySelector<HTMLElement>('.quiz__header')!;
+  header.before(handle);
+  header.querySelector('.quiz__title')!.after(el('p', 'balloon__summary'));
+
+  lower = (down: boolean) => {
+    if (lowered === down) {
+      handle.setAttribute('aria-expanded', String(!down));
+      return;
+    }
+    lowered = down;
+    dialog.classList.toggle('balloon--lowered', down);
+    handle.setAttribute('aria-expanded', String(!down));
+    // Once the card has its new size: the whole flight in the map it leaves.
+    requestAnimationFrame(() => {
+      publishCoveredArea();
+      if (flightLatLngs && dialog.open) fitFlight(flightLatLngs, !reducedMotion());
+    });
+  };
+  handle.addEventListener('click', () => lower(!lowered));
+
+  let startY: number | undefined;
+  let swallowClick = false;
+  for (const area of [handle, header]) {
+    area.addEventListener('pointerdown', (event) => {
+      startY = event.clientY;
+      swallowClick = false;
+    });
+    // A swipe that ends on a button would also click it (raising the card
+    // straight back, or closing it): that click is eaten.
+    area.addEventListener(
+      'click',
+      (event) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.stopPropagation();
+        event.preventDefault();
+      },
+      true,
+    );
+  }
+  window.addEventListener('pointerup', (event) => {
+    if (startY === undefined) return;
+    const distance = event.clientY - startY;
+    startY = undefined;
+    if (Math.abs(distance) < SWIPE_PX) return;
+    lower(distance > 0);
+    swallowClick = true;
+    window.setTimeout(() => (swallowClick = false), CLICK_AFTER_SWIPE_MS);
+  });
+  window.addEventListener('pointercancel', () => (startY = undefined));
+}
+
+function reducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** The line beside the title while the card is lowered. */
+function setSummary(text: string) {
+  host!.dialog.querySelector('.balloon__summary')!.textContent = text;
+}
+
 // ── Screens ──
 
 function showLaunch(place: PickedPoint) {
   const mine = ++screen;
   clearMap();
+  // A new flight to set up: the card up, no flight to show yet.
+  flightLatLngs = undefined;
+  lower(false);
+  setSummary('');
   const saved = loadSaved();
   let level: Level = 850;
   let colour: Colour = saved.colour ?? 'red';
@@ -298,6 +392,7 @@ function play(
 ) {
   clearMap();
   const latLngs = unwrapped(track);
+  flightLatLngs = latLngs;
   const totalHours = shared.hours;
   // The distance shown while flying ends at the path's (link.ts) length.
   const cumulative = [0];
@@ -361,6 +456,7 @@ function play(
       hours: wholeHours,
       distance: distanceText(km),
     });
+    setSummary(progress.textContent);
     const conditions = track[i].conditions;
     if (!paused) flightFrame(conditions?.windSpeed, conditions?.groundCode);
     upThere.textContent = conditions ? upThereText(shared.level, conditions) : '';
@@ -441,6 +537,7 @@ function showResult(shared: SharedFlight, place: PickedPoint, topSpeed: number) 
   shareStatus.setAttribute('role', 'status');
 
   setTitle(name);
+  setSummary(distanceText(km));
   setBody(
     [
       resultBox(el('p', 'balloon__flew', b('flew', { name })), distanceText(km), route),
@@ -511,6 +608,7 @@ function showShared(shared: SharedFlight) {
       minute: '2-digit',
     }).format(new Date(shared.launch));
     setTitle(name);
+    setSummary(distanceText(km));
     setBody(
       [
         resultBox(

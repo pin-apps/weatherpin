@@ -20,9 +20,6 @@ CORS) are dropped.
 
 ## Next
 
-- Screenshot comparisons in CI ("stage b" of the browser tests): approved
-  baseline images in the repo, made in Playwright's Docker image, plus a
-  manual "Update visual baselines" workflow.
 - More warning areas: the rest of Europe (MeteoAlarm: no CORS headers).
   Finland has FMI's warnings through the site's own broker; more countries
   only through a broker on the Workers free tier (10 ms CPU per request),
@@ -222,6 +219,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures
 - 🧪 Flaky tests fixed (60 CI runs checked, 2026-12-02): Beaufort, the maze opening and touch, the advent iPad layout
 - ⏱️ Request time limits: every request gives up after 15 s (saved weather, or an error and Try again), no more "Loading…" for good
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone

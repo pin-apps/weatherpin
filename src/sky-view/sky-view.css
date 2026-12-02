@@ -1,0 +1,125 @@
+@import '../fun.css';
+
+/* The sky viewer (sky-view.ts; loaded with it): a card on larger screens,
+   the whole screen on phones, so the dome is as big as it can be. */
+.sky-view {
+  width: min(38rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+
+.sky-view::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.sky-view__content {
+  padding: 4px 16px 16px;
+}
+
+/* The fun screens' heading: bold, not the calm dialogs' small title. */
+.sky-view__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* The dome: square, as wide as the card but leaving the screen room for
+   the day buttons, the time and the sun's height under it. */
+.sky-view__dome {
+  display: block;
+  width: min(100%, calc(100dvh - 22rem));
+  min-width: 220px;
+  aspect-ratio: 1;
+  margin: 0 auto 8px;
+  /* Its compass letters use the text colour (read by sky-view.ts). */
+  color: var(--color-text);
+}
+
+.sky-view__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* The narrowest phones: all three days on one row. */
+@media (max-width: 375px) {
+  .sky-view__day {
+    padding-inline: 10px;
+    font-size: 0.9375rem;
+  }
+}
+
+.sky-view__day[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.sky-view__time-label {
+  display: block;
+  font-weight: 600;
+}
+
+.sky-view__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A thumb-sized slider (44 px to touch). */
+.sky-view__time {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  accent-color: var(--color-accent);
+}
+
+.sky-view__side p {
+  margin: 6px 0;
+}
+
+.sky-view__rise-set,
+.sky-view__moon,
+.sky-view__aurora {
+  font-variant-numeric: tabular-nums;
+}
+
+.sky-view__note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Phones: the whole screen. */
+@media (max-width: 767px) {
+  .sky-view {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .sky-view__dome {
+    width: min(100%, calc(100dvh - 20rem));
+  }
+}
+
+/* A phone held sideways: the dome on the left, the rest beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sky-view__main {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sky-view__dome {
+    width: calc(100dvh - 5rem);
+    min-width: 180px;
+    margin: 0;
+  }
+}

@@ -238,7 +238,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
-- `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section):
+- `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section; "📷 Camera" in it on phones: the sky over the camera picture, with stars and constellations):
   the sky over the place as a dome (sun path, sunrise/sunset directions,
   the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
   demand, no requests: see `src/sky-view/CLAUDE.md`

@@ -34,6 +34,8 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
     '<strong>Været en tidligere dag:</strong> ERA5 fra Copernicus klimatjeneste, via <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
   'html:sources-aurora':
     '<strong>Nordlys:</strong> <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA Space Weather Prediction Center</a> (OVATION-modellen, public domain)',
+  'html:sources-stars':
+    '<strong>Stjerner og stjernebilder</strong> (himmelvisningens kamera): data fra d3-celestial, © 2015 Olaf Frohn (BSD-lisens); solas, månens og stjernenes plasseringer beregnes i appen.',
   'html:sources-edm':
     '<strong>Atmosfærisk korreksjon (EDM):</strong> beregnes i appen med formelen Leica Geosystems publiserer i brukerhåndbøkene for totalstasjoner (f.eks. brukerhåndboken for TS13, Technical Data → Formulas; synlig rød laser, 658 nm), fra varselets temperatur, lufttrykk ved bakken og luftfuktighet. 0 ppm = 1013,25 hPa, 12 °C, 60 % luftfuktighet. Andre fabrikater og lasere bruker litt andre formler, som regel innenfor noen få ppm.',
   'html:sources-elevation':
@@ -58,6 +60,8 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
     'For å vise været sendes koordinatene for stedet du velger til værtjenestene ovenfor, og for et sted du trykker på også til OpenStreetMaps Nominatim, for navnet. For Været en bestemt dag sendes også dagen du velger til Open-Meteo, og den lagres ikke. Som for alle nettsteder ser de, kartjenesten og Cloudflare (som er vert for nettstedet) IP-adressen din.',
   'html:privacy-location':
     'Posisjonen din brukes bare når du trykker på Min posisjon. Den lagres bare hvis du gjør stedet til startsted, og sammen med været der (ovenfor), avrundet til omtrent 1 km. Når du trykker på 📍 Jeg var her, spørres den én gang til, og bare ruten på 1 km der du var lagres på denne enheten, med hva slags vær det var. Poengene for På stedet bygger på æresord: appen sjekker ikke om en posisjon er ekte.',
+  'html:privacy-camera':
+    'Himmelvisningens 📷 Kamera viser kamerabildet med himmelen tegnet oppå, ved hjelp av telefonens kompass og helning. Bildet blir på enheten din: det lagres eller sendes aldri noe sted.',
   'html:privacy-address':
     'Adressen til siden viser stedet du ser på (avrundet til omtrent 1 km), slik at den kan lagres som bokmerke eller deles. Den blir i nettleseren din med mindre du deler lenken.',
   'html:fun-disclaimer':

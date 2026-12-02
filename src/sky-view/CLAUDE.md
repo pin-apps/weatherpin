@@ -28,8 +28,30 @@ Notes for this folder. The root file's rules still apply.
 - No requests: the aurora line comes only from a chance the Sky section
   already found (`aurora` in `render/sky.ts`), only near now and in the
   dark. Nothing saved.
-- Step 2, planned: the camera view (AR) over the same drawing, by the
-  compass and tilt, with the brightest stars and the constellations'
-  stick figures (owner, 2026-12-02; not in the dome, where they'd be
-  mirrored); needs `camera=(self)` in the Permissions-Policy and a
-  line in About. Tested in `tests/sky-view.spec.ts`.
+- Step 2 (2026-12-02): "📷 Camera" in the viewer (phones and tablets:
+  `pointer: coarse`) opens `camera.ts` (loaded on the press, with the star
+  data): the back camera's picture full screen with the sky drawn over it
+  where it really is: the horizon and N/E/S/W, today's sun path with its
+  hours, the sun and the moon (named), and when it's dark (sun below −6°)
+  the brightest stars (~290, mag ≤ 3.5), 26 constellations' figures and
+  names, 19 star names (`stars.ts` + `stars-data.ts`, made by
+  `scripts/make-stars.py` from d3-celestial, BSD, credited in About), and
+  the aurora's glow when the Sky section found a chance. "Facing
+  southwest, 12° up" in a status line (screen readers too).
+- `orientation.ts` (pure): the browser's alpha/beta/gamma (from north:
+  Android's deviceorientationabsolute, iPhone's webkitCompassHeading) to a
+  rotation; sky ↔ screen (long side ~60°; the page's own rotation
+  counted). Readings are eased (a quarter each) against jitter.
+- iPhone asks for the motion sensors only in the tap: `askForMotion()` in
+  `sky-view.ts` runs before the camera module loads. Compasses can be
+  5–20° off: "☀️ Line up" + a tap on the real sun (or moon) turns the
+  drawing by the difference (kept while the page is open). No camera: the
+  drawing still follows the phone on a dark background. No compass
+  reading in 3 s: says so (the dome is ‹ Back).
+- The picture stays on the device (never saved or sent; About says so).
+  `camera=(self)` in `public/_headers`' Permissions-Policy. Labels are
+  kept and moved (not rebuilt each frame). Numbers (field of view,
+  easing) are starting points: the owner tunes on the iPhone.
+- Tested in `tests/sky-view.spec.ts` (the dome) and
+  `tests/sky-camera.spec.ts` (the maths on its own; the view with a fake
+  camera stream and fake compass readings).

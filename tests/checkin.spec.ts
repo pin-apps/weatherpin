@@ -61,6 +61,11 @@ test.describe('I was here', () => {
     // Step 3: saved, points, the honour line, the layers hint.
     await card(page).getByRole('button', { name: 'Record this square' }).click();
     await expect(card(page)).toContainText('+6 points: your square no. 1, weather ×2');
+    // The points big, the fun screens' result box; the sentence once.
+    await expect(card(page).locator('.fun-result__value')).toHaveText('+6');
+    await expect(card(page).locator('.checkin__points')).toHaveText(
+      '+6 points: your square no. 1, weather ×2',
+    );
     await expect(card(page)).toContainText('Honour system');
     // The totals apart from this check-in's points: the squares' own and the level's.
     await expect(card(page).locator('.checkin__tally')).toHaveText(

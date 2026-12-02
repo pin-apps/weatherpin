@@ -95,7 +95,8 @@ test.describe('weather maze', () => {
     await expect(status(page)).toHaveText(
       /^(Time! [\d,]+ points, \d clouds cleared\. The exit is the glowing sun\.|Out! [\d,]+ points, \d clouds cleared\.)$/,
     );
-    await expect(overlay(page)).toHaveText('Tap to play again');
+    // The result in the "again" box over the view: the score big, then what to do.
+    await expect(overlay(page)).toHaveText(/^Score [\d,]+Tap to play again$/);
     // Again: a fresh run.
     await page.clock.runFor(800);
     await page.keyboard.press('ArrowUp');

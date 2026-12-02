@@ -74,6 +74,12 @@ const TEXTS = {
     sv: 'Inget väder att tillgå: en torr och lugn labyrint.',
     nb: 'Været er ikke tilgjengelig: en tørr og rolig labyrint.',
   },
+  beatPill: {
+    en: 'You won!',
+    fi: 'Voitit!',
+    sv: 'Du vann!',
+    nb: 'Du vant!',
+  },
   score: {
     en: 'Score',
     fi: 'Pisteet',

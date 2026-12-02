@@ -238,6 +238,17 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
+- `src/fun.css` + `src/fun.ts` — the fun screens' shared look (owner's
+  rule, 2026-12-02: **main features calm, fun features bold**). Calm: the
+  weather panel, Settings, About, search, Weather on a day (thin rows,
+  small grey titles, one accent). Bold: levels, I was here, the quiz,
+  balloon, drift, maze, advent (a big accent number in a soft box
+  `.fun-result`, numbers as `.fun-tiles`, one `.fun-heading` style, a solid
+  main button `.fun-primary`/`quiz__primary`, badges as a `.fun-badges`
+  grid, a `.fun-pill` "New best!"; the games show the score in their
+  "again" box over the view, `funOverlay`). Check every new or changed
+  screen against the rule and reuse these. Loaded with those screens
+  (each feature's CSS `@import`s fun.css), never at start-up
 - `src/game-steps.ts` — what the games' pure worlds share: seeded random
   numbers (the day's course or maze) and `stepsDue` (60 steps a second)
 - `src/game-audio.ts` — what the drift and balloon sounds share (noise,

@@ -38,10 +38,13 @@ still apply.
   keys the keyboard does. A tap on the view starts, resumes or restarts.
   Keys: arrows or WASD, Space or Enter. Texts side by side in
   `texts.ts` (`m()`). Nothing saved yet.
+- At the end the score shows big in the "again" box over the view ("You
+  won!" when a friend's score is beaten; the fun screens' look,
+  `../fun.css`), and Share result turns solid.
 - "Share result" (after a run) sends a text and a `#maze=` link
   (`link.ts`: the day, the place in centidegrees, the ground, temperature,
   wind, the sky (night, fog, thunder, rain or snow) of the run, the score,
-  the name; odd links ignored). Opening one (`main.ts` → `openMazeLink`)
+  the name; odd links ignored). Opening one (`maze-button.ts` → `openMazeLink`)
   gives that day's maze in the run's own weather, "Beat 1,820", and says
   at the end whether you beat it; closing clears the address.
 - Sound (`sound.ts`, 2026-12-01, Web Audio, no files, like drift's):

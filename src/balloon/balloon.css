@@ -1,3 +1,5 @@
+@import '../fun.css';
+
 /* The balloon's own styles (balloon.ts), loaded with it, not at start-up
    (start-up CSS budget). Its card is the quiz card (.quiz, style.css); the
    "Beta" tag stays in style.css (the ⋯ menu shows it). */
@@ -133,13 +135,6 @@
 .balloon__progress,
 .balloon__flew {
   font-weight: 700;
-}
-
-.balloon__distance {
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--color-accent);
 }
 
 .balloon__stats {

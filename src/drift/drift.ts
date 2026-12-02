@@ -5,6 +5,7 @@
 
 import './drift.css';
 import { el, estimateNote } from '../dom';
+import { funOverlay } from '../fun';
 import {
   formatCoordinates,
   formatDuration,
@@ -529,9 +530,17 @@ class Game {
     const result = d('result', { score: number(score), on, laps: this.world.laps });
     if (newBest && score > 0) playFanfare();
     this.announce.textContent = newBest && score > 0 ? `${result} ${d('newBest', { on })}` : result;
-    this.overlay.textContent = d('tapAgain');
+    funOverlay(
+      this.overlay,
+      d('score'),
+      number(score),
+      d('tapAgain'),
+      newBest && score > 0 ? d('bestPill') : undefined,
+    );
     this.overlay.hidden = false;
     this.shareButton.disabled = false;
+    // A result to send: Share becomes the main button.
+    this.shareButton.classList.add('fun-primary');
   }
 
   private render() {
@@ -761,6 +770,7 @@ class Game {
     this.overlay.textContent = d('tapToStart');
     this.overlay.hidden = false;
     this.shareButton.disabled = true;
+    this.shareButton.classList.remove('fun-primary');
     this.announce.textContent = '';
     body.replaceChildren(...this.elements);
     this.updateStats();

@@ -95,7 +95,10 @@ test.describe('weather levels', () => {
     // 1 + 25 + 5 × 2.
     await expectLevel(page, 'Your level: Breeze, 36 points', '🌬️');
     await openCard(page);
-    await expect(card(page)).toContainText('Explored: 5 areas · 0 countries · 1 continent');
+    // The numbers as tiles: the value big, its words under it.
+    await expect(card(page).locator('.journey__areas')).toHaveText('5 areas');
+    await expect(card(page).locator('.journey__countries')).toHaveText('0 countries');
+    await expect(card(page).locator('.journey__continents')).toHaveText('1 continent');
   });
 
   test('a weather badge: -30 °C frost', async ({ page }) => {
@@ -148,13 +151,15 @@ test.describe('weather levels', () => {
     await expect(card(page)).toContainText('413 points');
     await expect(card(page)).toContainText('Next: 🌪️ Whirlwind: 16 more days of use, 1 more badge');
     // Saved before days of use counted: Storm stays, the days start now.
-    await expect(card(page)).toContainText('📅 4 days of use');
+    await expect(card(page).locator('.journey__days')).toHaveText('4 📅 days of use');
     await expect(card(page).locator('progress')).toHaveAttribute('value', '0');
     // Yesterday and today: 4 days in a row.
-    await expect(card(page)).toContainText('🔥 4 days in a row');
-    await expect(card(page)).toContainText('0 areas · 2 countries · 1 continent');
+    await expect(card(page).locator('.journey__streak')).toHaveText('4 🔥 days in a row');
+    await expect(card(page).locator('.journey__stats')).toHaveText(
+      '4 📅 days of use4 🔥 days in a row0 areas2 countries1 continent',
+    );
     await expect(card(page).locator('.journey__badge.is-earned')).toHaveText(['⛈️ Thunderstorm']);
-    await expect(card(page)).toContainText('Weather badges · 1/8');
+    await expect(card(page)).toContainText('Weather badges 1/8');
     // An earned badge's emoji in full colour, one still to find greyed.
     const icon = (earned: boolean) =>
       card(page)
@@ -201,7 +206,7 @@ test.describe('weather levels', () => {
     await expectLevel(page, 'Your level: Aurora, 651 of 2000 points', '🌌');
     await expect(toast(page)).toHaveText('Welcome back! Your level was resting 💤');
     await openCard(page);
-    await expect(card(page)).toContainText('🔥 1 day in a row');
+    await expect(card(page).locator('.journey__streak')).toHaveText('1 🔥 day in a row');
   });
 
   test('the top level needs 5 weather badges too', async ({ page }) => {
@@ -257,7 +262,7 @@ test.describe('weather levels', () => {
     await expect
       .poll(async () => {
         await openCard(page);
-        const text = (await card(page).locator('.journey__explored').textContent()) ?? '';
+        const text = (await card(page).locator('.journey__countries').textContent()) ?? '';
         await card(page).getByRole('button', { name: 'Close' }).click();
         return text;
       })
@@ -376,8 +381,8 @@ test.describe('weather levels', () => {
     });
     await openApp(page);
     await openCard(page);
-    await expect(card(page).locator('.journey__days')).toHaveText('📅 1 day of use');
-    await expect(card(page).locator('.journey__streak')).toHaveText('🔥 1 day in a row');
+    await expect(card(page).locator('.journey__days')).toHaveText('1 📅 day of use');
+    await expect(card(page).locator('.journey__streak')).toHaveText('1 🔥 day in a row');
   });
 
   test(
@@ -394,6 +399,60 @@ test.describe('weather levels', () => {
         .locator('.settings__content')
         .evaluate((box) => box.scrollWidth - box.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
+    },
+  );
+
+  test(
+    'the fun look: numbers as tiles, badges in a grid, every word inside its tile',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await savedJourney(page, {
+        version: 1,
+        points: 412,
+        badges: ['thunder'],
+        day: '2026-11-14',
+        streak: 3,
+        areas: [],
+        areasToday: 0,
+        countries: ['FI', 'SE'],
+        continents: ['europe'],
+      });
+      await openApp(page);
+      await openCard(page);
+      // Badges sit side by side (a grid, not a long list): 3 to a row, 2 on
+      // the narrowest phones (whole words beat a third column there).
+      const perRow = page.viewportSize()!.width < 360 ? 2 : 3;
+      const badges = card(page).locator('.journey__badges').first().locator('.fun-badge');
+      const tops = await badges.evaluateAll(
+        (items, count) => items.slice(0, count).map((item) => item.getBoundingClientRect().top),
+        perRow,
+      );
+      expect(new Set(tops).size).toBe(1);
+      // No tile or badge cuts or spills a word ("Thunderstorm", "continents").
+      const spilled = await card(page)
+        .locator('.fun-tile__label, .fun-tile__value, .fun-badge__name')
+        .evaluateAll((parts) =>
+          parts
+            .filter((part) => part.scrollWidth > part.clientWidth + 1)
+            .map((part) => part.textContent),
+        );
+      expect(spilled).toEqual([]);
+      // One heading style: the sections' headings look the same.
+      const headings = await card(page)
+        .locator('.fun-heading')
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const style = getComputedStyle(item);
+            return `${style.fontSize} ${style.fontWeight} ${style.textTransform}`;
+          }),
+        );
+      expect(headings.length).toBeGreaterThanOrEqual(4);
+      expect(new Set(headings).size).toBe(1);
+      // The main action is solid.
+      await expect(card(page).locator('.journey__share')).toHaveCSS(
+        'color',
+        await card(page).evaluate((box) => getComputedStyle(box).backgroundColor),
+      );
     },
   );
 

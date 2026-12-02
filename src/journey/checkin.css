@@ -1,3 +1,5 @@
+@import '../fun.css';
+
 /* The "I was here" card (journey/checkin.ts; loaded with it): a modal card
    like the drift game's, with a small map of the square. */
 .checkin {

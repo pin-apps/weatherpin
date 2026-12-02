@@ -214,3 +214,61 @@
   font-size: 1.2rem;
   cursor: pointer;
 }
+
+/* The grab handle (balloon.ts, setUpHandle): the weather sheet's grabber,
+   to lower the card to its title bar and see the whole flight. */
+.balloon__handle {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 24px;
+  margin: -8px 0 0;
+  padding: 4px 0 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.balloon__grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+/* Swipes on the title bar move the card, not the page. */
+.balloon .quiz__header {
+  touch-action: none;
+}
+
+.balloon__summary {
+  display: none;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lowered: only the handle and the title bar, with the summary. */
+.balloon--lowered .quiz__body {
+  display: none;
+}
+
+.balloon--lowered .quiz__header {
+  flex-wrap: wrap;
+}
+
+.balloon--lowered .balloon__summary {
+  display: block;
+  order: 3;
+  flex-basis: 100%;
+}
+
+/* A phone held sideways: the card sits on the right, full height; lowered,
+   it keeps only its top. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .balloon--lowered {
+    bottom: auto;
+  }
+}

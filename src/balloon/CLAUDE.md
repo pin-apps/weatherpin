@@ -29,3 +29,9 @@ class="quiz balloon">` (the quiz card's look and place). Result: distance
   ending, a pop when torn; quiet while paused or closed. Saved:
   `nordic-weather:balloon` (name, colour, best km, sound on; in About's
   privacy text). Texts side by side in `texts.ts`
+- The grab handle (owner, 2026-11-28 and 2026-12-02): the weather sheet's
+  grabber on top of the card (`setUpHandle`). A tap, or a swipe down on it
+  or the title bar, lowers the card to its title bar with a summary (the
+  flight's progress, or its distance) and fits the whole flight into the
+  map it leaves; a tap or a swipe up raises it. Raised again on opening,
+  closing and a new launch. Tested in `tests/balloon.spec.ts`

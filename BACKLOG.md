@@ -195,10 +195,6 @@ CORS) are dropped.
 - 🎈 Balloon builds, like the drift garage (agreed 2026-11-30, "plan later"):
   envelope, fuel (≤ 5 days: Open-Meteo calls), basket; trade-offs the day's
   winds and weather decide.
-- 🎈 Balloon: a grab handle on the result card (the centred line, as on
-  the phone weather sheet): tap or swipe down to shrink it to a slim bar
-  and see the flight on the whole map, up to bring it back; × still
-  closes. Reuse `src/sheet.ts` (asked for 2026-11-28).
 - Australia (a user asked, 2026-11-22): the Bureau of Meteorology's
   licence forbids re-use; the "not covered" line could link to the BoM.
 
@@ -230,6 +226,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🎈 Balloon card's grab handle: lower it to the title bar to see the whole flight
 - 🌏 The south of the world above the phone sheet (room to pan below the map's edge); using the map lowers the sheet
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone
 - 🎈 Balloon sounds (burner, wind, rain and thunder below, the ending), off until turned on

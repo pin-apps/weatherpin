@@ -100,6 +100,12 @@ const TEXTS = {
     nb: 'Sjekker vindene underveis…',
   },
   yourBalloon: { en: 'Your balloon', fi: 'Pallosi', sv: 'Din ballong', nb: 'Ballongen din' },
+  details: {
+    en: 'Flight details',
+    fi: 'Lennon tiedot',
+    sv: 'Flygningens detaljer',
+    nb: 'Detaljer om ferden',
+  },
   aBalloon: { en: 'A balloon', fi: 'Pallo', sv: 'En ballong', nb: 'En ballong' },
   progress: {
     en: 'Day {day} · {hours} h · {distance}',

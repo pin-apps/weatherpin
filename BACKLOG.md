@@ -154,21 +154,15 @@ CORS) are dropped.
   free gridded images); the radar's ▶ shows the past 2 h. Tests: fake
   speech events. On hold (2026-11-27); can reuse the weather symbols
   layer's cities and badges.
-- 🔭 Sky viewer: "Show in the sky" in the Sky section. Step 1, a sky dome: a flat circle (N/E/S/W) with today's
-  sun path and hour marks, sunrise/sunset directions, golden hour, the
-  moon (phase, rise/set), the northern lights' direction when there's a
-  chance, and a time slider (18:00 today, midsummer, midwinter); works
-  everywhere, no camera. Step 2, the camera view: the same drawn over the
-  back camera, by the compass and tilt. Uses `weather/solar.ts` (needs the
-  sun's azimuth too) and `moonPlace` in `weather/solunar.ts`; on demand,
-  ~6–10 KB, no new data or server. Android (Chrome, Samsung Internet):
-  `deviceorientationabsolute` or `AbsoluteOrientationSensor`, no motion
-  prompt; iPhone: `webkitCompassHeading` after a motion permission tap;
-  Firefox Android: check on a device. Compasses can be 5–20° off (figure 8
-  tip, "tap the sun" to line up); no compass (some budget phones,
-  computers) → the sky dome. Needs `camera=(self)` in `public/_headers`'
-  Permissions-Policy and a line in About (the picture stays on the
-  phone). Tests: fake camera and orientation events (Pixel 7, iPhone).
+- 🔭 Sky viewer, step 2 (step 1 shipped 2026-12): the camera view (AR):
+  the same drawing over the back camera, by the compass and tilt.
+  Android (Chrome, Samsung Internet): `deviceorientationabsolute` or
+  `AbsoluteOrientationSensor`, no motion prompt; iPhone:
+  `webkitCompassHeading` after a motion permission tap; Firefox Android:
+  check on a device. Compasses can be 5–20° off (figure 8 tip, "tap the
+  sun" to line up); no compass → the dome. Needs `camera=(self)` in
+  `public/_headers`' Permissions-Policy and a line in About (the picture
+  stays on the phone). Tests: fake camera and orientation events.
 - More new ideas (2026-11-27, lower): 📻 radio only (the TV forecast's
   voice without the map, sea-bulletin style); 🌍 "where is it perfect right
   now?" (surf, ski, sauna and ice swim, barbecue, stargazing, golden hour:
@@ -230,6 +224,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🔭 Sky viewer, step 1: the sky as a dome (sun path and hours, sunrise/sunset directions, sun and moon at any time, today/midsummer/midwinter, the aurora's direction); no requests
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone
 - 🎈 Balloon sounds (burner, wind, rain and thunder below, the ending), off until turned on
 - 🌡️ Levels card: badge temperatures and height in the units chosen (°F, feet)

@@ -147,6 +147,7 @@ export const NORWEGIAN: Record<string, string> = {
   'Loading…': 'Laster…',
   'Loading weather…': 'Laster været…',
   'Weather unavailable': 'Været er ikke tilgjengelig',
+  '🔭 Show in the sky': '🔭 Vis på himmelen',
   'Try again': 'Prøv igjen',
   'Something went wrong loading the weather.': 'Noe gikk galt da været skulle lastes.',
   'Could not reach the weather service. Check your connection.':

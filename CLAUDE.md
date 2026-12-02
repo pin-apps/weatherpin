@@ -238,6 +238,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
+- `src/sky-view/` — "🔭 Show in the sky" (the Sky section's last row):
+  the sky over the place as a dome (sun path, sunrise/sunset directions,
+  the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
+  demand, no requests: see `src/sky-view/CLAUDE.md`
 - `src/fun.css` + `src/fun.ts` — the fun screens' shared look (owner's
   rule, 2026-12-02: **main features calm, fun features bold**). Calm: the
   weather panel, Settings, About, search, Weather on a day (thin rows,
@@ -322,7 +326,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 

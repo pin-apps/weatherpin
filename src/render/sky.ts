@@ -16,7 +16,7 @@ import {
 import { t } from '../i18n';
 import type { PickedPoint } from '../map';
 import { currentUnits } from '../units';
-import { auroraChance } from '../weather/aurora';
+import { auroraChance, type AuroraChance } from '../weather/aurora';
 import { beerOutside } from '../weather/beer';
 import { rangeLoss } from '../weather/ev';
 import { currentHourIndex, type Forecast } from '../weather/api';
@@ -81,7 +81,36 @@ export function fillSky(list: HTMLElement, forecast: Forecast, point: PickedPoin
   const fishing = fishingRow(forecast, point, now);
   const moonRow = list.querySelector('.moon')?.closest('.details__row');
   if (fishing) list.insertBefore(fishing, moonRow?.nextSibling ?? null);
+  aurora = undefined;
   void addAurora(list, forecast, point, now);
+  addSkyViewButton(list, forecast, point);
+}
+
+/** The aurora chance shown now, handed to the sky viewer. */
+let aurora: { point: PickedPoint; chance: AuroraChance } | undefined;
+
+/**
+ * "🔭 Show in the sky" under the rows: the sky viewer (sky-view/, loaded
+ * on the first press) with the sun's path, the sun and the moon.
+ */
+function addSkyViewButton(list: HTMLElement, forecast: Forecast, point: PickedPoint): void {
+  list.parentElement?.querySelector('.sky__show')?.remove();
+  const box = el('p', 'sky__show');
+  const button = el('button', 'button', t('🔭 Show in the sky'));
+  button.type = 'button';
+  const status = el('span', 'sky__show-status');
+  status.setAttribute('role', 'status');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    try {
+      const { openSkyView } = await import('../sky-view/sky-view');
+      openSkyView(point, forecast, aurora?.point === point ? aurora.chance : null);
+    } catch {
+      status.textContent = t("Couldn't open it. Check your connection.");
+    }
+  });
+  box.append(button, status);
+  list.after(box);
 }
 
 function detailsRow(label: string, value: string | HTMLElement): HTMLElement {
@@ -322,6 +351,7 @@ async function addAurora(list: HTMLElement, forecast: Forecast, point: PickedPoi
     return;
   }
   if (chance.percent < AURORA_WORTH_IT || !list.isConnected) return;
+  aurora = { point, chance };
   const north = point.lat >= 0;
   const parts = [t('Chance {percent} now', { percent: formatPercent(chance.percent) })];
   if (chance.lowOnHorizon) parts.push(north ? t('low in the north') : t('low in the south'));

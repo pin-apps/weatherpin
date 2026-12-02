@@ -124,20 +124,34 @@ async function fakeCamera(page: Page) {
 }
 
 /**
- * A compass reading from north, as Android sends it: as
- * deviceorientationabsolute where the browser has that event, else as
- * deviceorientation (the app listens to one or the other).
+ * A compass reading: as Android sends it (deviceorientationabsolute, from
+ * north) and as deviceorientation; the app listens to one or the other.
  */
 async function point(page: Page, azimuth: number, altitude: number) {
   // A phone sends readings many times a second, and the view eases into
-  // each one: a burst, so it settles on this one.
+  // each one: a burst, so it settles on this one. Where the browser won't
+  // make a DeviceOrientationEvent (WebKit here), a reading as an iPhone
+  // sends it: a compass heading beside an alpha of its own.
   await page.evaluate(
     ({ alpha, beta, gamma }) => {
+      const reading = (type: string): Event => {
+        try {
+          return new DeviceOrientationEvent(type, { alpha, beta, gamma, absolute: true });
+        } catch {
+          const event = new Event(type);
+          Object.defineProperties(event, {
+            alpha: { value: 123 },
+            beta: { value: beta },
+            gamma: { value: gamma },
+            absolute: { value: false },
+            webkitCompassHeading: { value: (360 - alpha) % 360 },
+          });
+          return event;
+        }
+      };
       for (let i = 0; i < 60; i++) {
         for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
-          window.dispatchEvent(
-            new DeviceOrientationEvent(type, { alpha, beta, gamma, absolute: true }),
-          );
+          window.dispatchEvent(reading(type));
         }
       }
     },

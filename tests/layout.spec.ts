@@ -208,6 +208,62 @@ test.describe('layout', { tag: '@layout' }, () => {
     await expect(page.locator('.panel__body')).toBeHidden();
   });
 
+  test('using the map lowers the sheet; the bar or a new place brings it back', async ({
+    page,
+  }) => {
+    test.skip(!isMobileLayout(page), 'bottom sheet is phone-only');
+    await openApp(page);
+    await pickPoint(page);
+    const handle = page.locator('.panel__handle');
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    // A drag on the map above the sheet (a mouse: the same pointer events).
+    const size = page.viewportSize()!;
+    await page.mouse.move(size.width / 2, size.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(size.width / 2 + 60, size.height * 0.3, { steps: 6 });
+    await page.mouse.up();
+    await expect(handle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.panel__body')).toBeHidden();
+    // A tap on the bar: the weather again.
+    await handle.click();
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    // Collapsed, then a new place: open at half, showing its weather.
+    await handle.click();
+    await expect(handle).toHaveAttribute('aria-expanded', 'false');
+    await page.evaluate(() => (window.location.hash = '#at=59.91,10.75&name=Oslo'));
+    await expect(page.locator('.panel__title')).toHaveText(/Oslo/);
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.panel__body')).toBeVisible();
+  });
+
+  test('far south at the widest zoom: the place shows above the sheet, no zooming in', async ({
+    page,
+  }) => {
+    test.skip(!isMobileLayout(page), 'bottom sheet is phone-only');
+    await openApp(page);
+    /** The zoom of the tiles drawn (only one level once the map is still). */
+    const zooms = () =>
+      page.evaluate(() => [
+        ...new Set(
+          [...document.querySelectorAll('.leaflet-tile-loaded')].map(
+            (tile) => /\/(\d+)\/\d+\/\d+\.png/.exec(tile.getAttribute('src') ?? '')?.[1],
+          ),
+        ),
+      ]);
+    const before = await zooms();
+    expect(before).toHaveLength(1);
+    // Low on the screen: far south (the world fills the screen's height).
+    await pickPoint(page, 0.5, 0.85);
+    await waitForMapStill(page);
+    await waitForTiles(page);
+    // Panned up into the room below the world's edge, not zoomed in.
+    expect(await zooms()).toEqual(before);
+    const marker = (await page.locator('.pick-marker').boundingBox())!;
+    const sheet = (await page.locator('#panel').boundingBox())!;
+    expect(marker.y + marker.height).toBeLessThanOrEqual(sheet.y);
+    expect(marker.y).toBeGreaterThanOrEqual(0);
+  });
+
   test('page never scrolls sideways', async ({ page }) => {
     await openApp(page);
     await pickPoint(page);

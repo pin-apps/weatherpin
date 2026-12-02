@@ -177,6 +177,8 @@ test.describe('advent calendar', () => {
     expect(offScreen(page, item)).toEqual([]);
     await page.locator('.panel__advent').click();
     await expect(card(page)).toBeVisible();
+    // The doors are drawn just after the card shows (flaky on the iPad).
+    await expect(page.locator('.advent__door')).toHaveCount(24);
     const boxes = await visibleBoxes(page, {
       card: '#advent',
       'first door': '.advent__item:first-child .advent__door',

@@ -26,7 +26,11 @@ import { gzipSync } from 'node:zlib';
 // Code was 72 KB until 2026-11-26, when this check was found to skip the
 // app's own i18n code chunk (named like a language file): counted since,
 // at the true size then (74.4 KB) plus a little room.
-const BUDGET_KB = { '.js': 75, texts: 12, '.css': 14 };
+// Code 75 → 76 KB on 2026-12-02, on purpose: the map's room to pan the
+// south of the world above the phone sheet and the sheet lowering while
+// the map is used (a core map fix, +0.3 KB), on top of request time limits
+// (+0.13 KB); start-up was at 74.84 KB.
+const BUDGET_KB = { '.js': 76, texts: 12, '.css': 14 };
 const LABELS = { '.js': 'JS code', texts: 'Texts (largest language)', '.css': 'CSS' };
 const ASSETS = 'dist/assets';
 

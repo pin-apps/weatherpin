@@ -93,6 +93,18 @@ installed, two tests at a time per job. When Dependabot updates
 `@playwright/test`, update the image tag in `.github/workflows/ci.yml` to
 the same version (CI still works without it, just slower).
 
+**Screenshot comparisons** (`tests/visual.spec.ts`): a few screens, the
+calm weather panel and Settings, the bold levels card and advent calendar,
+on the iPhone and the computer (Chromium), are compared with approved
+pictures in `tests/visual.spec.ts-snapshots/`. They run only in CI, since
+fonts and rendering differ elsewhere. A screen that changes on purpose
+fails them, with the old picture, the new one and their difference in the
+report. To approve the new look: add the label `update-visuals` to the pull
+request (or Actions → Update visual baselines → Run workflow), download the
+`visual-baselines` artifact it makes, put its pictures in
+`tests/visual.spec.ts-snapshots/`, and commit them. The pictures are made
+in the same Docker image as the tests, so they match exactly.
+
 `preview:worker` runs `wrangler dev`, which uses Cloudflare's runtime locally.
 It applies `public/_headers` and the SPA fallback, so use it to check
 headers or the CSP. It needs no Cloudflare account and deploys nothing.

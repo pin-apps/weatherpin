@@ -2,6 +2,8 @@
 // (ERA5 reanalysis and its successors, ~5 days behind real time).
 // https://open-meteo.com/en/docs/historical-weather-api
 
+import { timeLimit } from './api';
+
 const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
 
 /** The first day the archive has. */
@@ -65,7 +67,7 @@ export async function fetchPastDay(lat: number, lng: number, date: string): Prom
   });
   let response: Response;
   try {
-    response = await fetch(`${ARCHIVE_URL}?${params}`);
+    response = await fetch(`${ARCHIVE_URL}?${params}`, { signal: timeLimit() });
   } catch {
     throw new ArchiveError('network');
   }

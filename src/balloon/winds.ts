@@ -5,6 +5,8 @@
 // One request per point; cached 10 minutes, so a second launch nearby (or
 // at another height, asked for together at the launch place) is free.
 
+import { timeLimit } from '../weather/api';
+
 export type Level = 850 | 700 | 500;
 export const LEVELS: readonly Level[] = [850, 700, 500];
 
@@ -59,7 +61,7 @@ export function fetchWinds(lat: number, lng: number, levels: readonly Level[]): 
     timezone: 'GMT',
     forecast_days: '7',
   });
-  const winds = fetch(`https://api.open-meteo.com/v1/forecast?${params}`)
+  const winds = fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: timeLimit() })
     .then((response) => {
       if (!response.ok) throw new Error(`Winds: HTTP ${response.status}`);
       return response.json() as Promise<{ hourly: Record<string, unknown[]> }>;

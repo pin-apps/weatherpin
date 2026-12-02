@@ -8,7 +8,9 @@
 // the address and page title don't change, and the place isn't kept in
 // the device's copy of recent weather. Loaded on demand (main.ts).
 
+import '../fun.css';
 import { el, iconEl } from '../dom';
+import { funResult, funTile, funTiles } from '../fun';
 import {
   formatClockTime,
   formatCoordinates,
@@ -210,8 +212,7 @@ function showDone(day: string, record: QuizRecord) {
   const lines = summaryLines(record);
   show([
     el('p', 'quiz__lead', q('played', { number: quizNumber(day) })),
-    el('p', 'quiz__score', `${record.score} / ${MAX_POINTS}`),
-    el('p', 'quiz__boxes', record.boxes ?? ''),
+    scoreBox(`${record.score} / ${MAX_POINTS}`, record.boxes ?? ''),
     actions(
       shareButton(shareText('daily', record.score ?? 0, record.boxes ?? '', day)),
       button(q('free'), () => void play('free')),
@@ -221,14 +222,24 @@ function showDone(day: string, record: QuizRecord) {
   ]);
 }
 
+/** The score big, the coloured boxes (kept large) and any lines under them. */
+function scoreBox(score: string, boxes: string, ...lines: HTMLElement[]): HTMLElement {
+  const box = funResult(el('p', 'quiz__score', score), ...lines);
+  box.firstElementChild!.after(el('p', 'quiz__boxes', boxes));
+  return box;
+}
+
 function summaryLines(record: QuizRecord): HTMLElement[] {
+  // As tiles, like the levels card: the number big, its words under it.
   return [
-    el(
-      'p',
-      'quiz__streak',
-      `🔥 ${q(record.streak === 1 ? 'streakOne' : 'streak', { days: record.streak })}`,
+    funTiles(
+      funTile(
+        `🔥 ${q(record.streak === 1 ? 'streakOne' : 'streak', { days: record.streak })}`,
+        record.streak,
+        'quiz__streak',
+      ),
+      funTile(q('best', { score: record.best }), record.best ?? 0, 'quiz__best'),
     ),
-    el('p', 'quiz__best', q('best', { score: record.best })),
   ];
 }
 
@@ -438,9 +449,7 @@ function showResults(mode: Mode, day: string, rounds: Round[]) {
   }
 
   show([
-    el('p', 'quiz__score', `${total} / ${MAX_POINTS}`),
-    el('p', 'quiz__boxes', boxes),
-    el('p', 'quiz__lead', verdict(total)),
+    scoreBox(`${total} / ${MAX_POINTS}`, boxes, el('p', 'quiz__lead', verdict(total))),
     // What people do next, right under the score: on a phone the places
     // below would push them out of sight.
     actions(
@@ -475,26 +484,31 @@ function shareText(mode: Mode, total: number, boxes: string, day: string): strin
 }
 
 function shareButton(text: string): HTMLButtonElement {
-  return button(t('Share'), async () => {
-    const { say } = statusLine(host!.dialog.querySelector<HTMLElement>('.quiz__status')!);
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ text });
-        window.dispatchEvent(new Event('weatherpin:shared'));
-        return;
-      } catch (error) {
-        // Closing the share sheet is a choice, not a failure.
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+  return button(
+    t('Share'),
+    async () => {
+      const { say } = statusLine(host!.dialog.querySelector<HTMLElement>('.quiz__status')!);
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ text });
+          window.dispatchEvent(new Event('weatherpin:shared'));
+          return;
+        } catch (error) {
+          // Closing the share sheet is a choice, not a failure.
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+        }
       }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      say(t('Copied'));
-      window.dispatchEvent(new Event('weatherpin:shared'));
-    } catch {
-      say(t("Couldn't copy it: select the text to copy it."));
-    }
-  });
+      try {
+        await navigator.clipboard.writeText(text);
+        say(t('Copied'));
+        window.dispatchEvent(new Event('weatherpin:shared'));
+      } catch {
+        say(t("Couldn't copy it: select the text to copy it."));
+      }
+      // The main thing to do with a result: solid, like the levels card's share.
+    },
+    'quiz__primary',
+  );
 }
 
 function showProblem(retry: () => void) {

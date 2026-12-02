@@ -260,6 +260,12 @@ const TEXTS = {
     sv: 'Bäst {on}: {score}',
     nb: 'Best {on}: {score}',
   },
+  bestPill: {
+    en: 'New best!',
+    fi: 'Ennätys!',
+    sv: 'Rekord!',
+    nb: 'Rekord!',
+  },
   newBest: {
     en: 'New best {on}!',
     fi: 'Uusi ennätys {on}!',

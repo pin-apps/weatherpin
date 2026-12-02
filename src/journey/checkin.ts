@@ -12,8 +12,9 @@
 
 import './checkin.css';
 import L from 'leaflet';
-import { el } from '../dom';
+import { el, hiddenText, iconEl } from '../dom';
 import { formatTemperature, formatWindSpeed } from '../format';
+import { funResult } from '../fun';
 import { getCurrentPosition, LocationError } from '../geolocation';
 import { t } from '../i18n';
 import { normaliseLongitude, OSM_ATTRIBUTION, type PickedPoint } from '../map';
@@ -34,7 +35,7 @@ import {
   type WeatherNow,
 } from './squares';
 import { checkIn, previewSquare, savedSquares, type CheckIn } from './squares-store';
-import { counted, journeyText, type TextName } from './texts';
+import { counted, HERE_EMOJI, journeyText, type TextName } from './texts';
 
 // A fresh, accurate fix: an older or rough one could be another square.
 const POSITION: PositionOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 };
@@ -277,17 +278,49 @@ function doneStep(here: Here, forecast: Forecast, place: PickedPoint) {
     if (layer?.getAttribute('aria-pressed') !== 'true') layer?.click();
   });
   close.addEventListener('click', () => dialog.close());
+  // Points won: the number big, the sentence under it (a fun screen's
+  // result, like a game's). No points: just the sentence.
+  const line = el('p', 'checkin__lead checkin__points', pointsLine(result, false));
+  const earned = el('ul', 'fun-badges checkin__badges');
+  for (const id of badges) {
+    const item = el('li', 'fun-badge is-earned');
+    item.append(
+      iconEl(HERE_EMOJI[id], 'fun-badge__icon'),
+      el(
+        'span',
+        'fun-badge__name',
+        journeyText('hereBadge', { badge: journeyText(id as TextName) }),
+      ),
+    );
+    earned.append(item);
+  }
   show(
-    el('p', 'checkin__lead checkin__points', pointsLine(result, false)),
-    ...badges.map((id) =>
-      el('p', undefined, journeyText('hereBadge', { badge: journeyText(id as TextName) })),
-    ),
+    result.points > 0 ? pointsBox(result.points, line) : line,
+    ...(badges.length > 0 ? [earned] : []),
     tally,
     ...(first ? [el('p', 'checkin__note', journeyText('hereHonour'))] : []),
     actions(squares, share, close),
     status,
     hint(),
   );
+}
+
+/**
+ * "+6" big, then the rest of the sentence ("points: your square no. 1,
+ * weather ×2"), so the number isn't said twice. The whole sentence stays
+ * for screen readers (the number is only drawn big).
+ */
+function pointsBox(points: number, line: HTMLElement): HTMLElement {
+  const shown = `+${points}`;
+  const text = line.textContent ?? '';
+  const value = el('p', undefined, shown);
+  value.setAttribute('aria-hidden', 'true');
+  if (text.startsWith(shown)) {
+    const rest = el('span', undefined, text.slice(shown.length).trim());
+    rest.setAttribute('aria-hidden', 'true');
+    line.replaceChildren(hiddenText(`${shown} `), rest);
+  }
+  return funResult(value, line);
 }
 
 /** A small, still map: the square outlined, earlier squares coloured, you and the accuracy circle. */

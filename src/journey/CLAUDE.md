@@ -24,11 +24,16 @@ only when working here. The root file's rules still apply.
   named only once found, `weatherpin:secret` from `panel.ts`); never goes
   down; back after 30+ days: "resting" toast, streak from 1),
   `card.ts` + `card.css` (both on demand: "Your weather journey" dialog
-  and the level-up toast; the level as a hero, its emblem in a ring that
-  fills to the next level (animated unless reduced motion), days/streak/
-  explored as tiles, badges as tiles with an earned/total count, "Been
-  there" with "📍 Check in now" first, First steps and All levels folded
-  (`<details>`); "📸
+  and the level-up toast; a fun screen in the shared bold look,
+  `../fun.css`: the level as a hero, its emblem in a ring that fills to
+  the next level (animated unless reduced motion; the `<progress>` is
+  kept for screen readers only), days and streak then areas/countries/
+  continents as tiles (the number big over its words, `funTile` splits
+  the existing sentence), badges in a compact grid (emoji over the name,
+  greyed until earned, "not yet" for screen readers; each been-there badge
+  its own emoji, `HERE_EMOJI` in `texts.ts`) under "Weather badges 1/8",
+  "Been there" with "📍 Check in now" first, First steps and All levels
+  folded (`<details>`, the summary in the same heading style); "📸
   Share my level": a 1080×1080 picture, `drawLevelCard` in `postcard.ts`,
   headed "My Weatherpin level", with the level's emblem and ring, points, badges, what's explored and
   the weather of the place shown now and the next 3 days; share sheet or
@@ -47,7 +52,8 @@ only when working here. The root file's rules still apply.
   square"), Preview (a fresh fix ≤ 250 m; a still mini map with the square
   outlined, earlier squares and the accuracy circle; the weather there:
   the forecast shown if within 2 km, else one forecast request; the points
-  it would give; nothing saved), Done after "Record this square" (points,
+  it would give; nothing saved), Done after "Record this square" (the points big in the result box, "+6"
+  over "points: your square no. 1…", new badges as earned badge tiles; points,
   badges, honour line the first time, 📸 Share: a picture of this check-in
   in the same style, the square outlined on the map, the weather, the points, "🗺️ Show my squares", a hint
   that the layers button → My squares shows them). 1 km squares (rows of

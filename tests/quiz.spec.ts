@@ -118,8 +118,11 @@ test.describe('temperature quiz', () => {
     await expect(quiz(page).locator('.quiz__score')).toHaveText('370 / 500');
     await expect(quiz(page).locator('.quiz__boxes')).toHaveText('🟩🟩🟨🟥🟩');
     await expect(quiz(page)).toContainText('Not bad at all!');
-    await expect(quiz(page)).toContainText('🔥 1 day in a row');
-    await expect(quiz(page)).toContainText('Your best: 370');
+    // The streak and the best as tiles: the number big, its words under it.
+    await expect(quiz(page).locator('.quiz__streak')).toHaveText('1 🔥 day in a row');
+    await expect(quiz(page).locator('.quiz__best')).toHaveText('370 Your best');
+    // Share is the main (solid) button under a result.
+    await expect(quiz(page).getByRole('button', { name: 'Share' })).toHaveClass(/quiz__primary/);
     await expect(quiz(page).locator('.quiz__places-item')).toHaveCount(5);
 
     await quiz(page).getByRole('button', { name: 'Share' }).click();

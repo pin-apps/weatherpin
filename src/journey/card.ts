@@ -6,6 +6,7 @@
 import './card.css';
 import { el, hiddenText, iconEl } from '../dom';
 import { formatCoordinates } from '../format';
+import { funTile as tile } from '../fun';
 import { t } from '../i18n';
 import { sharePicture } from '../share-picture';
 import { statusLine } from '../status-line';
@@ -14,7 +15,7 @@ import { SECRETS, TASKS, savedJourney, type AwardNews, type Journey } from './aw
 import { LEVELS, levelIndex, progressToNext, type JourneyTotals, type Level } from './levels';
 import { HERE_BADGES } from './squares';
 import { deleteSquares, savedSquares } from './squares-store';
-import { counted, exploredText, journeyText, levelName, type TextName } from './texts';
+import { counted, exploredText, HERE_EMOJI, journeyText, levelName, type TextName } from './texts';
 
 const BADGES: [id: TextName, emoji: string][] = [
   ['frost', '🥶'],
@@ -117,7 +118,7 @@ function allLevels(journey: Journey): HTMLElement[] {
 function fold(title: string, open: boolean, ...content: HTMLElement[]): HTMLElement {
   const details = el('details', 'journey__fold');
   details.open = open;
-  details.append(el('summary', undefined, title), ...content);
+  details.append(el('summary', 'fun-heading', title), ...content);
   return details;
 }
 
@@ -145,14 +146,28 @@ function firstSteps(journey: Journey): HTMLElement[] {
 
 /** A badge's name, its own element so long words ("Ennätysmetsästäjä") can break. */
 function badgeName(name: string): HTMLElement {
-  return el('span', 'journey__badge-name', ` ${name}`);
+  return el('span', 'fun-badge__name journey__badge-name', ` ${name}`);
 }
 
 /** "not yet" on its own line under a badge's name (a comma for screen readers). */
 function notYet(): HTMLElement {
-  const span = el('span', 'journey__not-yet');
-  span.append(hiddenText(', '), journeyText('notYet'));
-  return span;
+  // The tile's grey says it to the eye; the words are for screen readers.
+  return hiddenText(`, ${journeyText('notYet')}`);
+}
+
+/** A badge in the compact grid: its emoji over its name, greyed until earned. */
+function badge(emoji: string, name: string, earned: boolean): HTMLElement {
+  const item = el('li', earned ? 'fun-badge journey__badge is-earned' : 'fun-badge journey__badge');
+  item.append(iconEl(emoji, 'fun-badge__icon journey__badge-icon'), badgeName(name));
+  if (!earned) item.append(notYet());
+  return item;
+}
+
+/** A heading with a muted count: "Weather badges 1/8". */
+function sectionHeading(text: string, count?: string): HTMLElement {
+  const h3 = el('h3', 'fun-heading', text);
+  if (count) h3.append(' ', el('span', 'fun-heading__count', count));
+  return h3;
 }
 
 let dialog: HTMLDialogElement | undefined;
@@ -204,7 +219,9 @@ function fill(body: HTMLElement) {
 
   const parts: HTMLElement[] = [hero];
   if (next) {
-    const progress = el('progress', 'journey__progress');
+    // The ring round the emblem shows it to the eye (like the chip); the
+    // bar is for screen readers, tied to the "Next" line.
+    const progress = el('progress', 'visually-hidden journey__progress');
     progress.max = 100;
     progress.value = Math.round(progressToNext(journey) * 100);
     const nextLine = el('p', 'journey__next', nextText(journey));
@@ -214,70 +231,59 @@ function fill(body: HTMLElement) {
   } else if (top) {
     parts.push(el('p', 'journey__next', journeyText('top')));
   }
-  const share = el('button', 'button journey__share', journeyText('share'));
+  const share = el('button', 'button fun-primary journey__share', journeyText('share'));
   share.type = 'button';
   const status = el('p', 'settings__hint journey__status');
   status.setAttribute('role', 'status');
   share.addEventListener('click', () => void shareLevel(statusLine(status).say));
   parts.push(share, status);
 
-  // The numbers as tiles.
-  const stats = el('div', 'journey__stats');
+  // The numbers as tiles: days, the streak, and how much has been explored.
+  const stats = el('ul', 'fun-tiles fun-tiles--2-3 journey__stats');
   stats.append(
-    el(
-      'p',
+    tile(
+      counted('daysUsed', 'daysUsedOne', journey.daysUsed, 'days'),
+      journey.daysUsed,
       'journey__days',
-      journey.daysUsed === 1
-        ? journeyText('daysUsedOne')
-        : journeyText('daysUsed', { days: journey.daysUsed }),
     ),
   );
   if (journey.streak > 0) {
     stats.append(
-      el(
-        'p',
+      tile(
+        counted('streak', 'streakOne', journey.streak, 'days'),
+        journey.streak,
         'journey__streak',
-        journey.streak === 1
-          ? journeyText('streakOne')
-          : journeyText('streak', { days: journey.streak }),
       ),
     );
   }
   stats.append(
-    el(
-      'p',
-      'journey__explored',
-      exploredText(journey.areas.length, journey.countries.length, journey.continents.length),
+    tile(counted('areas', 'areaOne', journey.areas.length), journey.areas.length, 'journey__areas'),
+    tile(
+      counted('countries', 'countryOne', journey.countries.length),
+      journey.countries.length,
+      'journey__countries',
+    ),
+    tile(
+      counted('continents', 'continentOne', journey.continents.length),
+      journey.continents.length,
+      'journey__continents',
     ),
   );
   parts.push(stats);
 
-  const badges = el('ul', 'journey__badges');
+  const badges = el('ul', 'fun-badges journey__badges');
   for (const [id, emoji] of BADGES) {
-    const earned = journey.badges.includes(id);
-    const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
-    item.append(iconEl(emoji, 'journey__badge-icon'), badgeName(journeyText(id)));
-    if (!earned) item.append(notYet());
-    badges.append(item);
+    badges.append(badge(emoji, journeyText(id), journey.badges.includes(id)));
   }
   // Secret badges: only the ones found are named.
   for (const id of SECRETS.filter((secret) => journey.badges.includes(secret))) {
-    const item = el('li', 'journey__badge is-earned');
-    item.append(
-      iconEl(SECRET_EMOJI[id], 'journey__badge-icon'),
-      badgeName(journeyText(id as TextName)),
-    );
-    badges.append(item);
+    badges.append(badge(SECRET_EMOJI[id], journeyText(id as TextName), true));
   }
-  if (journey.badges.includes('pro')) {
-    const item = el('li', 'journey__badge is-earned');
-    item.append(iconEl('🎓', 'journey__badge-icon'), badgeName(journeyText('pro')));
-    badges.append(item);
-  }
+  if (journey.badges.includes('pro')) badges.append(badge('🎓', journeyText('pro'), true));
   const secretsLeft = SECRETS.filter((secret) => !journey.badges.includes(secret)).length;
   const earned = BADGES.filter(([id]) => journey.badges.includes(id)).length;
   parts.push(
-    el('h3', undefined, `${journeyText('badges')} · ${earned}/${BADGES.length}`),
+    sectionHeading(journeyText('badges'), `${earned}/${BADGES.length}`),
     badges,
     ...(secretsLeft > 0
       ? [
@@ -302,15 +308,11 @@ function fill(body: HTMLElement) {
 /** "I was here": squares visited, the been-there badges and sharing the squares. */
 function beenThere(journey: Journey): HTMLElement[] {
   const count = savedSquares().size;
-  const badges = el('ul', 'journey__badges');
+  const badges = el('ul', 'fun-badges journey__badges');
   for (const id of HERE_BADGES) {
-    const earned = journey.badges.includes(id);
-    const item = el('li', earned ? 'journey__badge is-earned' : 'journey__badge');
-    item.append(iconEl('📍', 'journey__badge-icon'), badgeName(journeyText(id)));
-    if (!earned) item.append(notYet());
-    badges.append(item);
+    badges.append(badge(HERE_EMOJI[id], journeyText(id), journey.badges.includes(id)));
   }
-  const checkin = el('button', 'button journey__checkin', journeyText('checkinNow'));
+  const checkin = el('button', 'button fun-primary journey__checkin', journeyText('checkinNow'));
   checkin.type = 'button';
   checkin.addEventListener('click', () => {
     const now = weather();
@@ -321,7 +323,7 @@ function beenThere(journey: Journey): HTMLElement[] {
     );
   });
   const parts: HTMLElement[] = [
-    el('h3', undefined, journeyText('beenThere')),
+    sectionHeading(journeyText('beenThere')),
     el('p', 'journey__squares', counted('squaresCount', 'squaresCountOne', count)),
     checkin,
     badges,

@@ -1,0 +1,240 @@
+/* The fun screens' shared look (levels, I was here, the quiz, the games):
+   bold, like a reward. The weather itself stays calm (style.css: thin rows,
+   small grey titles). The owner's rule, 2026-12-02: main features calm,
+   fun features bold. Loaded with the fun screens, never at start-up.
+
+   - .fun-result: the big number after a game or check-in, its label above
+     and a line under it (a soft box);
+   - .fun-tiles / .fun-tile: numbers as soft tiles, value above its label;
+   - .fun-heading: the one heading style inside a fun card (also a <summary>);
+   - .fun-primary: the main action, a solid button;
+   - .fun-badges / .fun-badge: badges as a compact grid, greyed until earned;
+   - .fun-pill: a small solid tag ("New best!"). */
+
+.fun-result {
+  /* Full width even in a column that doesn't stretch (the quiz card). */
+  align-self: stretch;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.fun-result[hidden] {
+  display: none;
+}
+
+.fun-result__label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* Big and in the accent colour, like the balloon's distance. */
+.fun-result__value {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+/* Inside the box, the cards' own paragraph spacing gives way (two classes
+   beat a card's ".x__body p"). */
+.fun-result > .fun-result__value {
+  margin: 0;
+}
+
+.fun-result > .fun-result__line {
+  margin: 4px 0 0;
+}
+
+.fun-result__line {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Under the score in a game's "again" box over the view. */
+.fun-overlay__next {
+  display: block;
+  margin-top: 4px;
+}
+
+.fun-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.fun-tiles {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fun-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.fun-tile__value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Long one-word labels (Finnish compounds) break rather than overflow. */
+.fun-tile__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Levels: days and the streak side by side, the three "explored" numbers
+   in a row under them (a 6-column grid: 3 + 3, then 2 + 2 + 2). */
+.fun-tiles--2-3 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.fun-tiles--2-3 > .fun-tile {
+  grid-column: span 2;
+}
+
+.fun-tiles--2-3 > .fun-tile:nth-child(-n + 2):nth-last-child(n + 4) {
+  grid-column: span 3;
+}
+
+/* No streak: the days alone on the first row. */
+.fun-tiles--2-3 > .fun-tile:first-child:nth-last-child(4) {
+  grid-column: 1 / -1;
+}
+
+/* The narrowest phones (iPhone SE): two to a row, so "countries" isn't
+   broken in two; an odd one out takes the whole row. */
+@media (max-width: 359px) {
+  .fun-tiles--2-3 > .fun-tile {
+    grid-column: span 3;
+  }
+
+  .fun-tiles--2-3 > .fun-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* One heading style, whatever the element (Settings' grey capitals don't
+   apply here: this is a fun card). Loaded after style.css, so it wins. */
+:is(h2, h3, p, summary).fun-heading {
+  margin: 24px 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text);
+}
+
+.fun-heading__count {
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* A folding section: its summary is the heading, a chevron on the right. */
+summary.fun-heading {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 16px 0 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.fun-heading::-webkit-details-marker {
+  display: none;
+}
+
+summary.fun-heading::after {
+  content: '⌄';
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--color-text-muted);
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+
+details[open] > summary.fun-heading::after {
+  transform: none;
+}
+
+.button.fun-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+/* Badges: emoji over a short name, 3 or more to a row. Earned ones in
+   colour on a soft tile; the rest greyed on a dashed outline. */
+.fun-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fun-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.fun-badge.is-earned {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  font-weight: 700;
+}
+
+.fun-badge__icon {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.fun-badge:not(.is-earned) .fun-badge__icon {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.fun-badge__name {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}

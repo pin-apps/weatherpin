@@ -85,7 +85,10 @@ test.describe('drift game', () => {
     await page.keyboard.up('ArrowLeft');
     await expect(time(page)).toHaveText('0 s');
     await expect(result(page)).toHaveText(/^Time! [\d,]+ points on a wet road, \d+ laps\./);
-    await expect(overlay(page)).toHaveText('Tap to drift again');
+    // The result in the "again" box over the track: the score big, then what to do.
+    await expect(overlay(page)).toHaveText(/^Score [\d,]+(New best!)?Tap to drift again$/);
+    // Something to send now: Share is the main (solid) button.
+    await expect(page.locator('.drift__share')).toHaveClass(/fun-primary/);
 
     // A run can end with 0 points (hits wipe drifts): then nothing is saved.
     const saved = await page.evaluate(() =>

@@ -13,7 +13,8 @@ only when working here. The root file's rules still apply.
   nearer the wall than the line, 2026-12-01; +150, drifting through ×2, a clean lap +300 and
   +2 s). Drift points collect while sliding and are banked when the drift
   ends cleanly ("Nice/Big/Huge drift"; a hit wipes them; a 2 s drift +1 s);
-  cones and walls cost 2 s. The road comes from the weather now at the place
+  cones and walls cost 2 s. At the end the score shows big in the "again" box
+  over the track (with "New best!"), and Share result turns solid. The road comes from the weather now at the place
   shown (`surface.ts`, the forecast already loaded, no request): freezing
   rain → glare ice; snowfall → snowy; ≤ 0 °C after rain or snow in the last
   6 h (or freezing fog) → black ice; snow on the ground ≥ 1 cm → snowy;
@@ -31,7 +32,7 @@ only when working here. The root file's rules still apply.
   base64url zigzag varints, the name; odd links ignored; version 3 keeps
   links short for chat apps: a point every ½ s, 2 px, 0.05 rad, the first
   minute; versions 1 and 2 still open). Opening one
-  (`main.ts` → `openDriftLink`) gives that day's course in the run's own
+  (`drift-button.ts`, loaded right after start-up, → `openDriftLink`) gives that day's course in the run's own
   weather with the friend's run as a ghost ("Beat 3,420"); closing clears
   the address. Night (`is_day` 0: dark but for the headlights) and fog
   (codes 45/48: only a circle around the car) come from the weather there

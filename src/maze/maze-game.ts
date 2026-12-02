@@ -9,6 +9,7 @@
 
 import './maze.css';
 import { el } from '../dom';
+import { funOverlay } from '../fun';
 import {
   formatCoordinates,
   formatDuration,
@@ -453,6 +454,7 @@ class Game {
       this.world = this.newRun();
       this.announce.textContent = '';
       this.shareButton.disabled = true;
+      this.shareButton.classList.remove('fun-primary');
     }
     this.phase = 'running';
     this.overlay.hidden = true;
@@ -544,7 +546,15 @@ class Game {
       ? `${result} ${m(this.world.score > challenge.score ? 'beaten' : 'notBeaten', { score: number(challenge.score) })}`
       : result;
     this.shareButton.disabled = false;
-    this.overlay.textContent = m('again');
+    // A result to send: Share becomes the main button.
+    this.shareButton.classList.add('fun-primary');
+    funOverlay(
+      this.overlay,
+      m('score'),
+      number(this.world.score),
+      m('again'),
+      challenge && this.world.score > challenge.score ? m('beatPill') : undefined,
+    );
     this.overlay.hidden = false;
     this.render();
   }

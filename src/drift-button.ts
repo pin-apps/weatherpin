@@ -1,6 +1,7 @@
 // "🚗 Drift here" in the weather panel's ⋯ menu: opens the drift game
 // (drift/drift.ts, fetched the first time) on the weather now at the place
-// shown. Presses while it loads open it once.
+// shown. Presses while it loads open it once. Also opens #drift= links (a
+// friend's run).
 
 import { t } from './i18n';
 import type { PickedPoint } from './map';
@@ -24,6 +25,22 @@ export function setUpDriftButton(button: HTMLButtonElement, status: HTMLElement)
   window.addEventListener('weatherpin:drift-here', (event) => {
     wanted = (event as CustomEvent<PickedPoint>).detail;
   });
+
+  // A friend's run from a #drift= link (drift/link.ts): race their ghost.
+  // Here, not in main.ts: this loads right after start-up, outside the
+  // start-up size budget.
+  const openLink = () => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#drift=')) return;
+    import('./drift/drift').then(
+      ({ openDriftLink }) => {
+        if (!openDriftLink(hash)) history.replaceState(null, '', window.location.pathname);
+      },
+      () => undefined,
+    );
+  };
+  openLink();
+  window.addEventListener('hashchange', openLink);
 
   button.addEventListener('click', async () => {
     if (!shown || loading) return;

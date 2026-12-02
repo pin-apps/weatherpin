@@ -7,6 +7,7 @@
 import L from 'leaflet';
 import './balloon.css';
 import { el } from '../dom';
+import { funResult } from '../fun';
 import {
   formatCoordinates,
   formatPercent,
@@ -408,6 +409,13 @@ function play(
   }
 }
 
+/** Who flew, the distance big, and a line under it: the fun screens' result box. */
+function resultBox(who: HTMLElement, distance: string, line: HTMLElement): HTMLElement {
+  const box = funResult(el('p', 'balloon__distance', distance), line);
+  box.prepend(who);
+  return box;
+}
+
 function showResult(shared: SharedFlight, place: PickedPoint, topSpeed: number) {
   const mine = screen;
   const km = pathKm(shared.path);
@@ -435,9 +443,7 @@ function showResult(shared: SharedFlight, place: PickedPoint, topSpeed: number) 
   setTitle(name);
   setBody(
     [
-      el('p', 'balloon__flew', b('flew', { name })),
-      el('p', 'balloon__distance', distanceText(km)),
-      route,
+      resultBox(el('p', 'balloon__flew', b('flew', { name })), distanceText(km), route),
       stats(shared, topSpeed),
       el('p', 'balloon__ending', b(ENDING_TEXT[shared.ending])),
       el(
@@ -507,16 +513,18 @@ function showShared(shared: SharedFlight) {
     setTitle(name);
     setBody(
       [
-        fromText,
-        el('p', 'balloon__distance', distanceText(km)),
-        el(
-          'p',
-          'balloon__launched',
-          b('launched', {
-            date,
-            height: heightText(shared.level),
-            duration: durationText(shared.hours),
-          }),
+        resultBox(
+          fromText,
+          distanceText(km),
+          el(
+            'p',
+            'balloon__launched',
+            b('launched', {
+              date,
+              height: heightText(shared.level),
+              duration: durationText(shared.hours),
+            }),
+          ),
         ),
         el('p', 'balloon__ending', b(ENDING_TEXT[shared.ending])),
         ...(saved.bestKm

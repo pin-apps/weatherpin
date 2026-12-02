@@ -648,3 +648,18 @@ export function exploredText(areas: number, countries: number, continents: numbe
     continents: counted('continents', 'continentOne', continents),
   });
 }
+
+/** Each been-there badge its own picture, so a grid of them reads at a glance. */
+export const HERE_EMOJI: Record<string, string> = {
+  hereThunder: '⛈️',
+  hereSnowstorm: '🌨️',
+  hereFrost: '🥶',
+  hereHeat: '🥵',
+  hereGale: '💨',
+  hereFog: '🌫️',
+  herePolarNight: '🌑',
+  hereMidnightSun: '🌞',
+  squares10: '📍',
+  squares100: '🗺️',
+  squares500: '🧭',
+};

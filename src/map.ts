@@ -39,6 +39,13 @@ export interface WorldMap {
    * asked again each time, as the panel's size may change too.
    */
   startAt(point: PickedPoint, covered: () => CoveredArea): void;
+  /**
+   * How much of the screen's bottom the phone's weather sheet covers (0
+   * without one): the map can pan that far past the world's bottom edge.
+   */
+  setBottomRoom(pixels: number): void;
+  /** Calls `handler` when the user starts dragging or pinching the map. */
+  onUserMove(handler: () => void): void;
 }
 
 // A click is handled only after this delay, so a double-click/double-tap
@@ -58,6 +65,14 @@ const ZOOM_SNAP = 0.25;
 // to scroll sideways.
 const MERCATOR_MAX_LAT = 85.0511;
 const PAN_BOUNDS = L.latLngBounds([-MERCATOR_MAX_LAT, -720], [MERCATOR_MAX_LAT, 720]);
+
+// Leaflet's usual map maths (Web Mercator), but latitudes past the map's
+// edge aren't cut off at ±85.05°: a pan limit below the world's bottom edge
+// can then be expressed at all (see setBottomRoom). Tiles sit exactly where
+// they did; nothing is drawn or fetched outside the world.
+const CRS = L.extend({}, L.CRS.EPSG3857, {
+  projection: L.extend({}, L.Projection.SphericalMercator, { MAX_LATITUDE: 89.99 }),
+}) as L.CRS;
 
 // Respect the system setting: no zoom/pan animations if motion is reduced.
 const ANIMATE = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,6 +122,7 @@ function addAttribution(map: L.Map) {
 
 export function createMap(container: HTMLElement, onPick: (point: PickedPoint) => void): WorldMap {
   const map = L.map(container, {
+    crs: CRS,
     zoomSnap: ZOOM_SNAP,
     worldCopyJump: true,
     maxBounds: PAN_BOUNDS,
@@ -158,6 +174,36 @@ export function createMap(container: HTMLElement, onPick: (point: PickedPoint) =
       showStartView();
     }
   });
+
+  // Room to pan past the world's bottom edge, as tall as the phone's weather
+  // sheet: the south of the world (Australia, South America, Antarctica)
+  // can then be dragged up above the sheet even zoomed out. In screen
+  // pixels, so the limit is worked out again at each zoom.
+  let bottomRoom = 0;
+  let dragging = false;
+  map.on('dragstart', () => (dragging = true));
+  map.on('dragend', () => (dragging = false));
+  const updatePanBounds = () => {
+    if (dragging) {
+      // Not mid-drag (the view would jump under the finger): when it ends.
+      map.once('dragend', updatePanBounds);
+      return;
+    }
+    let south = -MERCATOR_MAX_LAT;
+    if (bottomRoom > 0) {
+      const zoom = map.getZoom();
+      const bottom = map.project([-MERCATOR_MAX_LAT, 0], zoom).y + bottomRoom;
+      south = map.unproject([0, bottom], zoom).lat;
+    }
+    map.setMaxBounds(L.latLngBounds([south, -720], [MERCATOR_MAX_LAT, 720]));
+  };
+  map.on('zoomend', updatePanBounds);
+  const setBottomRoom = (pixels: number) => {
+    const rounded = Math.round(pixels);
+    if (rounded === bottomRoom) return;
+    bottomRoom = rounded;
+    updatePanBounds();
+  };
 
   // OSM tile usage policy: standard URL, visible attribution, max zoom 19,
   // no bulk downloading or prefetching.
@@ -271,7 +317,7 @@ export function createMap(container: HTMLElement, onPick: (point: PickedPoint) =
     const half = height / 2;
     // Highest and lowest centre the map's edges allow.
     const minCentreY = map.project([MERCATOR_MAX_LAT, 0], zoom).y + half;
-    const maxCentreY = map.project([-MERCATOR_MAX_LAT, 0], zoom).y - half;
+    const maxCentreY = map.project([-MERCATOR_MAX_LAT, 0], zoom).y - half + covered.bottom;
 
     const markerY = map.project(latlng, zoom).y;
     const wantedCentreY = markerY + covered.bottom / 2;
@@ -284,6 +330,8 @@ export function createMap(container: HTMLElement, onPick: (point: PickedPoint) =
 
   function revealMarker(covered: CoveredArea) {
     if (!marker) return;
+    // The sheet may have just opened: its room first, or the pan stops short.
+    setBottomRoom(covered.bottom);
     const latlng = marker.getLatLng();
     const currentZoom = map.getZoom();
 
@@ -306,6 +354,7 @@ export function createMap(container: HTMLElement, onPick: (point: PickedPoint) =
   }
 
   function goTo(point: PickedPoint, covered: CoveredArea, targetZoom = GO_TO_ZOOM) {
+    setBottomRoom(covered.bottom);
     // Cancel a click still waiting for its double-click check.
     cancelPendingClick();
 
@@ -329,10 +378,32 @@ export function createMap(container: HTMLElement, onPick: (point: PickedPoint) =
     showMarker(latlng);
     showStartView = () => {
       map.setMinZoom(fillHeightZoom(map));
+      setBottomRoom(covered().bottom);
       map.setView(centreFor(latlng, GO_TO_ZOOM, covered()), GO_TO_ZOOM, { animate: false });
     };
     showStartView();
   }
 
-  return { map, clearMarker, revealMarker, showUserPosition, goTo, startAt };
+  // The user starts moving the map: a drag, or a pinch (two fingers).
+  const onUserMove = (handler: () => void) => {
+    map.on('dragstart', handler);
+    container.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length >= 2) handler();
+      },
+      { passive: true },
+    );
+  };
+
+  return {
+    map,
+    clearMarker,
+    revealMarker,
+    showUserPosition,
+    goTo,
+    startAt,
+    setBottomRoom,
+    onUserMove,
+  };
 }

@@ -12,7 +12,7 @@ the 1990s colours, the weather symbols layer with the map layers menu,
 fewer Open-Meteo calls and general hardening (see Done). Start-up code
 74.0/75 KB, texts 9.0/12 KB, CSS 13.5/14 KB: new features load on demand.
 Keep Open-Meteo calls low: every feature states its calls per use. Good
-first picks: request timeouts (Next), the TV forecast, balloon step 2 and
+first picks: the TV forecast, balloon step 2 and
 the sky viewer (Ideas). Decided: no EDM calculator with typed-in readings; no emails to
 outside organisations (2026-11-27), so nothing waits on a reply: plans
 that needed one (WMO's re-use terms for its warnings list, asking FMI for
@@ -20,17 +20,6 @@ CORS) are dropped.
 
 ## Next
 
-- Request timeouts: no request to Open-Meteo (or the others) has a time
-  limit, so one that never answers leaves "Loading…" up for good (seen
-  2026-11-27 on a bad connection). Give up after ~15 s: the normal error,
-  or the saved weather, with a way to retry; the balloon says it couldn't
-  get the winds.
-- Flaky test: "Beaufort forces at the band edges" (`tests/units.spec.ts`)
-  fails now and then on the iPhone in WebKit and passes on its retry (3
-  times by 2026-11-27): find the race and fix it.
-- Screenshot comparisons in CI ("stage b" of the browser tests): approved
-  baseline images in the repo, made in Playwright's Docker image, plus a
-  manual "Update visual baselines" workflow.
 - More warning areas: the rest of Europe (MeteoAlarm: no CORS headers).
   Finland has FMI's warnings through the site's own broker; more countries
   only through a broker on the Workers free tier (10 ms CPU per request),
@@ -154,21 +143,23 @@ CORS) are dropped.
   free gridded images); the radar's ▶ shows the past 2 h. Tests: fake
   speech events. On hold (2026-11-27); can reuse the weather symbols
   layer's cities and badges.
-- 🔭 Sky viewer: "Show in the sky" in the Sky section. Step 1, a sky dome: a flat circle (N/E/S/W) with today's
-  sun path and hour marks, sunrise/sunset directions, golden hour, the
-  moon (phase, rise/set), the northern lights' direction when there's a
-  chance, and a time slider (18:00 today, midsummer, midwinter); works
-  everywhere, no camera. Step 2, the camera view: the same drawn over the
-  back camera, by the compass and tilt. Uses `weather/solar.ts` (needs the
-  sun's azimuth too) and `moonPlace` in `weather/solunar.ts`; on demand,
-  ~6–10 KB, no new data or server. Android (Chrome, Samsung Internet):
-  `deviceorientationabsolute` or `AbsoluteOrientationSensor`, no motion
-  prompt; iPhone: `webkitCompassHeading` after a motion permission tap;
-  Firefox Android: check on a device. Compasses can be 5–20° off (figure 8
-  tip, "tap the sun" to line up); no compass (some budget phones,
-  computers) → the sky dome. Needs `camera=(self)` in `public/_headers`'
-  Permissions-Policy and a line in About (the picture stays on the
-  phone). Tests: fake camera and orientation events (Pixel 7, iPhone).
+- 🔭 Sky viewer, step 2 (step 1 shipped 2026-12): the camera view (AR):
+  the same drawing over the back camera, by the compass and tilt.
+  Android (Chrome, Samsung Internet): `deviceorientationabsolute` or
+  `AbsoluteOrientationSensor`, no motion prompt; iPhone:
+  `webkitCompassHeading` after a motion permission tap; Firefox Android:
+  check on a device. Compasses can be 5–20° off (figure 8 tip, "tap the
+  sun" to line up); no compass → the dome. Needs `camera=(self)` in
+  `public/_headers`' Permissions-Policy and a line in About (the picture
+  stays on the phone). Tests: fake camera and orientation events.
+  Also in step 2 (owner, 2026-12-02): the brightest stars (~300) and the
+  stick figures of ~40 well-known constellations (Otava, Orion,
+  Kassiopeia, Joutsen…), named in all four languages, drawn when it's dark;
+  in the camera view they sit where they really are. Not in the dome: it's
+  drawn from above like the map (east right), so stars would be mirrored.
+  Data from a public-domain catalogue (check the licence of any
+  stick-figure data, or draw the lines from star names), ~5–7 KB loaded
+  with the viewer; positions from the same maths as the sun and moon.
 - More new ideas (2026-11-27, lower): 📻 radio only (the TV forecast's
   voice without the map, sea-bulletin style); 🌍 "where is it perfect right
   now?" (surf, ski, sauna and ice swim, barbecue, stargazing, golden hour:
@@ -231,6 +222,10 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 Newest first, one line each; the details are in the PRs and git history.
 
 - 🌏 The south of the world above the phone sheet (room to pan below the map's edge); using the map lowers the sheet
+- 🔭 Sky viewer, step 1: the sky as a dome (sun path and hours, sunrise/sunset directions, sun and moon at any time, today/midsummer/midwinter, the aurora's direction); no requests
+- 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures
+- 🧪 Flaky tests fixed (60 CI runs checked, 2026-12-02): Beaufort, the maze opening and touch, the advent iPad layout
+- ⏱️ Request time limits: every request gives up after 15 s (saved weather, or an error and Try again), no more "Loading…" for good
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone
 - 🎈 Balloon sounds (burner, wind, rain and thunder below, the ending), off until turned on
 - 🌡️ Levels card: badge temperatures and height in the units chosen (°F, feet)

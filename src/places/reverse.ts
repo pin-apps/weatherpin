@@ -6,6 +6,7 @@
 // failure just leaves the coordinates.
 
 import { currentLanguage } from '../i18n';
+import { timeLimit } from '../weather/api';
 
 const REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
 
@@ -58,7 +59,7 @@ export async function placeNameAt(
       // OpenStreetMap tags Norwegian names name:nb or name:no.
       'accept-language': language === 'nb' ? 'nb,no' : language,
     });
-    const response = await fetch(`${REVERSE_URL}?${params}`, { signal });
+    const response = await fetch(`${REVERSE_URL}?${params}`, { signal: timeLimit(signal) });
     if (!response.ok) return undefined;
     const data = (await response.json()) as NominatimPlace;
     const name = nameFrom(data, language);

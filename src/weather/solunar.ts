@@ -7,6 +7,8 @@
 // The moon's position uses the usual low-precision formulas (a few tenths
 // of a degree), so the times are good to a few minutes. No request.
 
+import { skyPlace } from './solar';
+
 const RAD = Math.PI / 180;
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -31,6 +33,8 @@ export interface FishingPeriod {
 interface MoonPlace {
   /** Height above the horizon, degrees. */
   altitude: number;
+  /** Compass direction, degrees: 0 north, 90 east (the sky viewer). */
+  azimuth: number;
   /** Hour angle, degrees in (−180, 180]: 0 when highest, ±180 when lowest. */
   hourAngle: number;
 }
@@ -55,13 +59,9 @@ export function moonPlace(lat: number, lng: number, utcMs: number): MoonPlace {
   );
   const siderealTime = RAD * (280.16 + 360.9856235 * d) + lng * RAD;
   const hourAngle = siderealTime - rightAscension;
-  const phi = lat * RAD;
-  const altitude = Math.asin(
-    Math.sin(phi) * Math.sin(declination) +
-      Math.cos(phi) * Math.cos(declination) * Math.cos(hourAngle),
-  );
+  const { altitude, azimuth } = skyPlace(hourAngle, lat * RAD, declination);
   const degrees = ((((hourAngle / RAD) % 360) + 540) % 360) - 180;
-  return { altitude: altitude / RAD, hourAngle: degrees === -180 ? 180 : degrees };
+  return { altitude, azimuth, hourAngle: degrees === -180 ? 180 : degrees };
 }
 
 /** Moment between two samples where `value` crosses `target` (linear). */

@@ -242,6 +242,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
+- `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section):
+  the sky over the place as a dome (sun path, sunrise/sunset directions,
+  the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
+  demand, no requests: see `src/sky-view/CLAUDE.md`
 - `src/fun.css` + `src/fun.ts` — the fun screens' shared look (owner's
   rule, 2026-12-02: **main features calm, fun features bold**). Calm: the
   weather panel, Settings, About, search, Weather on a day (thin rows,
@@ -327,7 +331,13 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
+- `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
+  iPhone + computer) of the calm weather panel and Settings and the bold
+  levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.
+  An intended change: label the PR `update-visuals` (workflow
+  `visual-baselines.yml`), download its `visual-baselines` artifact, commit
+  the pictures. Never make them locally (rendering differs)
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 
@@ -366,6 +376,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   FMI is "Finlands meteorologiske institutt".
   Texts from services (warnings, API errors) and the Copernicus notice
   stay as given.
+- Every request gives up after 15 s: pass `timeLimit(signal)` from
+  `src/weather/api.ts` as fetch's `signal` (the caller keeps checking its
+  own signal; a time-out counts as a failed request). Tested in
+  `tests/offline.spec.ts`.
 - No backend beyond the Worker broker in `worker/` (free plan only), no API
   keys in the app. Open-Meteo is free and keyless; don't add other servers.
 - Times from Open-Meteo are in the location's timezone (`timezone=auto`), not

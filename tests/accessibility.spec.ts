@@ -288,6 +288,14 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test('the sky viewer', async ({ page }) => {
+    await page.goto('/#at=59.91,10.75&name=Oslo,+Norway');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await page.getByRole('button', { name: '🔭 See the sun and moon in the sky' }).click();
+    await expect(page.getByRole('dialog', { name: 'The sky over Oslo' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the ⋯ menu, open', async ({ page }) => {
     await openApp(page);
     await pickPoint(page);

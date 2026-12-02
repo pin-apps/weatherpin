@@ -6,6 +6,7 @@
 // within 30 km; farther away it says nothing.
 
 import { msg } from '../i18n';
+import { timeLimit } from '../weather/api';
 
 const BASE = 'https://tie.digitraffic.fi/api/weather/v1/forecast-sections-simple';
 // Digitraffic asks clients to name themselves (no personal details).
@@ -80,7 +81,7 @@ let sections: { at: number; value: Promise<Section[]> } | undefined;
 let forecasts: { at: number; value: Promise<Map<string, SectionForecast[]>> } | undefined;
 
 async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
-  const response = await fetch(url, { headers: HEADERS, signal });
+  const response = await fetch(url, { headers: HEADERS, signal: timeLimit(signal) });
   if (!response.ok) throw new Error(`Digitraffic: HTTP ${response.status}`);
   return response.json();
 }

@@ -2,7 +2,7 @@
 // like the games'): a soft winter wind with sleigh bells now and then while
 // the calendar is open; a door's creak, a puff of snow and "Jingle Bells"
 // on a music box (James Lord Pierpont, 1857: public domain) when it opens
-// (the whole chorus on the 24th); a "ba-dum-tss" for a dad joke's answer.
+// (the whole chorus on the 24th); a "ba-dum-tss" for a daily joke's answer.
 // Off until turned on; on an iPhone it then plays even with the silent
 // switch on, as a video would: the player chose it.
 
@@ -212,7 +212,7 @@ export function playHello() {
   if (v) musicBox(v, FIRST_LINE.slice(0, 6), v.context.currentTime + 0.05);
 }
 
-/** A dad joke's answer: ba-dum-tss. */
+/** A daily joke's answer: ba-dum-tss. */
 export function playRimshot() {
   const v = live();
   if (!v) return;

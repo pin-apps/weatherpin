@@ -28,9 +28,6 @@ CORS) are dropped.
 - Flaky test: "Beaufort forces at the band edges" (`tests/units.spec.ts`)
   fails now and then on the iPhone in WebKit and passes on its retry (3
   times by 2026-11-27): find the race and fix it.
-- Screenshot comparisons in CI ("stage b" of the browser tests): approved
-  baseline images in the repo, made in Playwright's Docker image, plus a
-  manual "Update visual baselines" workflow.
 - More warning areas: the rest of Europe (MeteoAlarm: no CORS headers).
   Finland has FMI's warnings through the site's own broker; more countries
   only through a broker on the Workers free tier (10 ms CPU per request),
@@ -230,6 +227,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone
 - 🎈 Balloon sounds (burner, wind, rain and thunder below, the ending), off until turned on
 - 🌡️ Levels card: badge temperatures and height in the units chosen (°F, feet)

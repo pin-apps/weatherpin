@@ -323,6 +323,12 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
   working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/warnings/`, `src/weather/`.
+- `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
+  iPhone + computer) of the calm weather panel and Settings and the bold
+  levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.
+  An intended change: label the PR `update-visuals` (workflow
+  `visual-baselines.yml`), download its `visual-baselines` artifact, commit
+  the pictures. Never make them locally (rendering differs)
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 

@@ -8,6 +8,7 @@
 
 import L from 'leaflet';
 import { RADAR_LAYER_OPTIONS, RadarError, type RadarFrame } from './frame';
+import { timeLimit } from '../weather/api';
 
 const WMS_URL = 'https://geo.weather.gc.ca/geomet';
 
@@ -112,7 +113,7 @@ export async function fetchEcccFrames(
   });
   let response: Response;
   try {
-    response = await fetch(`${WMS_URL}?${params}`, { signal });
+    response = await fetch(`${WMS_URL}?${params}`, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new RadarError('Could not reach the radar service.');

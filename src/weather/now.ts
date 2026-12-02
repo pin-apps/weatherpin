@@ -2,6 +2,8 @@
 // comma-separated coordinates), for the temperatures in the favourites
 // list. Small: only the current temperature and weather code.
 
+import { timeLimit } from './api';
+
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
 // Same freshness as the full forecast's cache.
@@ -51,7 +53,7 @@ export async function fetchWeatherNow(
       timezone: 'auto',
       temperature_unit: 'celsius',
     });
-    const response = await fetch(`${FORECAST_URL}?${params}`, { signal });
+    const response = await fetch(`${FORECAST_URL}?${params}`, { signal: timeLimit(signal) });
     if (!response.ok) throw new Error(`Weather service error (HTTP ${response.status}).`);
     const data = (await response.json()) as CurrentResponse | CurrentResponse[];
     // One place comes back as an object, several as a list.

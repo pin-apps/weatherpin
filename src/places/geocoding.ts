@@ -1,4 +1,5 @@
 import { currentLanguage, t } from '../i18n';
+import { timeLimit } from '../weather/api';
 // Open-Meteo Geocoding API: https://open-meteo.com/en/docs/geocoding-api
 // Finds places (cities, towns, villages, postcodes), not street addresses.
 // Data is based on GeoNames.
@@ -59,7 +60,7 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
 
   let response: Response;
   try {
-    response = await fetch(`${SEARCH_URL}?${params}`, { signal });
+    response = await fetch(`${SEARCH_URL}?${params}`, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new GeocodingError(t('Could not reach the place search. Check your connection.'));

@@ -361,6 +361,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   FMI is "Finlands meteorologiske institutt".
   Texts from services (warnings, API errors) and the Copernicus notice
   stay as given.
+- Every request gives up after 15 s: pass `timeLimit(signal)` from
+  `src/weather/api.ts` as fetch's `signal` (the caller keeps checking its
+  own signal; a time-out counts as a failed request). Tested in
+  `tests/offline.spec.ts`.
 - No backend beyond the Worker broker in `worker/` (free plan only), no API
   keys in the app. Open-Meteo is free and keyless; don't add other servers.
 - Times from Open-Meteo are in the location's timezone (`timezone=auto`), not

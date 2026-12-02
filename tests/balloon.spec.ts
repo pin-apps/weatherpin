@@ -6,7 +6,7 @@
 
 import type { Page } from '@playwright/test';
 import { balloonWindsFixture } from './fixtures/balloon';
-import { expect, placeAction, test } from './helpers';
+import { expect, placeAction, test, waitUntilStill } from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo,+Norway';
 
@@ -210,6 +210,64 @@ test.describe('balloon', () => {
     await launch(page, 'Middle');
     await expect(card(page)).toContainText('Your balloon flew');
     await expect(card(page)).toContainText('Landed gently after 5 days in the air.');
+  });
+
+  test('the grab handle lowers the card to its title: the whole flight on the map', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openLaunch(page);
+    await launch(page, 'Middle');
+    await expect(card(page)).toContainText('Your balloon flew');
+    const handle = card(page).getByRole('button', { name: 'Flight details' });
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    const summary = card(page).locator('.balloon__summary');
+    await expect(summary).toBeHidden();
+
+    // Lowered: only the title bar, the distance beside the name.
+    await handle.click();
+    await expect(handle).toHaveAttribute('aria-expanded', 'false');
+    await expect(card(page).locator('.quiz__body')).toBeHidden();
+    await expect(summary).toHaveText(/^[\d,]+ (km|mi)$/);
+    await expect(card(page).getByRole('button', { name: 'Close' })).toBeVisible();
+    // The flight fitted again into the map the card leaves free: above a
+    // card along the bottom. (Sideways a portrait phone can't always show
+    // all 5 days: the world can't zoom out that far.)
+    await waitUntilStill(page.locator('.leaflet-map-pane'));
+    const cardBox = (await card(page).boundingBox())!;
+    const size = page.viewportSize()!;
+    for (const [name, box] of [
+      ['path', await page.locator('.balloon-path').boundingBox()],
+      ['landing', await page.locator('.balloon-landing').boundingBox()],
+    ] as const) {
+      expect(box, name).not.toBeNull();
+      expect(box!.y, name).toBeGreaterThanOrEqual(0);
+      if (cardBox.width > size.width / 2) {
+        expect(box!.y + box!.height, name).toBeLessThanOrEqual(cardBox.y + 1);
+      }
+    }
+
+    // A swipe up on the title bar raises it again (a mouse here: the same
+    // pointer events as a thumb).
+    const title = (await card(page).locator('.quiz__header').boundingBox())!;
+    await page.mouse.move(title.x + title.width / 3, title.y + title.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(title.x + title.width / 3, title.y - 80, { steps: 5 });
+    await page.mouse.up();
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    await expect(card(page)).toContainText('Your balloon flew');
+
+    // Closed while lowered (the weather panel closed with the launch), then
+    // a place and the balloon again: up again.
+    await handle.click();
+    await expect(handle).toHaveAttribute('aria-expanded', 'false');
+    await card(page).getByRole('button', { name: 'Close' }).click();
+    await expect(card(page)).toBeHidden();
+    await page.evaluate(() => (window.location.hash = '#at=60.17,24.94&name=Helsinki,+Finland'));
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await placeAction(page, 'Launch a balloon');
+    await expect(handle).toHaveAttribute('aria-expanded', 'true');
+    await expect(card(page).getByRole('heading', { name: 'Launch a balloon' })).toBeVisible();
   });
 
   test('shared as a link that shows the same flight', async ({ page }) => {

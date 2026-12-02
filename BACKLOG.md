@@ -186,10 +186,6 @@ CORS) are dropped.
 - 🎈 Balloon builds, like the drift garage (agreed 2026-11-30, "plan later"):
   envelope, fuel (≤ 5 days: Open-Meteo calls), basket; trade-offs the day's
   winds and weather decide.
-- 🎈 Balloon: a grab handle on the result card (the centred line, as on
-  the phone weather sheet): tap or swipe down to shrink it to a slim bar
-  and see the flight on the whole map, up to bring it back; × still
-  closes. Reuse `src/sheet.ts` (asked for 2026-11-28).
 - Australia (a user asked, 2026-11-22): the Bureau of Meteorology's
   licence forbids re-use; the "not covered" line could link to the BoM.
 
@@ -221,6 +217,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🎈 Balloon card's grab handle: lower it to the title bar to see the whole flight
 - 🌏 The south of the world above the phone sheet (room to pan below the map's edge); using the map lowers the sheet
 - 🔭 Sky viewer, step 1: the sky as a dome (sun path and hours, sunrise/sunset directions, sun and moon at any time, today/midsummer/midwinter, the aurora's direction); no requests
 - 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures

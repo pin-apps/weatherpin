@@ -230,7 +230,9 @@ test.describe('balloon', () => {
     await expect(card(page).locator('.quiz__body')).toBeHidden();
     await expect(summary).toHaveText(/^[\d,]+ (km|mi)$/);
     await expect(card(page).getByRole('button', { name: 'Close' })).toBeVisible();
-    // The path from start to landing, all in the map the card leaves free.
+    // The flight fitted again into the map the card leaves free: above a
+    // card along the bottom. (Sideways a portrait phone can't always show
+    // all 5 days: the world can't zoom out that far.)
     await waitUntilStill(page.locator('.leaflet-map-pane'));
     const cardBox = (await card(page).boundingBox())!;
     const size = page.viewportSize()!;
@@ -239,11 +241,8 @@ test.describe('balloon', () => {
       ['landing', await page.locator('.balloon-landing').boundingBox()],
     ] as const) {
       expect(box, name).not.toBeNull();
-      expect(box!.x, name).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width, name).toBeLessThanOrEqual(size.width);
       expect(box!.y, name).toBeGreaterThanOrEqual(0);
       if (cardBox.width > size.width / 2) {
-        // A card along the bottom: the flight above it.
         expect(box!.y + box!.height, name).toBeLessThanOrEqual(cardBox.y + 1);
       }
     }
@@ -258,10 +257,14 @@ test.describe('balloon', () => {
     await expect(handle).toHaveAttribute('aria-expanded', 'true');
     await expect(card(page)).toContainText('Your balloon flew');
 
-    // Closed while lowered, then opened again: up again.
+    // Closed while lowered (the weather panel closed with the launch), then
+    // a place and the balloon again: up again.
     await handle.click();
     await expect(handle).toHaveAttribute('aria-expanded', 'false');
     await card(page).getByRole('button', { name: 'Close' }).click();
+    await expect(card(page)).toBeHidden();
+    await page.evaluate(() => (window.location.hash = '#at=60.17,24.94&name=Helsinki,+Finland'));
+    await expect(page.locator('.current__temp')).toBeVisible();
     await placeAction(page, 'Launch a balloon');
     await expect(handle).toHaveAttribute('aria-expanded', 'true');
     await expect(card(page).getByRole('heading', { name: 'Launch a balloon' })).toBeVisible();

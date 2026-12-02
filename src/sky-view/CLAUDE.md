@@ -29,5 +29,7 @@ Notes for this folder. The root file's rules still apply.
   already found (`aurora` in `render/sky.ts`), only near now and in the
   dark. Nothing saved.
 - Step 2, planned: the camera view (AR) over the same drawing, by the
-  compass and tilt; needs `camera=(self)` in the Permissions-Policy and a
+  compass and tilt, with the brightest stars and the constellations'
+  stick figures (owner, 2026-12-02; not in the dome, where they'd be
+  mirrored); needs `camera=(self)` in the Permissions-Policy and a
   line in About. Tested in `tests/sky-view.spec.ts`.

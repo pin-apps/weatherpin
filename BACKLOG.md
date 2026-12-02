@@ -163,6 +163,14 @@ CORS) are dropped.
   sun" to line up); no compass → the dome. Needs `camera=(self)` in
   `public/_headers`' Permissions-Policy and a line in About (the picture
   stays on the phone). Tests: fake camera and orientation events.
+  Also in step 2 (owner, 2026-12-02): the brightest stars (~300) and the
+  stick figures of ~40 well-known constellations (Otava, Orion,
+  Kassiopeia, Joutsen…), named in all four languages, drawn when it's dark;
+  in the camera view they sit where they really are. Not in the dome: it's
+  drawn from above like the map (east right), so stars would be mirrored.
+  Data from a public-domain catalogue (check the licence of any
+  stick-figure data, or draw the lines from star names), ~5–7 KB loaded
+  with the viewer; positions from the same maths as the sun and moon.
 - More new ideas (2026-11-27, lower): 📻 radio only (the TV forecast's
   voice without the map, sea-bulletin style); 🌍 "where is it perfect right
   now?" (surf, ski, sauna and ice swim, barbecue, stargazing, golden hour:

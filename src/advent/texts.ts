@@ -8,10 +8,10 @@ type Texts = Record<Language, string>;
 
 const TEXTS = {
   intro: {
-    en: 'A door a day until Christmas Eve: a winter weather fact from somewhere on Earth, and a dad joke.',
-    fi: 'Luukku päivässä jouluaattoon asti: talvinen säätieto jostain päin maailmaa ja isä-vitsi.',
-    sv: 'En lucka om dagen fram till julafton: ett vinterväderfakta från någonstans på jorden och ett pappaskämt.',
-    nb: 'En luke om dagen fram til julaften: et vintervær-fakta fra et sted på jorda og en pappavits.',
+    en: 'A door a day until Christmas Eve: a winter weather fact from somewhere on Earth, and a daily joke.',
+    fi: 'Luukku päivässä jouluaattoon asti: talvinen säätieto jostain päin maailmaa ja päivän vitsi.',
+    sv: 'En lucka om dagen fram till julafton: ett vinterväderfakta från någonstans på jorden och dagens skämt.',
+    nb: 'En luke om dagen fram til julaften: et vintervær-fakta fra et sted på jorda og dagens vits.',
   },
   door: {
     en: 'Door {n}',
@@ -44,10 +44,10 @@ const TEXTS = {
     nb: 'Vis meg: {place}',
   },
   joke: {
-    en: 'Dad joke',
-    fi: 'Isä-vitsi',
-    sv: 'Pappaskämt',
-    nb: 'Pappavits',
+    en: 'Daily joke',
+    fi: 'Päivän vitsi',
+    sv: 'Dagens skämt',
+    nb: 'Dagens vits',
   },
   answer: {
     en: 'Show the answer',

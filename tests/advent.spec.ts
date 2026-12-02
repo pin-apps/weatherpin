@@ -1,6 +1,6 @@
 // "🎄 Advent calendar" (src/advent/): in the ⋯ menu through December only;
 // 24 doors, those up to today's date open (missed ones too), later ones
-// shut; behind each a winter weather fact with "📍 Show me" and a dad joke;
+// shut; behind each a winter weather fact with "📍 Show me" and a daily joke;
 // opened doors are saved for this year. (The doors' contents: advent-doors
 // in this file's last test.)
 

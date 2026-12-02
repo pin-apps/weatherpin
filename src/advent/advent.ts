@@ -1,7 +1,7 @@
 // "🎄 Advent calendar" (the ⋯ menu, in December): 24 doors, one more
 // opening each day of December by this device's date. Behind each a winter
 // weather fact from somewhere on Earth with "📍 Show me" (the place on the
-// map, its weather in the panel) and a dad joke, the answer on a tap.
+// map, its weather in the panel) and a daily joke, the answer on a tap.
 // Missed doors can be opened later; doors ahead stay shut. Which doors are
 // open is saved (`nordic-weather:advent`, this year's only; in About's
 // privacy text and the backup), with the sound choice. Snow falls in the

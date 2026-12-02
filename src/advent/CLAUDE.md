@@ -14,7 +14,7 @@ still apply.
   Earth, side by side in en/fi/sv/nb, worded as plain checked facts
   (records with place and year), with "📍 Show me: <place>" (closes the
   card, sets the place's `#at=` hash: the map goes there and its weather
-  shows); and a dad joke, the answer on "Show the answer". Jokes are each
+  shows); and a daily joke, the answer on "Show the answer". Jokes are each
   language's own lists (puns don't translate), door n = joke n; the owner:
   no proofreading needed, and no joke item in the ⋯ menu (calendar only).
 - Festive, still weather and the app's own (owner, 2026-12-01): snow

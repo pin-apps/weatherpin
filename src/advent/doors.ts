@@ -1,5 +1,5 @@
 // What's behind the advent calendar's doors: a winter weather fact from
-// somewhere on Earth (with the place, for "📍 Show me") and a dad joke.
+// somewhere on Earth (with the place, for "📍 Show me") and a daily joke.
 // The facts are the same in every language, side by side; the jokes are
 // each language's own (puns don't translate), 24 per language, door n
 // showing joke n. Facts are worded as plain, checked facts: records with
@@ -258,7 +258,7 @@ export const DOORS: Door[] = [
   },
 ];
 
-/** Each language's own dad jokes: [question, answer], one per door. */
+/** Each language's own daily jokes: [question, answer], one per door. */
 export const JOKES: Record<Language, [string, string][]> = {
   en: [
     ['What does a cloud wear under its raincoat?', 'Thunderwear.'],

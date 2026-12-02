@@ -1,6 +1,8 @@
 // Severe weather warnings from official services. Each source module turns
 // its own format into these.
 
+import { timeLimit } from '../weather/api';
+
 /** Colour level: as the issuer gives it, or mapped from its severity. */
 export type WarningLevel = 'red' | 'orange' | 'yellow' | 'info';
 
@@ -61,7 +63,7 @@ export class WarningsError extends Error {}
 export async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch(url, { signal });
+    response = await fetch(url, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new WarningsError('Could not reach the warnings service.');

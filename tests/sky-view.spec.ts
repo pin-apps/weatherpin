@@ -1,5 +1,5 @@
-// The sky viewer (src/sky-view/): "🔭 Show in the sky" under the Sky
-// section's rows opens the sky as a dome seen from above, with the day's
+// The sky viewer (src/sky-view/): "🔭 See the sun and moon in the sky" at the top
+// of the Sky section opens the sky as a dome seen from above, with the day's
 // sun path, sunrise and sunset, the sun and moon at the slider's time, and
 // the northern lights when the Sky section found a chance. Worked out in
 // the browser (no request). The test clock: Sunday 15 Nov 2026, 14:05 in
@@ -22,7 +22,7 @@ const day = (page: Page, name: string) => viewer(page).getByRole('button', { nam
 async function openViewer(page: Page, link = OSLO) {
   await page.goto(link);
   await expect(page.locator('.current__temp')).toBeVisible();
-  await page.getByRole('button', { name: '🔭 Show in the sky' }).click();
+  await page.getByRole('button', { name: '🔭 See the sun and moon in the sky' }).click();
   await expect(viewer(page)).toBeVisible();
 }
 
@@ -34,7 +34,7 @@ test.describe('sky viewer', () => {
     await expect(page.locator('.warnings-status')).not.toHaveText('Checking…');
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
-    await page.getByRole('button', { name: '🔭 Show in the sky' }).click();
+    await page.getByRole('button', { name: '🔭 See the sun and moon in the sky' }).click();
     await expect(viewer(page).getByRole('heading', { name: 'The sky over Oslo' })).toBeVisible();
 
     await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true');
@@ -106,7 +106,7 @@ test.describe('sky viewer', () => {
     });
     await page.goto(HELSINKI);
     await expect(page.locator('.sky__aurora')).toBeVisible();
-    await page.getByRole('button', { name: '🔭 Show in the sky' }).click();
+    await page.getByRole('button', { name: '🔭 See the sun and moon in the sky' }).click();
     const aurora = viewer(page).locator('.sky-view__aurora');
     await expect(aurora).toHaveText('🌌 Northern lights: chance 35 % now, look north');
     await day(page, 'Midsummer').click();
@@ -155,7 +155,7 @@ test.describe('sky viewer', () => {
     test('the texts in Finnish', async ({ page }) => {
       await page.goto(OSLO);
       await expect(page.locator('.current__temp')).toBeVisible();
-      await page.getByRole('button', { name: '🔭 Näytä taivaalla' }).click();
+      await page.getByRole('button', { name: '🔭 Katso aurinko ja kuu taivaalla' }).click();
       await expect(viewer(page).getByRole('heading', { name: 'Taivas: Oslo' })).toBeVisible();
       await expect(day(page, 'Keskitalvi')).toBeVisible();
       await expect(sun(page)).toHaveText(/^Auringon korkeus klo 14.05, lounaassa$/);

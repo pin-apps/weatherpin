@@ -1,4 +1,4 @@
-// "🔭 Show in the sky" (the Sky section's last row): the sky over the
+// "🔭 See the sun and moon in the sky" (first in the Sky section): the sky over the
 // place as a dome seen from above, like the map: the day's sun path with
 // its hours (golden light in orange), where the sun rises and sets, the
 // sun and the moon at the time on the slider, and the northern lights'

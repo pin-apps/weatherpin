@@ -2,8 +2,8 @@
 
 Notes for this folder. The root file's rules still apply.
 
-- The sky viewer, step 1 (2026-12-02): "🔭 Show in the sky" under the Sky
-  section's rows (`render/sky.ts`, `addSkyViewButton`) opens
+- The sky viewer, step 1 (2026-12-02): "🔭 See the sun and moon in the sky", first in the Sky
+  section as a calm link row (`render/sky.ts` + `sky.css`, `addSkyViewButton`) opens
   `sky-view.ts` (loaded on the first press, with `sky-view.css` and
   `texts.ts`; the dialog is built in JS, not in `index.html`). A fun
   screen in the bold look: the full screen on phones, a card elsewhere,

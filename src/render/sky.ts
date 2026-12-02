@@ -5,6 +5,7 @@
 // no shadow at night. The sun's position is worked out here (solar.ts);
 // times are the place's own clock.
 
+import './sky.css';
 import { el, estimateNote, iconEl } from '../dom';
 import {
   formatClockTime,
@@ -90,15 +91,19 @@ export function fillSky(list: HTMLElement, forecast: Forecast, point: PickedPoin
 let aurora: { point: PickedPoint; chance: AuroraChance } | undefined;
 
 /**
- * "🔭 Show in the sky" under the rows: the sky viewer (sky-view/, loaded
- * on the first press) with the sun's path, the sun and the moon.
+ * "🔭 See the sun and moon in the sky ›" first in the section: a calm row
+ * like the others (the weather panel is a calm screen), opening the sky
+ * viewer (sky-view/, loaded on the first press; a bold screen of its own).
  */
 function addSkyViewButton(list: HTMLElement, forecast: Forecast, point: PickedPoint): void {
-  list.parentElement?.querySelector('.sky__show')?.remove();
-  const box = el('p', 'sky__show');
-  const button = el('button', 'button', t('🔭 Show in the sky'));
+  list.parentElement?.querySelector('.sky__view-row')?.remove();
+  const row = el('div', 'sky__view-row');
+  const button = el('button', 'sky__view');
   button.type = 'button';
-  const status = el('span', 'sky__show-status');
+  const chevron = el('span', 'sky__view-chevron', '›');
+  chevron.setAttribute('aria-hidden', 'true');
+  button.append(el('span', undefined, t('🔭 See the sun and moon in the sky')), chevron);
+  const status = el('span', 'sky__view-status');
   status.setAttribute('role', 'status');
   button.addEventListener('click', async () => {
     status.textContent = '';
@@ -109,8 +114,8 @@ function addSkyViewButton(list: HTMLElement, forecast: Forecast, point: PickedPo
       status.textContent = t("Couldn't open it. Check your connection.");
     }
   });
-  box.append(button, status);
-  list.after(box);
+  row.append(button, status);
+  list.before(row);
 }
 
 function detailsRow(label: string, value: string | HTMLElement): HTMLElement {

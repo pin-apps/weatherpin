@@ -150,7 +150,7 @@ export const FINNISH: Record<string, string> = {
   'Loading…': 'Ladataan…',
   'Loading weather…': 'Ladataan säätä…',
   'Weather unavailable': 'Säätietoja ei saatavilla',
-  '🔭 Show in the sky': '🔭 Näytä taivaalla',
+  '🔭 See the sun and moon in the sky': '🔭 Katso aurinko ja kuu taivaalla',
   'Try again': 'Yritä uudelleen',
   'Something went wrong loading the weather.': 'Sään lataamisessa tapahtui virhe.',
   'Could not reach the weather service. Check your connection.':

@@ -129,7 +129,7 @@ async function fakeCamera(page: Page) {
  */
 async function point(page: Page, azimuth: number, altitude: number) {
   // A phone sends readings many times a second, and the view eases into
-  // each one: a burst, so it settles on this one. Where the browser won't
+  // each one: many, so it settles on this one. Where the browser won't
   // make a DeviceOrientationEvent (WebKit here), a reading as an iPhone
   // sends it: a compass heading beside an alpha of its own.
   await page.evaluate(
@@ -149,11 +149,21 @@ async function point(page: Page, azimuth: number, altitude: number) {
           return event;
         }
       };
-      for (let i = 0; i < 60; i++) {
-        for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
-          window.dispatchEvent(reading(type));
-        }
-      }
+      // Spread over frames, as a phone sends them (a burst all at once
+      // didn't settle the view in WebKit).
+      return new Promise<void>((done) => {
+        let frames = 0;
+        const send = () => {
+          for (let i = 0; i < 10; i++) {
+            for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
+              window.dispatchEvent(reading(type));
+            }
+          }
+          if (++frames < 10) requestAnimationFrame(send);
+          else done();
+        };
+        send();
+      });
     },
     pointing(azimuth, altitude),
   );

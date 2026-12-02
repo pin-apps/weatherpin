@@ -327,6 +327,12 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
   working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
+- `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
+  iPhone + computer) of the calm weather panel and Settings and the bold
+  levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.
+  An intended change: label the PR `update-visuals` (workflow
+  `visual-baselines.yml`), download its `visual-baselines` artifact, commit
+  the pictures. Never make them locally (rendering differs)
 - `tests/*.spec.ts` — one file per feature; the file and test names say
   what each covers.
 
@@ -365,6 +371,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   FMI is "Finlands meteorologiske institutt".
   Texts from services (warnings, API errors) and the Copernicus notice
   stay as given.
+- Every request gives up after 15 s: pass `timeLimit(signal)` from
+  `src/weather/api.ts` as fetch's `signal` (the caller keeps checking its
+  own signal; a time-out counts as a failed request). Tested in
+  `tests/offline.spec.ts`.
 - No backend beyond the Worker broker in `worker/` (free plan only), no API
   keys in the app. Open-Meteo is free and keyless; don't add other servers.
 - Times from Open-Meteo are in the location's timezone (`timezone=auto`), not

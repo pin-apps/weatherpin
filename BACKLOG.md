@@ -12,7 +12,7 @@ the 1990s colours, the weather symbols layer with the map layers menu,
 fewer Open-Meteo calls and general hardening (see Done). Start-up code
 74.0/75 KB, texts 9.0/12 KB, CSS 13.5/14 KB: new features load on demand.
 Keep Open-Meteo calls low: every feature states its calls per use. Good
-first picks: request timeouts (Next), the TV forecast, balloon step 2 and
+first picks: the TV forecast, balloon step 2 and
 the sky viewer (Ideas). Decided: no EDM calculator with typed-in readings; no emails to
 outside organisations (2026-11-27), so nothing waits on a reply: plans
 that needed one (WMO's re-use terms for its warnings list, asking FMI for
@@ -20,17 +20,6 @@ CORS) are dropped.
 
 ## Next
 
-- Request timeouts: no request to Open-Meteo (or the others) has a time
-  limit, so one that never answers leaves "Loading…" up for good (seen
-  2026-11-27 on a bad connection). Give up after ~15 s: the normal error,
-  or the saved weather, with a way to retry; the balloon says it couldn't
-  get the winds.
-- Flaky test: "Beaufort forces at the band edges" (`tests/units.spec.ts`)
-  fails now and then on the iPhone in WebKit and passes on its retry (3
-  times by 2026-11-27): find the race and fix it.
-- Screenshot comparisons in CI ("stage b" of the browser tests): approved
-  baseline images in the repo, made in Playwright's Docker image, plus a
-  manual "Update visual baselines" workflow.
 - More warning areas: the rest of Europe (MeteoAlarm: no CORS headers).
   Finland has FMI's warnings through the site's own broker; more countries
   only through a broker on the Workers free tier (10 ms CPU per request),
@@ -233,6 +222,9 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 Newest first, one line each; the details are in the PRs and git history.
 
 - 🔭 Sky viewer, step 1: the sky as a dome (sun path and hours, sunrise/sunset directions, sun and moon at any time, today/midsummer/midwinter, the aurora's direction); no requests
+- 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures
+- 🧪 Flaky tests fixed (60 CI runs checked, 2026-12-02): Beaufort, the maze opening and touch, the advent iPad layout
+- ⏱️ Request time limits: every request gives up after 15 s (saved weather, or an error and Try again), no more "Loading…" for good
 - 🔧 Drift garage (optional): tyres, engine (incl. electric), drive, body, steering, spoiler, lights, colour, a name on the door; the weather decides what pays off (tyres by temperature, wind vs weight, engine power from the air, a cold battery, lights at night and in fog); "a game, not driving advice". Numbers are starting points: tune on the iPhone
 - 🎈 Balloon sounds (burner, wind, rain and thunder below, the ending), off until turned on
 - 🌡️ Levels card: badge temperatures and height in the units chosen (°F, feet)

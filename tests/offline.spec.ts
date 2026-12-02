@@ -3,6 +3,7 @@
 //
 // The test clock runs from 14:05 (Oslo time).
 
+import type { Page } from '@playwright/test';
 import { expect, FIXED_NOW, goOffline, test } from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo';
@@ -79,5 +80,48 @@ test.describe('saved weather', () => {
     await page.getByRole('button', { name: 'Clear saved data' }).click();
     await reloaded;
     expect(await saved()).toBe(false);
+  });
+});
+
+// A bad connection can leave a request open for minutes with no answer and
+// no error. Every request gives up after 15 s (src/time-limit.ts) and is
+// handled like any failed one. The test clock skips the wait.
+test.describe('a weather service that never answers', () => {
+  const TIME_LIMIT = 15 * 1000;
+  const neverAnswer = (page: Page) =>
+    page.route('https://api.open-meteo.com/v1/forecast?**', () => {
+      // No answer at all: the request just stays open.
+    });
+
+  test('a new place: an error and "Try again", not "Loading…" for good', async ({ page }) => {
+    await page.goto(OSLO);
+    await expect(page.locator('.current__temp')).toBeVisible();
+
+    await neverAnswer(page);
+    await page.goto(SYDNEY);
+    await expect(page.locator('.panel__body')).toHaveAttribute('aria-busy', 'true');
+    await page.clock.fastForward(TIME_LIMIT - 1000);
+    await expect(page.locator('.panel__error')).toHaveCount(0);
+    await page.clock.fastForward(2000);
+    await expect(page.locator('.panel__error')).toContainText(
+      'Could not reach the weather service',
+    );
+
+    // The service answers again: "Try again" brings the weather.
+    await page.unroute('https://api.open-meteo.com/v1/forecast?**');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('.current__temp')).toBeVisible();
+  });
+
+  test('a place seen before: its saved weather, marked', async ({ page }) => {
+    await page.goto(OSLO);
+    await expect(page.locator('.current__updated')).toHaveText('Updated 14:05');
+
+    await neverAnswer(page);
+    await page.reload();
+    await page.clock.fastForward(TIME_LIMIT + 1000);
+    await expect(page.locator('.current__updated')).toHaveText(
+      'No connection · weather from 14:05',
+    );
   });
 });

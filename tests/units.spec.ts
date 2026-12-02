@@ -239,6 +239,9 @@ test.describe('units', () => {
         await page.goto('/');
         await page.goto(OSLO);
         await expect(detail(page, 'Wind')).toContainText(`${force} Bft from SW`);
+        // Leaving while the warnings are still being asked for cancels that
+        // request, which WebKit reports as a page error (flaky, 2026-11).
+        await expect(page.locator('.warnings-status')).not.toHaveText('Checking…');
       }
     });
 

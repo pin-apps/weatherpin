@@ -3,8 +3,10 @@
 // half (the default: the map stays in view) or tall (almost the whole
 // screen, under the search box, for reading; the owner's idea,
 // 2026-12-01). Swipes on the top bar move one height at a time; a tap on
-// the grabber opens or collapses, as before. A new place, or the panel
-// closing and opening again, comes back to half, so the map shows where it is.
+// the grabber opens or collapses, as before. Dragging or pinching the map
+// collapses it (2026-12-02), so the map can be used. A new place, or the
+// panel closing and opening again, comes back to half, so the map shows
+// where it is.
 
 // Matches the CSS breakpoint where the panel becomes a bottom sheet.
 const MOBILE_QUERY = window.matchMedia('(max-width: 767px)');
@@ -18,13 +20,22 @@ const CLICK_AFTER_SWIPE_MS = 300;
 export interface Sheet {
   /** Opens a collapsed phone sheet (nothing on desktop). */
   expand(): void;
-  /** Back to half height from tall (a new place: the map shows it). */
+  /**
+   * Back to half height from tall or collapsed (a new place: the map
+   * shows it, and so does its weather).
+   */
   settle(): void;
+  /** Down to the bar while the map is being used (phones only). */
+  collapse(): void;
 }
 
 type Height = 'collapsed' | 'half' | 'tall';
 
-export function setUpSheet(panel: HTMLElement): Sheet {
+export function setUpSheet(
+  panel: HTMLElement,
+  // How much of the screen the sheet covers, each time it changes (map.ts).
+  onCover: (pixels: number) => void,
+): Sheet {
   const handle = panel.querySelector<HTMLButtonElement>('.panel__handle')!;
   const dragArea = panel.querySelector<HTMLElement>('.panel__top')!;
 
@@ -85,27 +96,46 @@ export function setUpSheet(panel: HTMLElement): Sheet {
   );
 
   setHeight('half');
-  trackSheetHeight(panel);
+  trackSheetHeight(panel, onCover);
   // Each only from the one height it changes: half stays half.
   const to = (from: Height) => () => {
     if (height === from) setHeight('half');
   };
-  return { expand: to('collapsed'), settle: to('tall') };
+  return {
+    expand: to('collapsed'),
+    settle: () => {
+      if (height !== 'half') setHeight('half');
+    },
+    // As the big map apps do: using the map makes room for it; a tap on the
+    // bar (or a swipe up) brings the weather back.
+    collapse: () => {
+      if (MOBILE_QUERY.matches && !panel.hidden && height !== 'collapsed') {
+        setHeight('collapsed');
+      }
+    },
+  };
 }
 
 /**
  * Publishes how much of the screen bottom the sheet covers as the CSS
  * variable --sheet-height, so the map attribution and the location button
- * can sit just above it. 0 on desktop (side panel) or when the panel is closed.
+ * can sit just above it, and tells `onCover` (the map's room to pan). 0 on
+ * desktop (side panel) or when the panel is closed.
  */
-function trackSheetHeight(panel: HTMLElement) {
-  const update = () => {
-    const covered = MOBILE_QUERY.matches && !panel.hidden ? panel.offsetHeight : 0;
+function trackSheetHeight(panel: HTMLElement, onCover: (pixels: number) => void) {
+  const covered = () => (MOBILE_QUERY.matches && !panel.hidden ? panel.offsetHeight : 0);
+  const publish = () => {
     // Set through the style property, which the CSP allows (unlike style="").
-    document.documentElement.style.setProperty('--sheet-height', `${covered}px`);
+    document.documentElement.style.setProperty('--sheet-height', `${covered()}px`);
+  };
+  const update = () => {
+    publish();
+    onCover(covered());
   };
   // Fires when the sheet opens, closes, collapses or changes size.
   new ResizeObserver(update).observe(panel);
   MOBILE_QUERY.addEventListener('change', update);
-  update();
+  // Now, before the map exists (it's made after the sheet): nothing covers
+  // it yet, so only the CSS variable.
+  publish();
 }

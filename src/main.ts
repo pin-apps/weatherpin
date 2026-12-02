@@ -130,7 +130,8 @@ const panel = createPanel(panelElement, {
   },
 });
 
-const sheet = setUpSheet(panelElement);
+// The sheet's height is room to pan the south of the world above it.
+const sheet = setUpSheet(panelElement, (covered) => worldMap.setBottomRoom(covered));
 
 const panelMenu = setUpPanelMenu(
   document.querySelector<HTMLButtonElement>('.panel__more')!,
@@ -144,6 +145,9 @@ const worldMap = createMap(mapElement, (point) => {
   void loadWeather(point);
   worldMap.revealMarker(panelCoveredArea());
 });
+
+// Using the map lowers the phone sheet out of the way (sheet.ts).
+worldMap.onUserMove(() => sheet.collapse());
 
 // Map layers (the button by My location): the rain radar or the weather
 // symbols, one at a time, picked from a small menu that closes after a

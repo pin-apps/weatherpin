@@ -108,7 +108,7 @@ licence: all rights reserved).
   (needs `npx playwright install chromium webkit` once)
 - `npm run test:e2e:report` — open the last test report (screenshots)
 - `npm run check:size` — gzipped JS/CSS that loads at start against their
-  budgets: code 75 KB (incl. `src/i18n.ts`'s own chunk), texts 12 KB (the largest language file, as a
+  budgets: code 76 KB (incl. `src/i18n.ts`'s own chunk), texts 12 KB (the largest language file, as a
   visitor gets one), CSS 14 KB; files loaded on demand are listed, not
   counted; after a build; CI runs it
 - `npm run check:i18n` — every text has a Finnish, a Swedish and a
@@ -143,7 +143,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   a 1-min check), quietly: no loading state, failures keep the old weather
 - `src/map.ts` — Leaflet map, click/tap/Enter handling, CSS marker, the
   blue "you are here" dot after My location (in memory only),
-  longitude normalisation, attribution (OSM + Open-Meteo)
+  longitude normalisation, attribution (OSM + Open-Meteo). Panning stops
+  at the world's top edge, but below its bottom edge there's room as tall
+  as the phone sheet (`setBottomRoom`, from `sheet.ts`), so the south of
+  the world can sit above the sheet zoomed out; this needs a CRS whose
+  latitudes aren't cut at ±85.05° (tiles unchanged)
 - `src/about.ts` — the About dialog (in `index.html`): sources, licences,
   privacy, "Use at your own risk"; opened from "About" in the map
   credits, the bottom of Settings or `#about`. Keep it free of personal details (no account names, emails or
@@ -260,7 +264,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   game
 - `src/style.css` — all styles; side panel on desktop, bottom sheet below
   768px (`src/sheet.ts`: collapsed, half by default, or swiped up tall to
-  just under the search box; a new place comes back to half); light colours on `:root`, dark ones on `[data-theme='dark']`
+  just under the search box; dragging or pinching the map collapses it, as
+  the big map apps do; a new place comes back to half); light colours on `:root`, dark ones on `[data-theme='dark']`
 - `public/_headers` — security headers incl. CSP and HSTS, a one-year cache
   for `/assets/*` (hashed file names). `img-src` allows only the
   OSM tile host, `tilecache.rainviewer.com` and `geo.weather.gc.ca`,

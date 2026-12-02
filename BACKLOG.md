@@ -221,6 +221,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🌏 The south of the world above the phone sheet (room to pan below the map's edge); using the map lowers the sheet
 - 🔭 Sky viewer, step 1: the sky as a dome (sun path and hours, sunrise/sunset directions, sun and moon at any time, today/midsummer/midwinter, the aurora's direction); no requests
 - 🖼️ Screenshot comparisons in CI: weather panel, Settings, levels, advent on iPhone and computer; `update-visuals` label makes new pictures
 - 🧪 Flaky tests fixed (60 CI runs checked, 2026-12-02): Beaufort, the maze opening and touch, the advent iPad layout

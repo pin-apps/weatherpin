@@ -23,17 +23,43 @@ function sunPosition(utcMs: number): { declination: number; rightAscension: numb
   };
 }
 
-/** The sun's height above the horizon in degrees (negative below it). */
-export function sunElevation(lat: number, lng: number, utcMs: number): number {
+/** Where the sun is: height above the horizon and compass direction. */
+export interface SkyPlace {
+  /** Degrees above the horizon (negative below it). */
+  altitude: number;
+  /** Compass direction in degrees: 0 north, 90 east, 180 south. */
+  azimuth: number;
+}
+
+/**
+ * Height and direction from the hour angle, latitude and declination
+ * (all radians); shared with the moon (solunar.ts).
+ */
+export function skyPlace(hourAngle: number, latitude: number, declination: number): SkyPlace {
+  const sine =
+    Math.sin(latitude) * Math.sin(declination) +
+    Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle);
+  const azimuth =
+    Math.atan2(
+      Math.sin(hourAngle),
+      Math.cos(hourAngle) * Math.sin(latitude) - Math.tan(declination) * Math.cos(latitude),
+    ) /
+      RAD +
+    180;
+  return { altitude: Math.asin(Math.max(-1, Math.min(1, sine))) / RAD, azimuth: azimuth % 360 };
+}
+
+/** The sun's height and direction for a place and moment. */
+export function sunPlace(lat: number, lng: number, utcMs: number): SkyPlace {
   const { declination, rightAscension, n } = sunPosition(utcMs);
   // Sidereal time at Greenwich, in degrees.
   const siderealTime = (((18.697374558 + 24.06570982441908 * n) % 24) + 24) * 15;
-  const hourAngle = (siderealTime + lng - rightAscension) * RAD;
-  const latitude = lat * RAD;
-  const dec = declination * RAD;
-  const sine =
-    Math.sin(latitude) * Math.sin(dec) + Math.cos(latitude) * Math.cos(dec) * Math.cos(hourAngle);
-  return Math.asin(Math.max(-1, Math.min(1, sine))) / RAD;
+  return skyPlace((siderealTime + lng - rightAscension) * RAD, lat * RAD, declination * RAD);
+}
+
+/** The sun's height above the horizon in degrees (negative below it). */
+export function sunElevation(lat: number, lng: number, utcMs: number): number {
+  return sunPlace(lat, lng, utcMs).altitude;
 }
 
 /**

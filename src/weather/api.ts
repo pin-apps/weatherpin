@@ -1,5 +1,29 @@
 import { t } from '../i18n';
 import { saveForecast, savedForecast } from './saved';
+
+// A time limit for every request in the app: on a bad connection a
+// request can stay open for minutes with no answer and no error, which
+// would leave "Loading…" up for good. After 15 s it's dropped and handled
+// like any failed request (saved weather, or an error and "Try again").
+const TIME_LIMIT_MS = 15_000;
+
+/**
+ * A signal for fetch() that aborts after the time limit, or as soon as
+ * `signal` (the caller's own: "another place was picked") does. Callers
+ * keep checking their own `signal.aborted`: a time-out leaves it false, so
+ * it counts as a failure, not as a request no longer wanted. A timer, not
+ * AbortSignal.timeout(): the tests' clock can skip it. Aborting twice is
+ * harmless, so the timer is simply left to run out.
+ */
+export function timeLimit(signal?: AbortSignal): AbortSignal {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  setTimeout(stop, TIME_LIMIT_MS);
+  signal?.addEventListener('abort', stop);
+  if (signal?.aborted) stop();
+  return controller.signal;
+}
+
 // Open-Meteo Forecast API: https://open-meteo.com/en/docs
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -226,7 +250,7 @@ export async function fetchForecast(
 
   let response: Response;
   try {
-    response = await fetch(buildUrl(roundedLat, roundedLng), { signal });
+    response = await fetch(buildUrl(roundedLat, roundedLng), { signal: timeLimit(signal) });
   } catch (error) {
     // Let aborts through untouched so callers can ignore them.
     if (signal?.aborted) throw error;

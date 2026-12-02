@@ -24,6 +24,7 @@ import { describeWeather } from '../weather/wmo';
 import { formatTemperature } from '../format';
 import { CITIES } from './cities';
 import { w } from './texts';
+import { timeLimit } from '../weather/api';
 
 export interface WeatherLayerHost {
   map: L.Map;
@@ -68,7 +69,6 @@ const MAX_KEPT = 200;
 const HOUR_MS = 3600 * 1000;
 // The sun's centre this far below the horizon: sunrise/sunset.
 const SUNSET_ELEVATION = -0.833;
-const TIMEOUT_MS = 15_000;
 // A badge's room on screen (px): cities closer than this are left out.
 const APART_X = 88;
 const APART_Y = 56;
@@ -272,7 +272,7 @@ async function fetchReadings(list: City[]): Promise<void> {
     forecast_days: '2',
   });
   const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: timeLimit(),
   });
   if (!response.ok) throw new Error(`Weather symbols: HTTP ${response.status}`);
   const data = (await response.json()) as Answer | Answer[];

@@ -5,6 +5,7 @@
 // cover (e.g. the inner Oslo fjord), every value is null: then there's no
 // sea weather to show.
 import { roundCoordinate } from './api';
+import { timeLimit } from './api';
 
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -66,7 +67,7 @@ export async function fetchMarine(
 
   let response: Response;
   try {
-    response = await fetch(`${MARINE_URL}?${params}`, { signal });
+    response = await fetch(`${MARINE_URL}?${params}`, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new MarineError('Could not reach the sea weather service.');

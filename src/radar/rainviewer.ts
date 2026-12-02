@@ -8,6 +8,7 @@
 
 import L from 'leaflet';
 import { RADAR_LAYER_OPTIONS, RadarError, type RadarFrame } from './frame';
+import { timeLimit } from '../weather/api';
 
 const FRAMES_URL = 'https://api.rainviewer.com/public/weather-maps.json';
 
@@ -30,7 +31,7 @@ interface FramesResponse {
 export async function fetchRainViewerFrames(signal?: AbortSignal): Promise<RadarFrame[]> {
   let response: Response;
   try {
-    response = await fetch(FRAMES_URL, { signal });
+    response = await fetch(FRAMES_URL, { signal: timeLimit(signal) });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new RadarError('Could not reach the radar service.');

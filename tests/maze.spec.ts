@@ -21,7 +21,9 @@ async function openMaze(page: Page) {
   await page.goto(OSLO);
   await expect(page.locator('.current__temp')).toBeVisible();
   await placeAction(page, 'Weather maze');
-  await expect(card(page)).toBeVisible();
+  // The game's code loads on the first tap: in WebKit on a slow CI machine
+  // that took over the usual 5 s now and then (2026-12-01).
+  await expect(card(page)).toBeVisible({ timeout: 15_000 });
 }
 
 /** Serves this forecast instead of the usual test one. */
@@ -186,6 +188,10 @@ test.describe('weather maze', () => {
     };
     await expect(arrow('up')).toHaveAccessibleName('Walk forward');
     await expect(page.locator('.maze__fire')).toHaveAccessibleName('Shoot sunshine');
+    // Measured once the card has stopped moving (hover waits for that): a
+    // box taken while it still slides in put the press on the view instead
+    // (flaky in WebKit, 2026-12-02).
+    await cross.hover();
     const box = (await cross.boundingBox())!;
     const at = (dx: number, dy: number) =>
       page.mouse.move(box.x + box.width * (0.5 + dx / 2), box.y + box.height * (0.5 + dy / 2), {

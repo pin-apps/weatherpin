@@ -5,6 +5,8 @@
 // far north or south.
 // https://www.swpc.noaa.gov/products/aurora-30-minute-forecast
 
+import { timeLimit } from './api';
+
 const OVATION_URL = 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json';
 const CACHE_MS = 10 * 60 * 1000;
 
@@ -26,7 +28,7 @@ let cached: { grid: Promise<Grid>; until: number } | undefined;
 
 function loadGrid(): Promise<Grid> {
   if (cached && cached.until > Date.now()) return cached.grid;
-  const grid = fetch(OVATION_URL)
+  const grid = fetch(OVATION_URL, { signal: timeLimit() })
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json() as Promise<{ coordinates?: [number, number, number][] }>;

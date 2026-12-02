@@ -150,6 +150,7 @@ export const SWEDISH: Record<string, string> = {
   'Loading…': 'Laddar…',
   'Loading weather…': 'Laddar vädret…',
   'Weather unavailable': 'Vädret är inte tillgängligt',
+  '🔭 See the sun and moon in the sky': '🔭 Se solen och månen på himlen',
   'Try again': 'Försök igen',
   'Something went wrong loading the weather.': 'Något gick fel när vädret laddades.',
   'Could not reach the weather service. Check your connection.':

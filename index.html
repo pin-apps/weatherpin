@@ -628,17 +628,17 @@
             Web Analytics, without cookies or anything that identifies you.
           </li>
           <li data-i18n-html="privacy-saved">
-            Your favourites, start place (rounded to about 1 km), unit choices, light or dark
-            appearance and colours, language, rain radar and weather symbols settings, which
-            sections you've folded away, your quiz results (today's score, streak and best) and your
-            balloon's name and best flight and your best drift scores, drift car and sound choice
-            and which advent calendar doors you've opened and its sound choice are saved only in
-            this browser, on this device. So is your weather journey: points, badges and which
-            roughly 50 km areas, countries and continents you've looked at. So is the weather of the
-            last three places you looked at (rounded to about 1 km), so it can be shown without a
-            connection, and for two hours the weather at the cities the weather symbols showed.
-            Export my data (Settings) copies them into a file on your device, for moving to another
-            device; nothing is sent anywhere.
+            Your favourites, start place (rounded to about 1 km), where the app opens (map or Quick
+            view), unit choices, light or dark appearance and colours, language, rain radar and
+            weather symbols settings, which sections you've folded away, your quiz results (today's
+            score, streak and best) and your balloon's name and best flight and your best drift
+            scores, drift car and sound choice and which advent calendar doors you've opened and its
+            sound choice are saved only in this browser, on this device. So is your weather journey:
+            points, badges and which roughly 50 km areas, countries and continents you've looked at.
+            So is the weather of the last three places you looked at (rounded to about 1 km), so it
+            can be shown without a connection, and for two hours the weather at the cities the
+            weather symbols showed. Export my data (Settings) copies them into a file on your
+            device, for moving to another device; nothing is sent anywhere.
           </li>
           <li data-i18n-html="privacy-sent">
             To show the weather, the coordinates of the place you pick are sent to the weather
@@ -985,6 +985,35 @@
           <button type="button" class="button settings__start-remove" hidden data-i18n>
             Remove start place
           </button>
+          <!-- Where the app opens (opens-to.ts): only with a start place. -->
+          <div class="settings__opens">
+            <p id="settings-opens" class="settings__label" data-i18n>Opens to</p>
+            <div
+              class="settings__choices"
+              role="group"
+              aria-labelledby="settings-opens"
+              data-setting="opens-to"
+            >
+              <button type="button" class="button settings__choice" data-value="auto" data-i18n>
+                Automatic
+              </button>
+              <button type="button" class="button settings__choice" data-value="quick" data-i18n>
+                Quick view
+              </button>
+              <button type="button" class="button settings__choice" data-value="map" data-i18n>
+                Map
+              </button>
+            </div>
+            <p class="settings__hint" data-i18n>
+              Quick view shows the start place's weather on one screen. Automatic: Quick view from
+              the home screen icon, the map in a browser. A link to a place always opens the map.
+            </p>
+            <p class="settings__start-quick">
+              <button type="button" class="button settings__quick-open" data-i18n>
+                Open Quick view
+              </button>
+            </p>
+          </div>
         </section>
 
         <!-- Export and import (backup.ts): move to another device, no server. -->

@@ -1,0 +1,273 @@
+// Quick view (src/quick-view/, src/opens-to.ts): the start place's weather
+// on one screen, from the home screen icon (faked: Safari's
+// navigator.standalone), at #homescreen, or always by Settings → Opens to.
+// A link to a place always opens the map.
+
+import type { Page } from '@playwright/test';
+import {
+  expect,
+  offScreen,
+  openSettings,
+  overlappingPairs,
+  test,
+  visibleBoxes,
+  waitForTiles,
+} from './helpers';
+
+const HELSINKI = { lat: 60.17, lng: 24.94, name: 'Helsinki' };
+
+async function startPlace(page: Page) {
+  await page.addInitScript((place) => {
+    localStorage.setItem('nordic-weather:start-place', JSON.stringify({ version: 1, place }));
+  }, HELSINKI);
+}
+
+/** Opened from the home screen icon (as Safari tells the page). */
+async function fromHomeScreen(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { get: () => true });
+  });
+}
+
+async function opensTo(page: Page, value: 'auto' | 'quick' | 'map') {
+  await page.addInitScript((choice) => {
+    localStorage.setItem('nordic-weather:opens-to', JSON.stringify({ version: 1, value: choice }));
+  }, value);
+}
+
+const quickView = (page: Page) => page.getByRole('dialog', { name: 'Helsinki' });
+
+async function expectMap(page: Page) {
+  await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();
+  await waitForTiles(page);
+  await expect(page.locator('.quick-view')).toHaveCount(0);
+}
+
+test.describe('quick view', () => {
+  test('from the home screen: the start place on one screen, then the map', async ({ page }) => {
+    await startPlace(page);
+    await fromHomeScreen(page);
+    await page.goto('/');
+    const view = quickView(page);
+    await expect(view).toBeVisible();
+    await expect(view.locator('.quick-view__temp')).toHaveText(/°/);
+    await expect(view.locator('.quick-view__feels')).toContainText('Feels like');
+    await expect(view.locator('.quick-view__feels')).toContainText(/High .+, low /);
+    await expect(view.locator('.quick-view__status')).toContainText(/Start place · Updated/);
+    // Always a warnings line: none in effect, and whose.
+    await expect(view.locator('.warnings__coverage')).toContainText(
+      'No official warnings in effect',
+    );
+    await expect(view.locator('.hourly__item')).toHaveCount(6);
+    await expect(view.locator('.hourly__item').first()).toContainText('Now');
+    await expect(view.locator('.quick-view__day')).toHaveCount(3);
+    // The address stays plain while it's open.
+    expect(new URL(page.url()).hash).toBe('');
+
+    await view.getByRole('button', { name: 'Open the map' }).click();
+    await expect(page.locator('.quick-view')).toHaveCount(0);
+    await expect(page.locator('#panel .panel__title')).toContainText('Helsinki');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    expect(new URL(page.url()).hash).toMatch(/^#at=60\.17,24\.94/);
+  });
+
+  test.describe('with a warning in effect', () => {
+    test.use({ warningsMode: 'active' });
+
+    test('its box, opened on a tap', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const box = quickView(page).locator('.warning').first();
+      await expect(box).toBeVisible();
+      await box.locator('summary').click();
+      await expect(box.locator('.warning__text').first()).toBeVisible();
+    });
+  });
+
+  test('in a browser it opens at the map; #homescreen opens Quick view', async ({ page }) => {
+    await startPlace(page);
+    await page.goto('/');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await expect(page.locator('.quick-view')).toHaveCount(0);
+
+    await page.goto('/#homescreen');
+    await expect(quickView(page)).toBeVisible();
+    // Escape leaves it for the map, like the button.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.quick-view')).toHaveCount(0);
+    await expect(page.locator('.current__temp')).toBeVisible();
+  });
+
+  test('Settings: Opens to Quick view in a browser too, or the map from the home screen', async ({
+    page,
+  }) => {
+    await startPlace(page);
+    await opensTo(page, 'quick');
+    await page.goto('/');
+    await expect(quickView(page)).toBeVisible();
+
+    await opensTo(page, 'map');
+    await fromHomeScreen(page);
+    await page.goto('/');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await expect(page.locator('.quick-view')).toHaveCount(0);
+  });
+
+  test('a link to a place always opens the map, even from the home screen', async ({ page }) => {
+    await startPlace(page);
+    await fromHomeScreen(page);
+    await page.goto('/#at=59.91,10.75&name=Oslo');
+    await expect(page.locator('#panel .panel__title')).toContainText('Oslo');
+    await expect(page.locator('.quick-view')).toHaveCount(0);
+  });
+
+  test('no start place: the map as before, and Settings has nothing to choose', async ({
+    page,
+  }) => {
+    await fromHomeScreen(page);
+    await page.goto('/#homescreen');
+    await expectMap(page);
+    const settings = await openSettings(page);
+    await expect(settings.getByRole('group', { name: 'Opens to' })).toBeHidden();
+    await expect(settings.getByRole('button', { name: 'Open Quick view' })).toBeHidden();
+  });
+
+  test('Settings: the choice is saved; Open Quick view opens it', async ({ page }) => {
+    await startPlace(page);
+    await page.goto('/');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    const settings = await openSettings(page);
+    const group = settings.getByRole('group', { name: 'Opens to' });
+    await expect(group.getByRole('button', { name: 'Automatic' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await group.getByRole('button', { name: 'Quick view' }).click();
+    await expect(group.getByRole('button', { name: 'Quick view' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:opens-to')!)),
+    ).toEqual({ version: 1, value: 'quick' });
+
+    await settings.getByRole('button', { name: 'Open Quick view' }).click();
+    await expect(settings).toBeHidden();
+    await expect(quickView(page)).toBeVisible();
+    // ⚙ in Quick view opens Settings over it.
+    await quickView(page).getByRole('button', { name: 'Settings' }).click();
+    await expect(settings).toBeVisible();
+  });
+
+  test(
+    'fits the screen: nothing overlaps, the top on screen, the map button reachable',
+    {
+      tag: '@layout',
+    },
+    async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      await expect(view.locator('.warnings__coverage')).toBeVisible();
+
+      const parts = {
+        place: '.quick-view__place',
+        settings: '.quick-view__settings',
+        icon: '.quick-view__icon',
+        temperature: '.quick-view__temp',
+        feels: '.quick-view__feels',
+        warnings: '.quick-view__warnings',
+        hours: '.quick-view__hours',
+        days: '.quick-view__days',
+        map: '.quick-view__map',
+      };
+      expect(overlappingPairs(await visibleBoxes(page, parts))).toEqual([]);
+      const top = await visibleBoxes(page, {
+        place: parts.place,
+        settings: parts.settings,
+        temperature: parts.temperature,
+      });
+      expect(top).toHaveLength(3);
+      expect(offScreen(page, top)).toEqual([]);
+      // Below the fold on a phone on its side: it scrolls there.
+      const map = view.getByRole('button', { name: 'Open the map' });
+      await map.scrollIntoViewIfNeeded();
+      await expect(map).toBeInViewport();
+      const box = (await map.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+
+      // Readable: nothing under 13 px.
+      const tooSmall = await page.evaluate(() =>
+        [...document.querySelectorAll('.quick-view *')]
+          .filter((element) => !element.closest('.visually-hidden'))
+          .filter((element) =>
+            [...element.childNodes].some(
+              (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+            ),
+          )
+          .map((element) => ({
+            text: element.textContent!.trim().slice(0, 30),
+            px: parseFloat(getComputedStyle(element).fontSize),
+          }))
+          .filter((item) => item.px < 13)
+          .map((item) => `"${item.text}" is ${item.px} px`),
+      );
+      expect(tooSmall).toEqual([]);
+    },
+  );
+
+  test(
+    'follows the colours chosen in Settings: the 1990s skin',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await startPlace(page);
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"nineties"'));
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      const look = await view.evaluate((dialog) => {
+        const style = (selector: string) => getComputedStyle(dialog.querySelector(selector)!);
+        return {
+          skin: document.documentElement.dataset.skin,
+          dark: document.documentElement.dataset.theme === 'dark',
+          background: getComputedStyle(dialog).backgroundColor,
+          font: style('.quick-view__day').fontFamily,
+          temperature: style('.quick-view__temp').fontFamily,
+          bar: style('.quick-view__top').backgroundColor,
+          place: style('.quick-view__place').color,
+          corners: style('.quick-view__map').borderRadius,
+        };
+      });
+      expect(look.skin).toBe('nineties');
+      // Tahoma, the typewriter temperature, square buttons; in light a grey
+      // window with a navy title bar, in dark a green-on-black DOS terminal.
+      expect(look.font).toContain('Tahoma');
+      expect(look.temperature).toContain('Courier New');
+      if (look.dark) {
+        expect(look.background).toBe('rgb(10, 10, 10)');
+        expect(look.place).toBe('rgb(51, 255, 102)');
+      } else {
+        expect(look.background).toBe('rgb(223, 223, 223)');
+        expect(look.bar).toBe('rgb(0, 0, 128)');
+        expect(look.place).toBe('rgb(255, 255, 255)');
+      }
+      expect(look.corners).toBe('0px');
+    },
+  );
+
+  test.describe('in Finnish', () => {
+    test.use({ locale: 'fi-FI' });
+
+    test('"Pikanäkymä" texts', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.getByRole('button', { name: 'Avaa kartta' })).toBeVisible();
+      await expect(view.locator('.quick-view__status')).toContainText('Aloituspaikka');
+      await expect(view.getByText('Seuraavat tunnit')).toBeVisible();
+      await expect(view.getByText('Tulevat päivät')).toBeVisible();
+      await expect(view.locator('.quick-view__feels')).toContainText(/Ylin .+, alin /);
+    });
+  });
+});

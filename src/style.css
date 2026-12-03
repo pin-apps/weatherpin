@@ -171,6 +171,11 @@ body {
   margin: 0;
 }
 
+/* Quick view's code loading (main.ts): no flash of the map first. */
+.quick-view-opening body > * {
+  visibility: hidden;
+}
+
 /* Don't let Safari enlarge text by itself when the phone turns sideways. */
 html {
   -webkit-text-size-adjust: 100%;

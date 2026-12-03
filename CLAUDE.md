@@ -253,6 +253,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   näytä sarves, huomenna on pouta"; "Say the rhyme" and the snail shows
   its horns (or not) by tomorrow's chance of rain, no requests: see
   `src/snail/CLAUDE.md`
+- `src/opens-to.ts` + `src/quick-view/` — Quick view (`#homescreen`): the
+  start place's weather on one calm screen; opens from the home screen
+  icon (Settings → Opens to: Automatic, Quick view or Map); links always
+  win: see `src/quick-view/CLAUDE.md`
 - `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section; "📷 Camera" in it on phones: the sky over the camera picture, with stars and constellations):
   the sky over the place as a dome (sun path, sunrise/sunset directions,
   the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
@@ -342,7 +346,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

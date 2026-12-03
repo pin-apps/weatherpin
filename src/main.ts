@@ -21,6 +21,11 @@ import { SANTA_ZOOM, santaPoint } from './santa';
 import { setUpSearch } from './search';
 import { setUpSheet } from './sheet';
 import { loadStartPlace } from './start-place';
+import { QUICK_VIEW_HASH, startsInQuickView } from './opens-to';
+import type { QuickView } from './quick-view/quick-view';
+import { hourStrip } from './render/hourly';
+import { renderWarnings, type WarningsState } from './render/warnings';
+import { nowcast } from './weather/nowcast';
 import { readStored } from './storage';
 import { fetchAirQuality } from './weather/air-quality';
 import { fetchWarnings, inFinland } from './warnings/warnings';
@@ -347,6 +352,32 @@ const pauseWeatherLayer = (paused: boolean) =>
 let quizOpen = false;
 // The place shown and its weather (for the level picture, journey/).
 let shownWeather: { point: PickedPoint; forecast: Forecast } | undefined;
+let shownWarnings: [PickedPoint, WarningsState] | undefined;
+
+// Quick view (quick-view/): the start place's weather on one screen, over
+// the app, which loads the place underneath as usual; loaded on demand.
+let quickView: QuickView | undefined;
+function openQuickView(place: PickedPoint) {
+  if (quickView) return;
+  const root = document.documentElement;
+  // Nothing of the map shows while its code loads.
+  root.classList.add('quick-view-opening');
+  void import('./quick-view/quick-view')
+    .then(({ openQuickView }) => {
+      const view = (quickView = openQuickView(place, {
+        pieces: { hourStrip, renderWarnings, nowcast },
+        onClose() {
+          quickView = undefined;
+          // The place's own address again, so a reload shows the map.
+          if (currentPoint) updateAddress(currentPoint, 'replace');
+        },
+        onSettings: () => document.querySelector<HTMLButtonElement>('#settings-button')!.click(),
+      }));
+      if (shownWeather) view.showForecast(shownWeather.point, shownWeather.forecast);
+      if (shownWarnings) view.showWarnings(...shownWarnings);
+    })
+    .finally(() => root.classList.remove('quick-view-opening'));
+}
 function openQuiz() {
   closePanel();
   quizOpen = true;
@@ -500,6 +531,7 @@ async function loadWeather(
     else panel.showForecast(point, forecast);
     shownAt = forecast.fetchedAt;
     shownWeather = { point, forecast };
+    quickView?.showForecast(point, forecast);
     showActions(point, forecast);
     shownOffline = forecast.offline === true;
     // A place looked at counts towards the level (not a quiet refresh).
@@ -539,10 +571,16 @@ async function loadWeather(
   // service. Like air quality, they're extra: a failure is shown, not fatal.
   void fetchWarnings(point.lat, point.lng, forecast.timezone, controller.signal).then(
     (warnings) => {
-      if (!controller.signal.aborted) panel.showWarnings(warnings ?? 'not-covered');
+      if (controller.signal.aborted) return;
+      shownWarnings = [point, warnings ?? 'not-covered'];
+      panel.showWarnings(shownWarnings[1]);
+      quickView?.showWarnings(...shownWarnings);
     },
     () => {
-      if (!controller.signal.aborted && !quiet) panel.showWarnings('failed');
+      if (controller.signal.aborted || quiet) return;
+      shownWarnings = [point, 'failed'];
+      panel.showWarnings('failed');
+      quickView?.showWarnings(...shownWarnings);
     },
   );
 
@@ -621,10 +659,20 @@ window.addEventListener('online', () => {
 // Back and Forward between places, or an address edited by hand.
 window.addEventListener('hashchange', () => {
   const linked = placeFromHash(window.location.hash);
+  // Another address (Back, a link) leaves Quick view.
+  if (window.location.hash !== QUICK_VIEW_HASH) quickView?.close();
   if (linked) {
     if (currentPoint && samePlace(linked, currentPoint)) return;
     void loadWeather(linked, 'none');
     worldMap.goTo(linked, panelCoveredArea());
+  } else if (window.location.hash === QUICK_VIEW_HASH) {
+    const start = loadStartPlace();
+    if (!start) return;
+    if (!currentPoint || !samePlace(start, currentPoint)) {
+      void loadWeather(start, 'none');
+      worldMap.goTo(start, panelCoveredArea());
+    }
+    openQuickView(start);
   } else if (window.location.hash === '#quiz') {
     openQuiz();
   } else if (balloonLink(window.location.hash)) {
@@ -653,8 +701,14 @@ const startPlace =
   /^#(drift=|maze=|advent$)/.test(window.location.hash)
     ? undefined
     : loadStartPlace());
+// Quick view: at #homescreen, or opening with no address of its own when
+// Settings (Automatic: from the home screen icon) says so. Never for a link.
+const quickAtStart =
+  !linkedPlace &&
+  (window.location.hash === QUICK_VIEW_HASH || (!window.location.hash && startsInQuickView()));
 if (startPlace) {
+  if (quickAtStart) openQuickView(startPlace);
   // Panel first, so the map knows how much of the screen it covers.
-  void loadWeather(startPlace, linkedPlace ? 'none' : 'replace');
+  void loadWeather(startPlace, linkedPlace || quickAtStart ? 'none' : 'replace');
   worldMap.startAt(startPlace, panelCoveredArea);
 }

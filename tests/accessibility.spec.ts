@@ -100,6 +100,19 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test('Quick view, the start place on one screen', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'nordic-weather:start-place',
+        JSON.stringify({ version: 1, place: { lat: 60.17, lng: 24.94, name: 'Helsinki' } }),
+      );
+    });
+    await page.goto('/#homescreen');
+    await expect(page.locator('.quick-view__day')).toHaveCount(3);
+    await expect(page.locator('.quick-view .warnings__coverage')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the weather frog card', async ({ page }) => {
     await page.goto('/#at=59.91,10.75&name=Oslo');
     await expect(page.locator('.current__temp')).toBeVisible();

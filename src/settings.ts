@@ -8,6 +8,7 @@
 import { formatCoordinates } from './format';
 import { installPrompt, promptUsed, runsInstalled } from './install-prompt';
 import { currentLanguage, saveLanguage, t, type Language } from './i18n';
+import { opensTo, QUICK_VIEW_HASH, setOpensTo, type OpensTo } from './opens-to';
 import { clearStartPlace, loadStartPlace, onStartPlaceChange } from './start-place';
 import { clearAllStored, readStored, storageAvailable } from './storage';
 import { currentSkin, currentTheme, setSkin, setTheme, type Skin, type Theme } from './theme';
@@ -29,6 +30,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   const startSection = dialog.querySelector<HTMLElement>('.settings__start')!;
   const startText = dialog.querySelector<HTMLElement>('.settings__start-text')!;
   const startRemove = dialog.querySelector<HTMLButtonElement>('.settings__start-remove')!;
+  const opensSection = dialog.querySelector<HTMLElement>('.settings__opens')!;
   const clearButton = dialog.querySelector<HTMLButtonElement>('.settings__clear')!;
   const squaresButton = dialog.querySelector<HTMLButtonElement>('.settings__squares')!;
   const backupSection = dialog.querySelector<HTMLElement>('.settings__backup')!;
@@ -61,6 +63,9 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
           'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.',
         );
     startRemove.hidden = !start;
+    // Quick view shows the start place: nothing to choose without one.
+    opensSection.hidden = !start;
+    press('opens-to', opensTo());
   }
 
   function renderUnits() {
@@ -147,6 +152,17 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     );
   }
   onUnitsChange(renderUnits);
+
+  buttons('opens-to').forEach((button) =>
+    button.addEventListener('click', () => {
+      setOpensTo(button.dataset.value as OpensTo);
+      press('opens-to', opensTo());
+    }),
+  );
+  dialog.querySelector('.settings__quick-open')!.addEventListener('click', () => {
+    dialog.close();
+    window.location.hash = QUICK_VIEW_HASH;
+  });
 
   buttons('theme').forEach((button) =>
     button.addEventListener('click', () => {

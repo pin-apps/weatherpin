@@ -1,0 +1,223 @@
+/* Quick view (quick-view.ts): the start place's weather on one screen. A
+   main feature, so the calm look: the weather panel's colours, thin
+   boxes, small grey titles, one accent. The hour strip and warnings keep
+   the panel's own styles (style.css). */
+
+.quick-view {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Nothing of the map shows behind it, not even dimmed. */
+.quick-view::backdrop {
+  background: var(--color-bg);
+}
+
+.quick-view__body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 34rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+.quick-view__top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.quick-view__heading {
+  min-width: 0;
+}
+
+.quick-view__place {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quick-view__place:focus {
+  outline: none;
+}
+
+.quick-view__place:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.quick-view__status {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.quick-view__settings {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border-color: var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  font-size: 1.25rem;
+}
+
+.quick-view__now {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.quick-view__icon {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.quick-view__facts p {
+  margin: 0;
+}
+
+.quick-view__temp {
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.quick-view__description {
+  margin-top: 4px;
+  font-size: 1.125rem;
+}
+
+.quick-view__feels,
+.quick-view__loading {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.quick-view__warnings .warnings {
+  margin: 0;
+}
+
+.quick-view__nowcast {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.quick-view__title {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.quick-view__hours .hourly {
+  padding: 8px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.quick-view__day-list {
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.quick-view__day {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.quick-view__day + .quick-view__day {
+  border-top: 1px solid var(--color-border);
+}
+
+.quick-view__weekday {
+  width: 3rem;
+  flex: none;
+}
+
+.quick-view__day-icon {
+  flex: none;
+  font-size: 1.25rem;
+}
+
+.quick-view__day-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.quick-view__high {
+  font-weight: 600;
+}
+
+.quick-view__low {
+  width: 3rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.quick-view__map {
+  min-height: 52px;
+  margin-top: auto;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-surface);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.quick-view a {
+  color: var(--color-accent);
+}
+
+/* The 1990s skin (style.css has its fonts, colours and 3D buttons): the
+   big temperature in its typewriter font, as in the panel, and in light
+   the top as a navy title bar like the panel's header. */
+:root[data-skin='nineties'] .quick-view__temp {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+:root[data-skin='nineties']:not([data-theme='dark']) .quick-view__top {
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  background: #000080;
+  color: #ffffff;
+}
+
+/* A plain grey 3D button, as the rest of that skin's buttons. */
+:root[data-skin='nineties'] .quick-view__map {
+  background: var(--color-surface);
+  color: var(--color-text);
+}

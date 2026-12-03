@@ -27,5 +27,8 @@ Notes for this folder. The root file's rules still apply.
   temperature, feels like, today's high and low), the warnings line
   (always: boxes or why there's none, as in the panel), the nowcast line
   when there is one, 6 hours, the next 3 days, "Open the map".
+- Follows light/dark and every colour skin through the colour variables;
+  the 1990s skin also gets the typewriter temperature and, in light, a
+  navy title bar (`quick-view.css`, tested).
 - Texts in `texts.ts` (loaded with the view); Settings' in the language
   files. Tested in `tests/quick-view.spec.ts`.

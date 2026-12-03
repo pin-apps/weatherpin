@@ -199,3 +199,25 @@
 .quick-view a {
   color: var(--color-accent);
 }
+
+/* The 1990s skin (style.css has its fonts, colours and 3D buttons): the
+   big temperature in its typewriter font, as in the panel, and in light
+   the top as a navy title bar like the panel's header. */
+:root[data-skin='nineties'] .quick-view__temp {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+:root[data-skin='nineties']:not([data-theme='dark']) .quick-view__top {
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  background: #000080;
+  color: #ffffff;
+}
+
+/* A plain grey 3D button, as the rest of that skin's buttons. */
+:root[data-skin='nineties'] .quick-view__map {
+  background: var(--color-surface);
+  color: var(--color-text);
+}

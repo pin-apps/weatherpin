@@ -217,6 +217,45 @@ test.describe('quick view', () => {
     },
   );
 
+  test(
+    'follows the colours chosen in Settings: the 1990s skin',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await startPlace(page);
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"nineties"'));
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      const look = await view.evaluate((dialog) => {
+        const style = (selector: string) => getComputedStyle(dialog.querySelector(selector)!);
+        return {
+          skin: document.documentElement.dataset.skin,
+          dark: document.documentElement.dataset.theme === 'dark',
+          background: getComputedStyle(dialog).backgroundColor,
+          font: style('.quick-view__day').fontFamily,
+          temperature: style('.quick-view__temp').fontFamily,
+          bar: style('.quick-view__top').backgroundColor,
+          place: style('.quick-view__place').color,
+          corners: style('.quick-view__map').borderRadius,
+        };
+      });
+      expect(look.skin).toBe('nineties');
+      // Tahoma, the typewriter temperature, square buttons; in light a grey
+      // window with a navy title bar, in dark a green-on-black DOS terminal.
+      expect(look.font).toContain('Tahoma');
+      expect(look.temperature).toContain('Courier New');
+      if (look.dark) {
+        expect(look.background).toBe('rgb(10, 10, 10)');
+        expect(look.place).toBe('rgb(51, 255, 102)');
+      } else {
+        expect(look.background).toBe('rgb(223, 223, 223)');
+        expect(look.bar).toBe('rgb(0, 0, 128)');
+        expect(look.place).toBe('rgb(255, 255, 255)');
+      }
+      expect(look.corners).toBe('0px');
+    },
+  );
+
   test.describe('in Finnish', () => {
     test.use({ locale: 'fi-FI' });
 

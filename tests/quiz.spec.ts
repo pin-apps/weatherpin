@@ -9,6 +9,7 @@ import type { Page } from '@playwright/test';
 import {
   chooseUnit,
   expect,
+  expectControlsAtTheBottom,
   openApp,
   placeAction,
   overlappingPairs,
@@ -258,6 +259,7 @@ test.describe('temperature quiz', () => {
           ),
         )
         .toEqual([]);
+      await expectControlsAtTheBottom(page, quiz(page));
     },
   );
 

@@ -6,7 +6,15 @@
 
 import type { Page } from '@playwright/test';
 import { balloonWindsFixture } from './fixtures/balloon';
-import { expect, placeAction, test, waitUntilStill } from './helpers';
+import {
+  expect,
+  expectControlsAtTheBottom,
+  overlappingPairs,
+  placeAction,
+  test,
+  visibleBoxes,
+  waitUntilStill,
+} from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo,+Norway';
 
@@ -349,6 +357,21 @@ test.describe('balloon', () => {
       expect(size.height).toBeGreaterThanOrEqual(44);
       expect(size.width).toBeGreaterThanOrEqual(44);
     }
+    // The map's credits and round buttons: clear of the card, and on a
+    // tablet or computer at the bottom beside it.
+    await expect
+      .poll(async () =>
+        overlappingPairs(
+          await visibleBoxes(page, {
+            card: '#balloon',
+            credits: '.leaflet-control-attribution',
+            location: '#locate-button',
+            layers: '#layers-button',
+          }),
+        ),
+      )
+      .toEqual([]);
+    await expectControlsAtTheBottom(page, card(page));
   });
 
   test.describe('in Finnish', () => {

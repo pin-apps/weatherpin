@@ -6,6 +6,7 @@
 
 import L from 'leaflet';
 import './balloon.css';
+import { cardForControls } from '../card-cover';
 import { el } from '../dom';
 import { funResult } from '../fun';
 import {
@@ -748,10 +749,11 @@ function coveredByCard(): { right: number; bottom: number } {
 /** What the card covers, for the map's credits and round buttons (style.css). */
 function publishCoveredArea() {
   if (!host) return;
-  const { right, bottom } = coveredByCard();
+  const { right, bottom, left } = cardForControls(host.dialog, coveredByCard());
   const root = document.documentElement.style;
   root.setProperty('--quiz-right', `${right}px`);
   root.setProperty('--quiz-bottom', `${bottom}px`);
+  root.setProperty('--quiz-left', `${left}px`);
 }
 
 // ── Card helpers ──

@@ -6,7 +6,15 @@
 
 import type { Page } from '@playwright/test';
 import { balloonWindsFixture } from './fixtures/balloon';
-import { expect, placeAction, test, waitUntilStill } from './helpers';
+import {
+  expect,
+  expectControlsAtTheBottom,
+  overlappingPairs,
+  placeAction,
+  test,
+  visibleBoxes,
+  waitUntilStill,
+} from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo,+Norway';
 
@@ -212,6 +220,16 @@ test.describe('balloon', () => {
     await expect(card(page)).toContainText('Landed gently after 5 days in the air.');
   });
 
+  test('opening the card does not focus the grab handle (a ring on iPhone)', async ({ page }) => {
+    await openLaunch(page);
+    await expect(card(page).getByRole('button', { name: /^Low ·/ })).toBeVisible();
+    await expect(card(page).getByRole('button', { name: 'Flight details' })).not.toBeFocused();
+    // Still in the card, for the keyboard.
+    expect(await card(page).evaluate((dialog) => dialog.contains(document.activeElement))).toBe(
+      true,
+    );
+  });
+
   test('the grab handle lowers the card to its title: the whole flight on the map', async ({
     page,
   }) => {
@@ -349,6 +367,21 @@ test.describe('balloon', () => {
       expect(size.height).toBeGreaterThanOrEqual(44);
       expect(size.width).toBeGreaterThanOrEqual(44);
     }
+    // The map's credits and round buttons: clear of the card, and on a
+    // tablet or computer at the bottom beside it.
+    await expect
+      .poll(async () =>
+        overlappingPairs(
+          await visibleBoxes(page, {
+            card: '#balloon',
+            credits: '.leaflet-control-attribution',
+            location: '#locate-button',
+            layers: '#layers-button',
+          }),
+        ),
+      )
+      .toEqual([]);
+    await expectControlsAtTheBottom(page, card(page));
   });
 
   test.describe('in Finnish', () => {

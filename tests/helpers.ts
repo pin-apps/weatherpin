@@ -395,6 +395,8 @@ export async function placeAction(
     | 'Weather excuse'
     | 'Small talk'
     | 'Weather haiku'
+    | 'Ask the frog'
+    | 'Ask the snail'
     | 'Temperature quiz'
     | 'Launch a balloon'
     | 'Drift here'
@@ -627,4 +629,25 @@ export async function snapshot(page: Page, testInfo: TestInfo, name: string) {
   } finally {
     screenshotting.delete(page);
   }
+}
+
+/**
+ * With a card in a tablet's or computer's bottom-left corner (the quiz,
+ * the balloon): the map's credits and round buttons stay at the bottom of
+ * the screen, beside it, not lifted into the middle of the map (iPad,
+ * 2026-12-02). A phone's full-width card lifts them, as the weather sheet
+ * does.
+ */
+export async function expectControlsAtTheBottom(page: Page, card: Locator) {
+  const size = page.viewportSize()!;
+  const box = (await card.boundingBox())!;
+  if (box.x <= 1 || box.x + box.width >= size.width - 1 || box.y < size.height / 3) return;
+  await expect
+    .poll(async () => {
+      const credits = (await page.locator('.leaflet-control-attribution').boundingBox())!;
+      return Math.round(size.height - (credits.y + credits.height));
+    })
+    .toBeLessThanOrEqual(2);
+  const location = (await page.locator('#locate-button').boundingBox())!;
+  expect(location.y).toBeGreaterThan(box.y);
 }

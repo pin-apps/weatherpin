@@ -533,6 +533,8 @@ export const SWEDISH: Record<string, string> = {
   'no umbrella needed today': 'inget paraply behövs i dag',
   'Small talk': 'Småprat',
   'Weather haiku': 'Väderhaiku',
+  'Ask the frog': 'Fråga grodan',
+  'Ask the snail': 'Fråga snigeln',
   'Launch a balloon': 'Skicka iväg en ballong',
   'Drift here': 'Drifta här',
   'Advent calendar': 'Julkalender',

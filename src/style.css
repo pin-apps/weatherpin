@@ -369,8 +369,9 @@ button {
 
 /* What hides the bottom or right edge of the map, so the credits and round
    buttons stay clear of it: the weather sheet on phones (--sheet-height,
-   sheet.ts), or the quiz card while it's open (--quiz-bottom/--quiz-right,
-   quiz/quiz.ts; both 0 in a wide screen's free bottom-left corner). */
+   sheet.ts), or the quiz or balloon card while it's open (--quiz-bottom/
+   --quiz-right, card-cover.ts; both 0 for a card in a tablet's or
+   computer's bottom-left corner, with --quiz-left its right edge). */
 body {
   /* Room a tall phone sheet leaves at the top: the search box and, under
      it, a line of map credits. */
@@ -382,6 +383,12 @@ body {
 body:has(.quiz[open]) {
   --covered-bottom: var(--quiz-bottom, 0px);
   --covered-right: var(--quiz-right, 0px);
+}
+
+/* A card in a tablet's or computer's bottom-left corner (card-cover.ts):
+   the credits stay at the bottom, beside it, on two lines if they must. */
+body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
+  max-width: calc(100vw - var(--quiz-left, 0px) - 16px);
 }
 
 .leaflet-container .leaflet-right {
@@ -919,6 +926,12 @@ body:has(.quiz[open]) {
 
 .panel__menu[hidden] {
   display: none;
+}
+
+/* No room below ⋯ (panel-menu.ts): above the header instead. */
+.panel__menu--up {
+  top: auto;
+  bottom: calc(100% - 4px);
 }
 
 /* The main list or the fun one (panel-menu.ts): their buttons lay out as

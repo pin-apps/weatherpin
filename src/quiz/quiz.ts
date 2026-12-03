@@ -9,6 +9,7 @@
 // the device's copy of recent weather. Loaded on demand (main.ts).
 
 import '../fun.css';
+import { cardForControls } from '../card-cover';
 import { el, iconEl } from '../dom';
 import { funResult, funTile, funTiles } from '../fun';
 import {
@@ -351,11 +352,12 @@ function coveredByCard(): CoveredArea {
  * buttons (style.css): 0 when closed or in a wide screen's free corner.
  */
 function publishCoveredArea() {
-  const { right, bottom } = coveredByCard();
+  const { right, bottom, left } = cardForControls(host!.dialog, coveredByCard());
   const root = document.documentElement.style;
   // Through the style property, which the CSP allows (unlike style="").
   root.setProperty('--quiz-right', `${right}px`);
   root.setProperty('--quiz-bottom', `${bottom}px`);
+  root.setProperty('--quiz-left', `${left}px`);
 }
 
 /**

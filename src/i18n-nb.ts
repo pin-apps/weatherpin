@@ -528,6 +528,8 @@ export const NORWEGIAN: Record<string, string> = {
   'no umbrella needed today': 'ingen paraply trengs i dag',
   'Small talk': 'Småprat',
   'Weather haiku': 'Værhaiku',
+  'Ask the frog': 'Spør frosken',
+  'Ask the snail': 'Spør sneglen',
   'Launch a balloon': 'Send av gårde en ballong',
   'Drift here': 'Drift her',
   'Advent calendar': 'Julekalender',

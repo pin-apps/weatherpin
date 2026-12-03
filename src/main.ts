@@ -136,7 +136,7 @@ const sheet = setUpSheet(panelElement, (covered) => worldMap.setBottomRoom(cover
 const panelMenu = setUpPanelMenu(
   document.querySelector<HTMLButtonElement>('.panel__more')!,
   document.querySelector<HTMLElement>('#panel-menu')!,
-  { onOpen: () => sheet.expand() },
+  { onOpen: () => sheet.expand(), onNoRoom: () => sheet.raise() },
 );
 
 const worldMap = createMap(mapElement, (point) => {

@@ -26,6 +26,7 @@ const MAIN_ITEMS = {
   excuse: '.panel__excuse',
   'small talk': '.panel__small-talk',
   haiku: '.panel__haiku',
+  frog: '.panel__frog',
   games: '.panel__games',
   'a past day': '.panel__past',
   'start here': '.panel__start',
@@ -92,7 +93,7 @@ test.describe('⋯ menu', () => {
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeVisible();
     // The main list, in order, up to Games…
-    for (const selector of Object.values(MAIN_ITEMS).slice(0, 7)) {
+    for (const selector of Object.values(MAIN_ITEMS).slice(0, 8)) {
       await page.keyboard.press('Tab');
       await expect(page.locator(selector)).toBeFocused();
     }
@@ -123,7 +124,7 @@ test.describe('⋯ menu', () => {
     // An action from the keyboard (Start here, the last item): the menu
     // closes, focus back on ⋯.
     await page.keyboard.press('Enter');
-    for (let i = 0; i < 9; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 10; i++) await page.keyboard.press('Tab');
     await expect(page.locator('.panel__start')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeHidden();

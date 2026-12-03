@@ -242,6 +242,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
+- `src/frog-button.ts` + `src/frog/` — "🐸 Ask the frog" in the ⋯ menu: old
+  weather lore (a frog in a jar, up its ladder for fair weather) from the
+  pressure trend and the damp, held up against the forecast; a card like
+  the haiku's, no requests: see `src/frog/CLAUDE.md`
 - `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section):
   the sky over the place as a dome (sun path, sunrise/sunset directions,
   the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
@@ -331,7 +335,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

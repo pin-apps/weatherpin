@@ -531,6 +531,7 @@ export const FINNISH: Record<string, string> = {
   'no umbrella needed today': 'sateenvarjoa ei tarvita tänään',
   'Small talk': 'Jutun juurta',
   'Weather haiku': 'Säähaiku',
+  'Ask the frog': 'Kysy sammakolta',
   'Launch a balloon': 'Lähetä pallo matkaan',
   'Drift here': 'Driftaa täällä',
   'Advent calendar': 'Joulukalenteri',

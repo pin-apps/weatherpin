@@ -14,6 +14,7 @@ import {
   toScreen,
   viewDirection,
 } from '../src/sky-view/orientation';
+import { declination } from '../src/sky-view/declination';
 import { starPlace } from '../src/sky-view/stars';
 import { sunPlace } from '../src/weather/solar';
 import {
@@ -80,6 +81,21 @@ test.describe('sky camera: the maths', () => {
     expect(northAlpha({ alpha: 5, webkitCompassHeading: -1 })).toBeNull();
   });
 
+  test("magnetic north: the compass's error by place (World Magnetic Model 2025)", () => {
+    // Late 2026, rounded: a wrong sign or term would be degrees off.
+    const at = FIXED_NOW.getTime();
+    for (const [lat, lng, expected] of [
+      [60.17, 24.94, 10.5], // Helsinki
+      [59.91, 10.75, 5.1], // Oslo
+      [69.65, 18.96, 11.3], // Tromsø
+      [51.5, -0.12, 1.2], // London
+      [40.7, -74, -12.5], // New York
+      [-33.87, 151.2, 12.8], // Sydney
+    ]) {
+      expect(Math.abs(declination(lat, lng, at) - expected)).toBeLessThan(0.5);
+    }
+  });
+
   test('the Pole Star stands as high as the place is far north', () => {
     // Polaris, J2000: right ascension 37.95°, declination 89.26°.
     for (const lat of [OSLO_LAT, 69.65, 30]) {
@@ -123,9 +139,14 @@ async function fakeCamera(page: Page) {
   });
 }
 
+/** How far a compass in Oslo points east of true north (~5°). */
+const OSLO_DECLINATION = declination(OSLO_LAT, OSLO_LNG, FIXED_NOW.getTime());
+
 /**
  * A compass reading: as Android sends it (deviceorientationabsolute, from
  * north) and as deviceorientation; the app listens to one or the other.
+ * `azimuth` is from true north; a phone's compass reads from magnetic
+ * north, so the reading is turned by Oslo's declination.
  */
 async function point(page: Page, azimuth: number, altitude: number) {
   // A phone sends readings many times a second, and the view eases into
@@ -165,7 +186,7 @@ async function point(page: Page, azimuth: number, altitude: number) {
         send();
       });
     },
-    pointing(azimuth, altitude),
+    pointing(azimuth - OSLO_DECLINATION, altitude),
   );
 }
 

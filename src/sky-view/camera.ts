@@ -28,6 +28,7 @@ import {
   viewDirection,
   type Orientation,
 } from './orientation';
+import { declination } from './declination';
 import { figuresAt, starsAt } from './stars';
 import { facing, s } from './texts';
 
@@ -119,15 +120,21 @@ export function openCamera(
     noPicture();
   }
 
+  // How far the compass's north is from true north here (~11° in
+  // southern Finland): worked out once, it changes over years.
+  const toTrueNorth = declination(input.point.lat, input.point.lng, Date.now());
+
   // The phone's orientation, from north. Android: deviceorientationabsolute;
   // iPhone: deviceorientation with a compass heading.
   const eventName =
     'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const onOrientation = (event: Event) => {
     const reading = event as DeviceOrientationEvent & { webkitCompassHeading?: number };
-    const alpha = northAlpha(reading);
-    if (alpha === null || reading.beta === null || reading.gamma === null) return;
+    const magnetic = northAlpha(reading);
+    if (magnetic === null || reading.beta === null || reading.gamma === null) return;
     window.clearTimeout(compassTimer);
+    // The compass reads from magnetic north; the sky needs true north.
+    const alpha = (magnetic - toTrueNorth + 360) % 360;
     orientation = orientation
       ? smooth(orientation, { alpha, beta: reading.beta, gamma: reading.gamma })
       : { alpha, beta: reading.beta, gamma: reading.gamma };

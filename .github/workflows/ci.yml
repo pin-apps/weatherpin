@@ -161,8 +161,10 @@ jobs:
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     # Shard 1 of a quick run takes 12–14 min on a normal day (2026-11-30);
-    # slow runners pushed it past 15 twice in one evening.
-    timeout-minutes: 20
+    # slow runners pushed it past 15 twice in one evening, and past 20
+    # three times since GitHub's outage (2026-12-03: 914 of 1135 tests
+    # done at 20 min). A hang still stops well before GitHub's 6 hours.
+    timeout-minutes: 30
     permissions:
       contents: read
     # Playwright's own image: Chromium, WebKit and every Linux library they

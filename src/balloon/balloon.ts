@@ -107,8 +107,13 @@ export function openBalloon(newHost: BalloonHost, target: PickedPoint | string):
   if (!newHost.dialog.open) {
     newHost.dialog.show();
     // show() focuses the first button, the grab handle, and Safari then
-    // rings it as if from the keyboard: focus what setBody chose instead.
+    // rings it as if from the keyboard: focus what setBody chose instead,
+    // or the card itself while that's disabled (Launch, until the winds).
     bodyFocus?.focus({ preventScroll: true });
+    if (document.activeElement !== bodyFocus) {
+      newHost.dialog.tabIndex = -1;
+      newHost.dialog.focus({ preventScroll: true });
+    }
   }
 }
 

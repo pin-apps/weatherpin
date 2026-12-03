@@ -52,7 +52,7 @@ test.describe('ask the snail', () => {
   test('the rhyme first, then the answer: one horn for a maybe', async ({ page }) => {
     await askTheSnail(page);
     await expect(card(page).getByRole('heading', { name: 'Ask the snail' })).toBeVisible();
-    await expect(card(page)).toContainText('Snail, snail, show your horns, tomorrow will be fair!');
+    await expect(card(page)).toContainText('Snail, snail, show your horns: will tomorrow be fair?');
     const say = card(page).getByRole('button', { name: 'Say the rhyme' });
     await expect(say).toBeFocused();
     // No answer until the rhyme is said.
@@ -142,7 +142,7 @@ test.describe('ask the snail', () => {
       await expect(page.locator('.current__temp')).toBeVisible();
       await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
       await page.locator('#panel-menu').getByRole('button', { name: 'Kysy etanalta' }).click();
-      await expect(card(page)).toContainText('Etana, etana, näytä sarves, huomenna on pouta!');
+      await expect(card(page)).toContainText('Etana, etana, näytä sarves, onko huomenna pouta?');
       await card(page).getByRole('button', { name: 'Lausu loru' }).click();
       await expect(card(page).locator('.snail__headline')).toHaveText('Huomenna ehkä');
     });

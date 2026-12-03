@@ -8,10 +8,10 @@ type Texts = Record<Language, string>;
 
 const TEXTS = {
   rhyme: {
-    en: 'Snail, snail, show your horns, tomorrow will be fair!',
-    fi: 'Etana, etana, näytä sarves, huomenna on pouta!',
-    sv: 'Snigel, snigel, visa dina horn, i morgon blir det uppehåll!',
-    nb: 'Snegle, snegle, vis dine horn, i morgen blir det opphold!',
+    en: 'Snail, snail, show your horns: will tomorrow be fair?',
+    fi: 'Etana, etana, näytä sarves, onko huomenna pouta?',
+    sv: 'Snigel, snigel, visa dina horn, blir det uppehåll i morgon?',
+    nb: 'Snegle, snegle, vis dine horn, blir det opphold i morgen?',
   },
   say: {
     en: 'Say the rhyme',

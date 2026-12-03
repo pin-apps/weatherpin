@@ -274,3 +274,8 @@
     bottom: auto;
   }
 }
+
+/* Focused itself on opening (balloon.ts): no ring round the whole card. */
+.balloon:focus {
+  outline: none;
+}

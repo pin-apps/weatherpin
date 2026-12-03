@@ -220,6 +220,16 @@ test.describe('balloon', () => {
     await expect(card(page)).toContainText('Landed gently after 5 days in the air.');
   });
 
+  test('opening the card does not focus the grab handle (a ring on iPhone)', async ({ page }) => {
+    await openLaunch(page);
+    await expect(card(page).getByRole('button', { name: /^Low ·/ })).toBeVisible();
+    await expect(card(page).getByRole('button', { name: 'Flight details' })).not.toBeFocused();
+    // Still in the card, for the keyboard.
+    expect(await card(page).evaluate((dialog) => dialog.contains(document.activeElement))).toBe(
+      true,
+    );
+  });
+
   test('the grab handle lowers the card to its title: the whole flight on the map', async ({
     page,
   }) => {

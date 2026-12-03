@@ -396,6 +396,7 @@ export async function placeAction(
     | 'Small talk'
     | 'Weather haiku'
     | 'Ask the frog'
+    | 'Ask the snail'
     | 'Temperature quiz'
     | 'Launch a balloon'
     | 'Drift here'

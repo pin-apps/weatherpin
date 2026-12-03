@@ -100,6 +100,14 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test('the weather frog card', async ({ page }) => {
+    await page.goto('/#at=59.91,10.75&name=Oslo');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await placeAction(page, 'Ask the frog');
+    await expect(page.locator('.frog__headline')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the balloon: launch, and where it landed', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#at=59.91,10.75&name=Oslo');

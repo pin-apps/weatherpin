@@ -1,5 +1,6 @@
 // The weather panel's ⋯ menu actions (Start here and the ⌂ mark, Share
 // this place, Share as a picture, the weather excuse, small talk and haiku,
+// Ask the frog,
 // Drift here, Weather maze, Weather on a day, the advent calendar in December), set up together. Loaded right after start-up, not
 // with it (main.ts; start-up size budget): main.ts keeps the place and
 // weather shown until then and hands them over.
@@ -7,6 +8,7 @@
 import { setUpAdventButton } from './advent-button';
 import { setUpCheckinButton } from './checkin-button';
 import { setUpDriftButton } from './drift-button';
+import { setUpFrogButton } from './frog-button';
 import type { PickedPoint } from './map';
 import { setUpMazeButton } from './maze-button';
 import { setUpPastWeatherButton } from './past-weather-button';
@@ -38,12 +40,13 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
     button('.panel__haiku'),
     status,
   );
+  const frog = setUpFrogButton(button('.panel__frog'));
   const drift = setUpDriftButton(button('.panel__drift'), status);
   const maze = setUpMazeButton(button('.panel__maze'), status);
   const past = setUpPastWeatherButton(button('.panel__past'), status);
   const checkin = setUpCheckinButton(button('.panel__checkin'), status);
   // These draw from the weather, so they show only once it's there.
-  const withWeather = [checkin, postcard, quips, drift, maze, past];
+  const withWeather = [checkin, postcard, quips, frog, drift, maze, past];
 
   return {
     show(point, forecast) {

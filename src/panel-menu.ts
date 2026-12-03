@@ -11,6 +11,9 @@
 // "‹ Back" first: the menu stays short, so it fits a phone's sheet without
 // moving it. Closing goes back to the main list. (Those two buttons have
 // data-menu-nav: pressing them doesn't close.)
+//
+// Where there's no room below ⋯ (a phone on its side, the sheet's header
+// low on the screen, or the longer December menu), it opens above ⋯.
 
 export interface PanelMenu {
   close(): void;
@@ -30,8 +33,23 @@ export function setUpPanelMenu(
   function showGames(on: boolean) {
     main.hidden = on;
     games.hidden = !on;
+    place();
     (on ? backButton : gamesButton).focus();
   }
+
+  /** Below ⋯, or above it when it would run off the bottom and fits there. */
+  function place() {
+    if (!isOpen()) return;
+    menu.classList.remove('panel__menu--up');
+    const below = menu.getBoundingClientRect();
+    if (below.bottom <= window.innerHeight) return;
+    const room = button.getBoundingClientRect().top;
+    if (room > below.height) menu.classList.add('panel__menu--up');
+  }
+  // The sheet may still be moving as the menu opens (a collapsed one
+  // rises), and a phone may turn: placed again once it's settled.
+  menu.closest('#panel')?.addEventListener('transitionend', place);
+  window.addEventListener('resize', place);
   gamesButton.addEventListener('click', () => showGames(true));
   backButton.addEventListener('click', () => showGames(false));
 
@@ -39,6 +57,7 @@ export function setUpPanelMenu(
     // E.g. a collapsed phone sheet expands, so the menu has room to show.
     onOpen();
     menu.hidden = false;
+    place();
     button.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', closeIfOutside, true);
   }

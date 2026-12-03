@@ -26,6 +26,7 @@ const MAIN_ITEMS = {
   excuse: '.panel__excuse',
   'small talk': '.panel__small-talk',
   haiku: '.panel__haiku',
+  frog: '.panel__frog',
   games: '.panel__games',
   'a past day': '.panel__past',
   'start here': '.panel__start',
@@ -59,13 +60,19 @@ test.describe('⋯ menu', () => {
       await expect(menu(page)).toBeVisible();
       await snapshot(page, testInfo, 'menu open');
 
-      // Every action, on screen, below ⋯, big enough to tap.
+      // Every action, on screen, below ⋯ (above it where there's no room
+      // below: a phone on its side), big enough to tap.
       const boxes = await visibleBoxes(page, MAIN_ITEMS);
       expect(boxes.map((b) => b.name)).toEqual(Object.keys(MAIN_ITEMS));
       expect(offScreen(page, boxes)).toEqual([]);
       const more = (await moreButton(page).boundingBox())!;
+      const up = await menu(page).evaluate((element) =>
+        element.classList.contains('panel__menu--up'),
+      );
+      expect(up).toBe(page.viewportSize()!.height < 480);
       for (const box of boxes) {
-        expect(box.y).toBeGreaterThanOrEqual(more.y + more.height - 4);
+        if (up) expect(box.y + box.height).toBeLessThanOrEqual(more.y + 4);
+        else expect(box.y).toBeGreaterThanOrEqual(more.y + more.height - 4);
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.width).toBeGreaterThanOrEqual(44);
       }
@@ -92,7 +99,7 @@ test.describe('⋯ menu', () => {
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeVisible();
     // The main list, in order, up to Games…
-    for (const selector of Object.values(MAIN_ITEMS).slice(0, 7)) {
+    for (const selector of Object.values(MAIN_ITEMS).slice(0, 8)) {
       await page.keyboard.press('Tab');
       await expect(page.locator(selector)).toBeFocused();
     }
@@ -123,7 +130,7 @@ test.describe('⋯ menu', () => {
     // An action from the keyboard (Start here, the last item): the menu
     // closes, focus back on ⋯.
     await page.keyboard.press('Enter');
-    for (let i = 0; i < 9; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 10; i++) await page.keyboard.press('Tab');
     await expect(page.locator('.panel__start')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeHidden();

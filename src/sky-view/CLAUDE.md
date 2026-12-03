@@ -42,6 +42,13 @@ Notes for this folder. The root file's rules still apply.
   Android's deviceorientationabsolute, iPhone's webkitCompassHeading) to a
   rotation; sky ↔ screen (long side ~60°; the page's own rotation
   counted). Readings are eased (a quarter each) against jitter.
+- Both compasses read from **magnetic** north (found on the owner's
+  iPhone, 2026-12-03: the app matched the Compass app with "True North"
+  off). `declination.ts` turns them to true north: NOAA's World Magnetic
+  Model 2025 (public domain, degree 12, no requests), worked out once per
+  opening for the place shown (~11° in southern Finland, ~5° in Oslo).
+  Valid to late 2029: swap in WMM2030's coefficients then. The tests'
+  fake readings are magnetic too (`point()` subtracts Oslo's).
 - iPhone asks for the motion sensors only in the tap: `askForMotion()` in
   `sky-view.ts` runs before the camera module loads. Compasses can be
   5–20° off: "☀️ Line up" + a tap on the real sun (or moon) turns the

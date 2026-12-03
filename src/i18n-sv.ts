@@ -74,6 +74,12 @@ export const SWEDISH: Record<string, string> = {
   Dark: 'Mörkt',
   "Automatic follows your device's setting.": 'Automatiskt följer enhetens inställning.',
   'Remove start place': 'Ta bort startplatsen',
+  'Opens to': 'Öppnas med',
+  'Quick view': 'Snabbvy',
+  Map: 'Karta',
+  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
+    'Snabbvyn visar startplatsens väder på en skärm. Automatiskt: snabbvyn från ikonen på hemskärmen, kartan i en webbläsare. En länk till en plats öppnar alltid kartan.',
+  'Open Quick view': 'Öppna snabbvyn',
   'The app opens at {place}.': 'Appen öppnas vid {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
     'Appen öppnas vid världskartan. Du ändrar det genom att öppna en plats och välja Starta här i dess ⋯-meny.',

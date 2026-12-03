@@ -75,6 +75,12 @@ export const NORWEGIAN: Record<string, string> = {
   Dark: 'Mørkt',
   "Automatic follows your device's setting.": 'Automatisk følger innstillingen på enheten.',
   'Remove start place': 'Fjern startstedet',
+  'Opens to': 'Åpnes med',
+  'Quick view': 'Hurtigvisning',
+  Map: 'Kart',
+  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
+    'Hurtigvisningen viser været på startstedet på én skjerm. Automatisk: hurtigvisningen fra ikonet på hjemskjermen, kartet i en nettleser. En lenke til et sted åpner alltid kartet.',
+  'Open Quick view': 'Åpne hurtigvisningen',
   'The app opens at {place}.': 'Appen åpnes ved {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
     'Appen åpnes ved verdenskartet. Du endrer det ved å åpne et sted og velge Start her i ⋯-menyen.',

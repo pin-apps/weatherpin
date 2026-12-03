@@ -105,6 +105,7 @@ test.describe('saved data', () => {
         'skin',
         'language',
         'start-place',
+        'opens-to',
         'journey',
         'quiz',
         'balloon',

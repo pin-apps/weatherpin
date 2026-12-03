@@ -200,6 +200,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- ⚡ Quick view (`#homescreen`): the start place's weather on one screen, from the home screen icon (Settings → Opens to: Automatic, Quick view, Map); links always open the map
 - 📷 Sky viewer, step 2: the camera view: the sky drawn over the camera picture by the compass (sun path, sun, moon, stars, 26 constellations, aurora), line up with the sun
 - 🎈 Balloon card's grab handle: lower it to the title bar to see the whole flight
 - 🌏 The south of the world above the phone sheet (room to pan below the map's edge); using the map lowers the sheet

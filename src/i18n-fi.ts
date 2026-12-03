@@ -76,6 +76,12 @@ export const FINNISH: Record<string, string> = {
   Dark: 'Tumma',
   "Automatic follows your device's setting.": 'Automaattinen seuraa laitteesi asetusta.',
   'Remove start place': 'Poista aloituspaikka',
+  'Opens to': 'Avautuu',
+  'Quick view': 'Pikanäkymä',
+  Map: 'Kartta',
+  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
+    'Pikanäkymä näyttää aloituspaikan sään yhdellä näytöllä. Automaattinen: pikanäkymä kotivalikon kuvakkeesta, kartta selaimessa. Linkki paikkaan avaa aina kartan.',
+  'Open Quick view': 'Avaa pikanäkymä',
   'The app opens at {place}.': 'Sovellus avautuu tähän paikkaan: {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
     'Sovellus avautuu maailmankarttaan. Voit vaihtaa sen avaamalla paikan ja valitsemalla sen ⋯-valikosta Aloita tästä.',

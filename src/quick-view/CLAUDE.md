@@ -1,0 +1,31 @@
+# src/quick-view/
+
+Notes for this folder. The root file's rules still apply.
+
+- Quick view (2026-12-03, the owner's idea): the start place's weather on
+  one calm screen, for a quick look. A main feature: the calm look (the
+  panel's colours, thin boxes, small grey titles, one accent).
+- When it opens (`src/opens-to.ts`, start-up code: keep it tiny):
+  `#homescreen` (the same in every language; "home screen", not the
+  user's home: the start place can be anywhere), or opening with no
+  address when Settings → Opens to says so: Automatic (the default) =
+  from the home screen icon (`runsInstalled()`: Safari's
+  `navigator.standalone`, `display-mode: standalone`), Quick view =
+  always, Map = never. A link to a place (`#at=…`) and other addresses
+  always win. No start place: the map as before (Settings hides the
+  choice). Saved as `nordic-weather:opens-to` `{ version: 1, value }`
+  (in About's privacy text and the backup).
+- A full-screen `<dialog>` over the normal app, which loads the start
+  place underneath as usual: no requests of its own. `main.ts` hands it
+  the forecast and warnings (also on refreshes) and the panel's own
+  pieces (`hourStrip`, `renderWarnings`, `nowcast`): importing them here
+  would split them out of the start-up chunk into a shared one, +1.5 KB
+  start-up (measured). "Open the map" or Escape closes it to the map,
+  the address then the place's `#at=…`. ⚙ opens Settings over it, which
+  has "Open Quick view" too.
+- Shows: the place, "Start place · Updated 14:05", the weather now (big
+  temperature, feels like, today's high and low), the warnings line
+  (always: boxes or why there's none, as in the panel), the nowcast line
+  when there is one, 6 hours, the next 3 days, "Open the map".
+- Texts in `texts.ts` (loaded with the view); Settings' in the language
+  files. Tested in `tests/quick-view.spec.ts`.

@@ -235,7 +235,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   menu of the place's actions (Share this place, Start here): a
   disclosure of plain buttons; closes on Escape (not the panel), outside
   clicks, after an action and on another place; opens a collapsed sheet;
-  opens above ⋯ where there's no room below (a phone on its side).
+  opens above ⋯ where there's no room below (a phone on its side), and
+  raises the sheet to tall where neither fits (a small phone).
   "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift, weather maze; "‹ Back"
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
@@ -247,6 +248,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   weather lore (a frog in a jar, up its ladder for fair weather) from the
   pressure trend and the damp, held up against the forecast; a card like
   the haiku's, no requests: see `src/frog/CLAUDE.md`
+- `src/snail-button.ts` + `src/snail/` — "🐌 Ask the snail" in the ⋯ menu
+  (after the frog; a user's request): the Finnish rhyme "Etana, etana,
+  näytä sarves, huomenna on pouta"; "Say the rhyme" and the snail shows
+  its horns (or not) by tomorrow's chance of rain, no requests: see
+  `src/snail/CLAUDE.md`
 - `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section):
   the sky over the place as a dome (sun path, sunrise/sunset directions,
   the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
@@ -336,7 +342,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

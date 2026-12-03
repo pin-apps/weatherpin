@@ -13,7 +13,8 @@
 // data-menu-nav: pressing them doesn't close.)
 //
 // Where there's no room below ⋯ (a phone on its side, the sheet's header
-// low on the screen, or the longer December menu), it opens above ⋯.
+// low on the screen, or the longer December menu), it opens above ⋯; with
+// room on neither side (a small phone), the sheet rises to tall.
 
 export interface PanelMenu {
   close(): void;
@@ -22,7 +23,7 @@ export interface PanelMenu {
 export function setUpPanelMenu(
   button: HTMLButtonElement,
   menu: HTMLElement,
-  { onOpen }: { onOpen(): void },
+  { onOpen, onNoRoom }: { onOpen(): void; onNoRoom(): void },
 ): PanelMenu {
   const isOpen = () => !menu.hidden;
   const main = menu.querySelector<HTMLElement>('.panel__menu-main')!;
@@ -45,6 +46,8 @@ export function setUpPanelMenu(
     if (below.bottom <= window.innerHeight) return;
     const room = button.getBoundingClientRect().top;
     if (room > below.height) menu.classList.add('panel__menu--up');
+    // Placed again once the sheet has risen (transitionend).
+    else onNoRoom();
   }
   // The sheet may still be moving as the menu opens (a collapsed one
   // rises), and a phone may turn: placed again once it's settled.

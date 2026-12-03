@@ -13,6 +13,7 @@ import {
   snapshot,
   test,
   visibleBoxes,
+  waitUntilStill,
 } from './helpers';
 
 const moreButton = (page: Page) => page.getByRole('button', { name: 'More actions' });
@@ -27,6 +28,7 @@ const MAIN_ITEMS = {
   'small talk': '.panel__small-talk',
   haiku: '.panel__haiku',
   frog: '.panel__frog',
+  snail: '.panel__snail',
   games: '.panel__games',
   'a past day': '.panel__past',
   'start here': '.panel__start',
@@ -62,6 +64,11 @@ test.describe('⋯ menu', () => {
 
       // Every action, on screen, below ⋯ (above it where there's no room
       // below: a phone on its side), big enough to tap.
+      // (A small phone's sheet rises to tall to make room: wait for it.)
+      await expect
+        .poll(async () => offScreen(page, await visibleBoxes(page, MAIN_ITEMS)))
+        .toEqual([]);
+      await waitUntilStill(page.locator('#panel'));
       const boxes = await visibleBoxes(page, MAIN_ITEMS);
       expect(boxes.map((b) => b.name)).toEqual(Object.keys(MAIN_ITEMS));
       expect(offScreen(page, boxes)).toEqual([]);
@@ -99,7 +106,7 @@ test.describe('⋯ menu', () => {
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeVisible();
     // The main list, in order, up to Games…
-    for (const selector of Object.values(MAIN_ITEMS).slice(0, 8)) {
+    for (const selector of Object.values(MAIN_ITEMS).slice(0, 9)) {
       await page.keyboard.press('Tab');
       await expect(page.locator(selector)).toBeFocused();
     }
@@ -130,7 +137,7 @@ test.describe('⋯ menu', () => {
     // An action from the keyboard (Start here, the last item): the menu
     // closes, focus back on ⋯.
     await page.keyboard.press('Enter');
-    for (let i = 0; i < 10; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 11; i++) await page.keyboard.press('Tab');
     await expect(page.locator('.panel__start')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeHidden();
@@ -178,6 +185,22 @@ test.describe('⋯ menu', () => {
   });
 
   test(
+    "December's longer menu (the advent calendar too) fits on screen",
+    { tag: '@layout' },
+    async ({ page }) => {
+      await page.clock.setSystemTime(new Date(2026, 11, 3, 12, 0));
+      await openApp(page);
+      await pickPoint(page);
+      await expect(page.locator('.current__temp')).toBeVisible();
+      await moreButton(page).click();
+      const items = { ...MAIN_ITEMS, advent: '.panel__advent' };
+      await expect(page.locator('.panel__advent')).toBeVisible();
+      await expect.poll(async () => offScreen(page, await visibleBoxes(page, items))).toEqual([]);
+      expect(await visibleBoxes(page, items)).toHaveLength(Object.keys(items).length);
+    },
+  );
+
+  test(
     'on a collapsed phone sheet, opens the sheet first',
     { tag: '@layout' },
     async ({ page }) => {
@@ -191,8 +214,9 @@ test.describe('⋯ menu', () => {
       await moreButton(page).click();
       await expect(handle).toHaveAttribute('aria-expanded', 'true');
       await expect(menu(page)).toBeVisible();
-      const boxes = await visibleBoxes(page, MAIN_ITEMS);
-      expect(offScreen(page, boxes)).toEqual([]);
+      await expect
+        .poll(async () => offScreen(page, await visibleBoxes(page, MAIN_ITEMS)))
+        .toEqual([]);
     },
   );
 });

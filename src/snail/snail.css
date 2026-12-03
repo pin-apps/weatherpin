@@ -1,0 +1,136 @@
+/* "🐌 Ask the snail" (snail-card.ts): a fun card, so in the bold fun look
+   (fun.css), inside the quip card's frame (style.css .quip). */
+@import '../fun.css';
+
+.snail__top {
+  display: flex;
+  /* Clear of × (44 px to tap, reaching 8 px below the title). */
+  margin-top: 12px;
+  gap: 16px;
+  align-items: center;
+}
+
+.snail__ask {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.snail__rhyme {
+  margin: 0;
+  font-style: italic;
+}
+
+.snail .fun-result {
+  margin: 0;
+}
+
+/* A phrase, not a number: smaller than a score, still the big accent. */
+.snail .fun-result__value {
+  font-size: 1.5rem;
+}
+
+.snail .snail__what {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* The snail: a body along the ground, the shell on its back and two horns
+   at its head that grow out of it when it answers. */
+.snail__art {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 80px;
+}
+
+.snail__body {
+  position: absolute;
+  left: 4px;
+  right: 0;
+  bottom: 4px;
+  height: 18px;
+  border-radius: 6px 18px 4px 4px;
+  background: #c9a66b;
+}
+
+.snail__shell {
+  position: absolute;
+  left: 8px;
+  bottom: 14px;
+  width: 54px;
+  height: 54px;
+  border: 5px solid #8a5a2b;
+  border-radius: 50%;
+  /* A spiral, near enough: rings round a point off the centre. */
+  background: repeating-radial-gradient(circle at 58% 55%, #d9a25f 0 5px, #8a5a2b 5px 8px);
+}
+
+.snail__horn {
+  position: absolute;
+  bottom: 20px;
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: #b08850;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* An eye at the tip of each horn. */
+.snail__horn::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3a2a1a;
+}
+
+.snail__horn--back {
+  right: 14px;
+  rotate: -12deg;
+}
+
+.snail__horn--front {
+  right: 4px;
+  rotate: 18deg;
+}
+
+.snail__art--both .snail__horn,
+.snail__art--one .snail__horn--front {
+  transform: scaleY(1);
+}
+
+/* In its shell: the body pulled in. */
+.snail__art--none .snail__body {
+  right: 30px;
+  transition: right 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snail__horn,
+  .snail__art--none .snail__body {
+    transition: none;
+  }
+}
+
+.snail__forecast {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+
+.snail__lore {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

@@ -27,6 +27,8 @@ export interface Sheet {
   settle(): void;
   /** Down to the bar while the map is being used (phones only). */
   collapse(): void;
+  /** Up to tall, e.g. for a menu with no room on a small phone. */
+  raise(): void;
 }
 
 type Height = 'collapsed' | 'half' | 'tall';
@@ -108,6 +110,9 @@ export function setUpSheet(
     },
     // As the big map apps do: using the map makes room for it; a tap on the
     // bar (or a swipe up) brings the weather back.
+    raise: () => {
+      if (MOBILE_QUERY.matches && !panel.hidden && height !== 'tall') setHeight('tall');
+    },
     collapse: () => {
       if (MOBILE_QUERY.matches && !panel.hidden && height !== 'collapsed') {
         setHeight('collapsed');

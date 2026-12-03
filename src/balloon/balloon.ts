@@ -104,7 +104,12 @@ export function openBalloon(newHost: BalloonHost, target: PickedPoint | string):
   } else {
     showLaunch(target);
   }
-  if (!newHost.dialog.open) newHost.dialog.show();
+  if (!newHost.dialog.open) {
+    newHost.dialog.show();
+    // show() focuses the first button, the grab handle, and Safari then
+    // rings it as if from the keyboard: focus what setBody chose instead.
+    bodyFocus?.focus({ preventScroll: true });
+  }
 }
 
 function setUp(newHost: BalloonHost) {
@@ -776,12 +781,14 @@ function setTitle(text: string) {
   host!.dialog.querySelector('.balloon__title')!.textContent = text;
 }
 
+/** What the card's current screen focuses (again once the card shows). */
+let bodyFocus: HTMLElement | undefined;
+
 function setBody(children: Node[], focus?: HTMLElement) {
   const body = host!.dialog.querySelector<HTMLElement>('.quiz__body')!;
   body.replaceChildren(...children);
-  (focus ?? body.querySelector<HTMLElement>('button') ?? host!.dialog).focus({
-    preventScroll: true,
-  });
+  bodyFocus = focus ?? body.querySelector<HTMLElement>('button') ?? host!.dialog;
+  bodyFocus.focus({ preventScroll: true });
 }
 
 /** Buttons side by side, as on the quiz card (wrapping on narrow phones). */

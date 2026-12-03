@@ -121,6 +121,90 @@ const TEXTS = {
     sv: 'Himlen över {place} {date}: solens bana, solen och månen kl. {time}',
     nb: 'Himmelen over {place} {date}: solens bane, sola og månen kl. {time}',
   },
+  camera: {
+    en: '📷 Camera',
+    fi: '📷 Kamera',
+    sv: '📷 Kamera',
+    nb: '📷 Kamera',
+  },
+  cameraTitle: {
+    en: 'The sky through the camera',
+    fi: 'Taivas kameran läpi',
+    sv: 'Himlen genom kameran',
+    nb: 'Himmelen gjennom kameraet',
+  },
+  back: {
+    en: '‹ Back',
+    fi: '‹ Takaisin',
+    sv: '‹ Tillbaka',
+    nb: '‹ Tilbake',
+  },
+  lineUp: {
+    en: '☀️ Line up',
+    fi: '☀️ Kohdista',
+    sv: '☀️ Rikta in',
+    nb: '☀️ Rett inn',
+  },
+  pointUp: {
+    en: 'Point the phone at the sky. If the drawing drifts, move the phone in a figure 8.',
+    fi: 'Osoita puhelimella taivaalle. Jos piirros harhailee, liikuta puhelinta kahdeksikon muotoisesti.',
+    sv: 'Rikta telefonen mot himlen. Om ritningen glider, rör telefonen i en åtta.',
+    nb: 'Pek telefonen mot himmelen. Hvis tegningen glir, beveg telefonen i et åttetall.',
+  },
+  facing: {
+    en: 'Facing {direction}, {height} up',
+    fi: 'Suunta {direction}, {height} ylöspäin',
+    sv: 'Riktning {direction}, {height} uppåt',
+    nb: 'Retning {direction}, {height} opp',
+  },
+  tapSun: {
+    en: 'Tap the sun where you see it (never look straight at it).',
+    fi: 'Napauta aurinkoa siitä, missä näet sen (älä katso suoraan siihen).',
+    sv: 'Tryck på solen där du ser den (titta aldrig rakt på den).',
+    nb: 'Trykk på sola der du ser den (se aldri rett på den).',
+  },
+  tapMoon: {
+    en: 'Tap the moon where you see it.',
+    fi: 'Napauta kuuta siitä, missä näet sen.',
+    sv: 'Tryck på månen där du ser den.',
+    nb: 'Trykk på månen der du ser den.',
+  },
+  noBody: {
+    en: 'Lining up needs the sun or the moon in the sky.',
+    fi: 'Kohdistus tarvitsee taivaalle auringon tai kuun.',
+    sv: 'För att rikta in behövs solen eller månen på himlen.',
+    nb: 'For å rette inn trengs sola eller månen på himmelen.',
+  },
+  linedUp: {
+    en: 'Lined up: the drawing follows what you tapped.',
+    fi: 'Kohdistettu: piirros seuraa napauttamaasi kohtaa.',
+    sv: 'Inriktad: ritningen följer det du tryckte på.',
+    nb: 'Rettet inn: tegningen følger det du trykket på.',
+  },
+  noCompass: {
+    en: 'No compass found on this device: the dome (‹ Back) shows the same sky.',
+    fi: 'Laitteesta ei löytynyt kompassia: kupu (‹ Takaisin) näyttää saman taivaan.',
+    sv: 'Ingen kompass hittades på enheten: kupolen (‹ Tillbaka) visar samma himmel.',
+    nb: 'Fant ikke noe kompass på enheten: kuppelen (‹ Tilbake) viser samme himmel.',
+  },
+  cameraNote: {
+    en: 'The camera picture stays on your phone: nothing is saved or sent. A phone’s compass can be 5–20° off.',
+    fi: 'Kameran kuva pysyy puhelimessasi: mitään ei tallenneta eikä lähetetä. Puhelimen kompassi voi heittää 5–20°.',
+    sv: 'Kamerabilden stannar i din telefon: inget sparas eller skickas. En telefons kompass kan visa 5–20° fel.',
+    nb: 'Kamerabildet blir på telefonen din: ingenting lagres eller sendes. Et telefonkompass kan ta 5–20° feil.',
+  },
+  sun: {
+    en: 'Sun',
+    fi: 'Aurinko',
+    sv: 'Solen',
+    nb: 'Sola',
+  },
+  moon: {
+    en: 'Moon',
+    fi: 'Kuu',
+    sv: 'Månen',
+    nb: 'Månen',
+  },
   // The rim's letters: north, east, south, west.
   compass: {
     en: 'N E S W',
@@ -165,6 +249,19 @@ const WHERE: Record<Language, string[]> = {
   ],
   nb: ['i nord', 'i nordøst', 'i øst', 'i sørøst', 'i sør', 'i sørvest', 'i vest', 'i nordvest'],
 };
+
+// The way the camera faces, 8 directions, as a word on its own.
+const FACING: Record<Language, string[]> = {
+  en: ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'],
+  fi: ['pohjoinen', 'koillinen', 'itä', 'kaakko', 'etelä', 'lounas', 'länsi', 'luode'],
+  sv: ['norr', 'nordost', 'öster', 'sydost', 'söder', 'sydväst', 'väster', 'nordväst'],
+  nb: ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'],
+};
+
+/** "southwest" for a compass direction in degrees. */
+export function facing(azimuth: number): string {
+  return FACING[currentLanguage()][Math.round((((azimuth % 360) + 360) % 360) / 45) % 8];
+}
 
 export type TextName = keyof typeof TEXTS;
 

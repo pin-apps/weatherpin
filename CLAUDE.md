@@ -253,7 +253,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   näytä sarves, huomenna on pouta"; "Say the rhyme" and the snail shows
   its horns (or not) by tomorrow's chance of rain, no requests: see
   `src/snail/CLAUDE.md`
-- `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section):
+- `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section; "📷 Camera" in it on phones: the sky over the camera picture, with stars and constellations):
   the sky over the place as a dome (sun path, sunrise/sunset directions,
   the sun and moon at a chosen time, today/midsummer/midwinter), loaded on
   demand, no requests: see `src/sky-view/CLAUDE.md`

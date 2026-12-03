@@ -49,12 +49,20 @@ export function skyPlace(hourAngle: number, latitude: number, declination: numbe
   return { altitude: Math.asin(Math.max(-1, Math.min(1, sine))) / RAD, azimuth: azimuth % 360 };
 }
 
+/** Sidereal time at Greenwich in degrees: how the sky has turned. */
+export function siderealDegrees(utcMs: number): number {
+  const n = utcMs / DAY_MS + 2440587.5 - 2451545.0;
+  return (((18.697374558 + 24.06570982441908 * n) % 24) + 24) * 15;
+}
+
 /** The sun's height and direction for a place and moment. */
 export function sunPlace(lat: number, lng: number, utcMs: number): SkyPlace {
-  const { declination, rightAscension, n } = sunPosition(utcMs);
-  // Sidereal time at Greenwich, in degrees.
-  const siderealTime = (((18.697374558 + 24.06570982441908 * n) % 24) + 24) * 15;
-  return skyPlace((siderealTime + lng - rightAscension) * RAD, lat * RAD, declination * RAD);
+  const { declination, rightAscension } = sunPosition(utcMs);
+  return skyPlace(
+    (siderealDegrees(utcMs) + lng - rightAscension) * RAD,
+    lat * RAD,
+    declination * RAD,
+  );
 }
 
 /** The sun's height above the horizon in degrees (negative below it). */

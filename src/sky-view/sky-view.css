@@ -123,3 +123,115 @@
     margin: 0;
   }
 }
+
+/* "📷 Camera": the step 2 entry, a solid button (a fun screen). */
+.sky-view__camera {
+  margin: 4px 0 8px;
+}
+
+.sky-view__camera[hidden] {
+  display: none;
+}
+
+/* The camera view (camera.ts): the whole screen, the picture filling it,
+   the sky drawn over it. Text sits on dark boxes: it must read on any sky. */
+.sky-camera {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.sky-camera--no-picture {
+  background: #0b1020;
+}
+
+.sky-camera__video,
+.sky-camera__overlay,
+.sky-camera__labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-camera__video {
+  object-fit: cover;
+}
+
+.sky-camera--no-picture .sky-camera__video {
+  display: none;
+}
+
+.sky-camera__labels {
+  pointer-events: none;
+}
+
+.sky-camera__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 2px #000;
+}
+
+.sky-camera__compass {
+  font-size: 1.125rem;
+}
+
+.sky-camera__figure {
+  color: #c4dcff;
+  font-weight: 600;
+}
+
+.sky-camera__bar {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sky-camera__bar .button {
+  border-color: rgb(255 255 255 / 70%);
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+}
+
+.sky-camera__bottom {
+  position: absolute;
+  right: 12px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sky-camera__status,
+.sky-camera__note {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 65%);
+  text-align: center;
+}
+
+.sky-camera__status {
+  font-weight: 600;
+}
+
+.sky-camera__note {
+  font-size: 0.8125rem;
+}

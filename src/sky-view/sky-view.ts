@@ -54,6 +54,22 @@ interface State {
 }
 
 let parts: ReturnType<typeof build> | undefined;
+/** Closes the camera view while it's open. */
+let closeCamera: (() => void) | undefined;
+
+/** iPhone: the motion sensors' permission, asked in the tap; elsewhere yes. */
+function askForMotion(): Promise<boolean> {
+  // (Not there at all on some browsers, and outside secure pages.)
+  if (typeof DeviceOrientationEvent === 'undefined') return Promise.resolve(false);
+  const ask = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> })
+    .requestPermission;
+  if (typeof ask !== 'function') return Promise.resolve(true);
+  return ask.call(DeviceOrientationEvent).then(
+    (answer) => answer === 'granted',
+    () => false,
+  );
+}
+
 let state: State | undefined;
 
 function build() {
@@ -69,6 +85,8 @@ function build() {
   close.append(el('span', undefined, '×'));
   close.firstElementChild!.setAttribute('aria-hidden', 'true');
   close.addEventListener('click', () => dialog.close());
+  // Closing the viewer closes the camera too (and stops it).
+  dialog.addEventListener('close', () => closeCamera?.());
   const header = el('header', 'about__header');
   header.append(title, close);
 
@@ -103,6 +121,31 @@ function build() {
   const clock = el('output', 'sky-view__clock');
   timeLabel.append(`${s('time')} `, clock);
 
+  // The camera view (camera.ts, loaded on the first press): on phones and
+  // tablets, which have a compass and a back camera.
+  const camera = el('button', 'button fun-primary sky-view__camera', s('camera'));
+  camera.type = 'button';
+  camera.hidden = !window.matchMedia('(pointer: coarse)').matches;
+  const cameraStatus = el('span', 'sky-view__camera-status');
+  cameraStatus.setAttribute('role', 'status');
+  camera.addEventListener('click', () => {
+    if (!state) return;
+    const motion = askForMotion();
+    cameraStatus.textContent = '';
+    const { point, aurora } = state;
+    const fallback = state.forecast.utc_offset_seconds * 1000;
+    const day = placeDay(state.forecast.daily.time[0], state.forecast.timezone, fallback);
+    import('./camera').then(
+      ({ openCamera }) => {
+        closeCamera = openCamera(content, { point, day, aurora }, motion, () => {
+          closeCamera = undefined;
+          camera.focus();
+        });
+      },
+      () => (cameraStatus.textContent = t("Couldn't open it. Check your connection.")),
+    );
+  });
+
   const result = el('div', 'sky-view__result');
   const riseSet = el('p', 'sky-view__rise-set');
   const moon = el('p', 'sky-view__moon');
@@ -110,7 +153,7 @@ function build() {
   const note = el('p', 'sky-view__note', s('howToRead'));
 
   const side = el('div', 'sky-view__side');
-  side.append(days, timeLabel, slider, result, riseSet, moon, aurora, note);
+  side.append(days, timeLabel, slider, camera, cameraStatus, result, riseSet, moon, aurora, note);
   const main = el('div', 'sky-view__main');
   main.append(canvas, side);
   const content = el('div', 'sky-view__content');

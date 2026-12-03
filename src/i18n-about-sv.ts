@@ -34,6 +34,8 @@ export const SWEDISH_ABOUT: Record<string, string> = {
     '<strong>Vädret en tidigare dag:</strong> ERA5 från Copernicus klimattjänst, via <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
   'html:sources-aurora':
     '<strong>Norrsken:</strong> <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA Space Weather Prediction Center</a> (OVATION-modellen, public domain)',
+  'html:sources-stars':
+    '<strong>Stjärnor och stjärnbilder</strong> (himmelsvyns kamera): data från d3-celestial, © 2015 Olaf Frohn (BSD-licens); solens, månens och stjärnornas lägen beräknas i appen.',
   'html:sources-edm':
     '<strong>Atmosfärskorrektion (EDM):</strong> beräknas i appen med formeln som Leica Geosystems publicerar i sina manualer för totalstationer (t.ex. TS13:s bruksanvisning, Technical Data → Formulas; synlig röd laser, 658 nm), från prognosens temperatur, lufttryck vid marken och luftfuktighet. 0 ppm = 1013,25 hPa, 12 °C, 60 % luftfuktighet. Andra fabrikat och lasrar använder något annorlunda formler, oftast inom några ppm.',
   'html:sources-elevation':
@@ -58,6 +60,8 @@ export const SWEDISH_ABOUT: Record<string, string> = {
     'För att visa vädret skickas koordinaterna för den plats du väljer till vädertjänsterna ovan, och för en plats du trycker på även till OpenStreetMaps Nominatim, för dess namn. För Vädret en viss dag skickas även dagen du väljer till Open-Meteo, och den sparas inte. Som för alla webbplatser ser de, liksom karttjänsten och Cloudflare (webbplatsens värdtjänst), din IP-adress.',
   'html:privacy-location':
     'Din position används bara när du trycker på Min position. Den sparas bara om du gör platsen till din startplats, och med dess väder (ovan), avrundad till ungefär 1 km. När du trycker på 📍 Jag var här frågas den en gång till, och bara rutan på 1 km där du var sparas på den här enheten, med vilken sorts väder det var. Poängen för På plats bygger på hedersord: appen kontrollerar inte om en position är äkta.',
+  'html:privacy-camera':
+    'Himmelsvyns 📷 Kamera visar kamerans bild med himlen ritad ovanpå, med hjälp av telefonens kompass och lutning. Bilden stannar på din enhet: den sparas eller skickas aldrig någonstans.',
   'html:privacy-address':
     'Sidans adress visar platsen du tittar på (avrundad till ungefär 1 km), så att den kan sparas som bokmärke eller delas. Den stannar i din webbläsare om du inte delar länken.',
   'html:fun-disclaimer':

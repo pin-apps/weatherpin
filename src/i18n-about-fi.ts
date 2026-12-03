@@ -34,6 +34,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     '<strong>Sää menneenä päivänä:</strong> ERA5, Copernicuksen ilmastonmuutospalvelu, <a href="https://open-meteo.com/">Open-Meteo.comin</a> kautta (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
   'html:sources-aurora':
     '<strong>Revontulet:</strong> <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA Space Weather Prediction Center</a> (OVATION-malli, public domain)',
+  'html:sources-stars':
+    '<strong>Tähdet ja tähtikuviot</strong> (taivasnäkymän kamera): d3-celestial-aineisto, © 2015 Olaf Frohn (BSD-lisenssi); auringon, kuun ja tähtien paikat lasketaan sovelluksessa.',
   'html:sources-edm':
     '<strong>Ilmakehäkorjaus (EDM):</strong> lasketaan sovelluksessa kaavalla, jonka Leica Geosystems julkaisee takymetriensä käyttöohjeissa (esim. TS13:n käyttöohje, Technical Data → Formulas; näkyvä punainen laser, 658 nm), ennusteen lämpötilasta, maanpinnan ilmanpaineesta ja ilmankosteudesta. 0 ppm = 1013,25 hPa, 12 °C, 60 % kosteus. Muiden valmistajien ja laserien kaavat poikkeavat hieman, yleensä enintään muutaman ppm:n.',
   'html:sources-elevation':
@@ -58,6 +60,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     'Sään näyttämiseksi valitsemasi paikan koordinaatit lähetetään yllä mainituille sääpalveluille, ja napautetun paikan nimen hakemiseksi myös OpenStreetMapin Nominatimille. Toiminnossa Sää tiettynä päivänä Open-Meteolle lähetetään myös valitsemasi päivä, eikä sitä tallenneta. Kuten minkä tahansa verkkosivun kohdalla, ne, karttapalvelu ja sivustoa isännöivä Cloudflare näkevät IP-osoitteesi.',
   'html:privacy-location':
     'Sijaintiasi käytetään vain, kun painat Oma sijainti -painiketta. Se tallennetaan vain, jos teet siitä paikasta aloituspaikkasi, sekä sen sään kanssa (yllä), noin 1 km:n tarkkuudella. Kun painat 📍 Olin täällä, sijaintia kysytään vielä kerran, ja tälle laitteelle tallennetaan vain 1 km:n ruutu, jossa olit, sekä sen hetken säätyyppi. Paikan päällä -pisteet ovat kunniasanan varassa: sovellus ei tarkista, onko sijainti oikea.',
+  'html:privacy-camera':
+    'Taivasnäkymän 📷 Kamera näyttää kamerasi kuvan ja piirtää taivaan sen päälle puhelimen kompassin ja kallistuksen avulla. Kuva pysyy laitteellasi: sitä ei koskaan tallenneta eikä lähetetä minnekään.',
   'html:privacy-address':
     'Sivun osoite näyttää katsomasi paikan (noin 1 km:n tarkkuudella), joten sen voi lisätä kirjanmerkkeihin tai jakaa. Se pysyy selaimessasi, ellet jaa linkkiä.',
   'html:fun-disclaimer':

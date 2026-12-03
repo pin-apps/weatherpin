@@ -234,7 +234,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/panel-menu.ts` — the ⋯ button in the panel header (☆ ⋯ ×) and its
   menu of the place's actions (Share this place, Start here): a
   disclosure of plain buttons; closes on Escape (not the panel), outside
-  clicks, after an action and on another place; opens a collapsed sheet.
+  clicks, after an action and on another place; opens a collapsed sheet;
+  opens above ⋯ where there's no room below (a phone on its side).
   "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift, weather maze; "‹ Back"
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests

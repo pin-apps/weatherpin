@@ -928,6 +928,12 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   display: none;
 }
 
+/* No room below ⋯ (panel-menu.ts): above the header instead. */
+.panel__menu--up {
+  top: auto;
+  bottom: calc(100% - 4px);
+}
+
 /* The main list or the fun one (panel-menu.ts): their buttons lay out as
    the menu's own items. */
 .panel__menu-group:not([hidden]) {

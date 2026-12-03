@@ -60,13 +60,19 @@ test.describe('⋯ menu', () => {
       await expect(menu(page)).toBeVisible();
       await snapshot(page, testInfo, 'menu open');
 
-      // Every action, on screen, below ⋯, big enough to tap.
+      // Every action, on screen, below ⋯ (above it where there's no room
+      // below: a phone on its side), big enough to tap.
       const boxes = await visibleBoxes(page, MAIN_ITEMS);
       expect(boxes.map((b) => b.name)).toEqual(Object.keys(MAIN_ITEMS));
       expect(offScreen(page, boxes)).toEqual([]);
       const more = (await moreButton(page).boundingBox())!;
+      const up = await menu(page).evaluate((element) =>
+        element.classList.contains('panel__menu--up'),
+      );
+      expect(up).toBe(page.viewportSize()!.height < 480);
       for (const box of boxes) {
-        expect(box.y).toBeGreaterThanOrEqual(more.y + more.height - 4);
+        if (up) expect(box.y + box.height).toBeLessThanOrEqual(more.y + 4);
+        else expect(box.y).toBeGreaterThanOrEqual(more.y + more.height - 4);
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.width).toBeGreaterThanOrEqual(44);
       }

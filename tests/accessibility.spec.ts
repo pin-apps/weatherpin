@@ -136,6 +136,31 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test('Quick view: the 📍 page before a press, and a favourite page', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'nordic-weather:start-place',
+        JSON.stringify({ version: 1, place: { lat: 60.17, lng: 24.94, name: 'Helsinki' } }),
+      );
+      localStorage.setItem(
+        'nordic-weather:favourites',
+        JSON.stringify({ version: 1, places: [{ name: 'Oslo', lat: 59.91, lng: 10.75 }] }),
+      );
+    });
+    await page.goto('/#homescreen');
+    await expect(page.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
+    await expect(
+      page.getByRole('button', { name: '📍 Show the weather where I am' }),
+    ).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('dialog', { name: 'Oslo' })).toBeVisible();
+    await expect(page.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the weather frog card', async ({ page }) => {
     await page.goto('/#at=59.91,10.75&name=Oslo');
     await expect(page.locator('.current__temp')).toBeVisible();

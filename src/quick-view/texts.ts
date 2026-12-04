@@ -19,6 +19,36 @@ const TEXTS = {
     sv: 'Startplats',
     nb: 'Startsted',
   },
+  here: {
+    en: 'Where you are',
+    fi: 'Missä olet',
+    sv: 'Där du är',
+    nb: 'Der du er',
+  },
+  hereKind: {
+    en: 'Your location',
+    fi: 'Sijaintisi',
+    sv: 'Din plats',
+    nb: 'Din posisjon',
+  },
+  hereButton: {
+    en: 'Weather where I am',
+    fi: 'Sää sijainnissani',
+    sv: 'Vädret där jag är',
+    nb: 'Været der jeg er',
+  },
+  showHere: {
+    en: '📍 Show the weather where I am',
+    fi: '📍 Näytä sää sijainnissani',
+    sv: '📍 Visa vädret där jag är',
+    nb: '📍 Vis været der jeg er',
+  },
+  hereNote: {
+    en: 'Your location is asked for only when you press the button, and not saved.',
+    fi: 'Sijaintiasi kysytään vain, kun painat painiketta, eikä sitä tallenneta.',
+    sv: 'Din plats efterfrågas bara när du trycker på knappen och sparas inte.',
+    nb: 'Posisjonen din spørres om bare når du trykker på knappen, og lagres ikke.',
+  },
   favourite: {
     en: 'Favourite',
     fi: 'Suosikki',

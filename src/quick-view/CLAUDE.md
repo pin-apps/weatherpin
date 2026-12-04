@@ -45,8 +45,16 @@ Notes for this folder. The root file's rules still apply.
   is shown, and once the user has swiped, the next page's too (opening
   costs no more than before); kept 15 min while the app is open. The hour
   strip keeps its own sideways scroll. "Open the map" on a favourite's
-  page loads that place in the app (`onOpenMap`). Planned next: a 📍 page
-  first on the left (current location, only after a press).
+  page loads that place in the app (`onOpenMap`).
+- 📍 page, first on the left (the owner's order: location > start place >
+  favourites; it still opens at the start place): until pressed it shows
+  only "📍 Show the weather where I am" and that the location is asked
+  for only then and not saved (the app's rule: never on load). 📍 in the
+  top row does the same and slides there. The position comes from
+  `geolocation.ts` (handed over by main.ts, its friendly errors shown on
+  the page), rounded to ~1 km; its name from Nominatim (`places/reverse`,
+  one request); kept 15 min in memory so reopening doesn't ask again.
+  Its dot is a ring.
 - Follows light/dark and every colour skin through the colour variables;
   the 1990s skin also gets the typewriter temperature and, in light, a
   navy title bar (`quick-view.css`, tested).

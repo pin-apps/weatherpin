@@ -161,6 +161,38 @@ test.describe('sync between devices', () => {
     await other.page.context().close();
   });
 
+  test('the level chip shows the level synced from another device at once', async ({
+    page,
+  }, testInfo) => {
+    const server = fakeSyncServer();
+    await serve(page, server);
+    // This device: ❄️ Snowflake (120 points, 7 days of use).
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'nordic-weather:journey',
+        JSON.stringify({ points: 640, daysUsed: 8, streak: 8, badges: [], reachedId: 'snowflake' }),
+      ),
+    );
+    await openApp(page);
+    await expect(page.locator('.level-chip__emoji')).toHaveText('❄️');
+    const settings = await turnOn(page);
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    const link = await linkOf(page);
+
+    // A new device: 💧 at first, ❄️ once joined, without reopening.
+    const other = await anotherDevice(page, testInfo);
+    await serve(other.page, server);
+    await openApp(other.page);
+    const chip = other.page.locator('.level-chip__emoji');
+    await expect(chip).not.toHaveText('❄️');
+    const otherSettings = await turnOn(other.page);
+    await otherSettings.getByLabel('Or paste the link from your other device').fill(link);
+    await otherSettings.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(chip).toHaveText('❄️');
+    expect(other.problems).toEqual([]);
+    await other.page.context().close();
+  });
+
   test('a sync link opened in the browser: joins, and leaves the address', async ({
     page,
   }, testInfo) => {

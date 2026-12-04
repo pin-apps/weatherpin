@@ -151,7 +151,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/about.ts` — the About dialog (in `index.html`): sources, licences,
   privacy, "Use at your own risk"; opened from "About" in the map
   credits, the bottom of Settings or `#about`. Keep it free of personal details (no account names, emails or
-  repo links); update it when a data source or what's stored changes
+  repo links); the one address is a role address for privacy questions
+  (owner, 2026-12-04; forwarded like security@), put together by
+  `about.ts` when About opens. Never write it plainly anywhere in this
+  public repo (code, tests, docs, commits, PRs): it's kept reversed, so
+  it's in neither the HTML nor the bundle; update it when a data source or what's stored changes
 - `src/place-link.ts` — the address follows the place shown
   (`#at=60.17,24.94&name=Helsinki`, rounded to ~1 km); reading a place
   from a link

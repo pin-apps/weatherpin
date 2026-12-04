@@ -677,8 +677,14 @@
         <!-- The address is put together by about.ts when About opens, so
              it isn't in the page's HTML for address-harvesting bots. -->
         <p class="about__contact">
-          <span data-i18n>Questions about your data, or a request to delete it:</span>
+          <span data-i18n>Questions about privacy:</span>
           <a class="about__privacy-email"></a>
+        </p>
+        <!-- No accounts: nobody can tell whose data is whose, so it's
+             deleted where it is, by the user. -->
+        <p class="about__contact" data-i18n>
+          We can't tell whose data is whose, so only you can delete yours: Clear saved data in
+          Settings, and Delete synced data if you use sync.
         </p>
         <h3 data-i18n>Use at your own risk</h3>
         <ul class="about__list">

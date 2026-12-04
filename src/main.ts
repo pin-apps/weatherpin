@@ -15,6 +15,7 @@ import { setUpPanelMenu } from './panel-menu';
 import { placeFromHash, placeHash } from './place-link';
 import { placeLabel, zoomForPlace } from './places/geocoding';
 import { noteJourney, setUpLevelChip } from './journey/chip';
+import { getCurrentPosition } from './geolocation';
 import { displayName, loadFavourites } from './favourites/store';
 import { samePlace } from './places/same-place';
 import { SAUNA_ZOOM, saunaPoint } from './sauna';
@@ -377,7 +378,12 @@ function openQuickView(place: PickedPoint) {
           nowcast,
           airQualityGlance: fillAirQualityGlance,
           uv: { uvLevel, todaysUvPeak, sunProtectionWindow, uvBadge },
-          load: { forecast: fetchForecast, airQuality: fetchAirQuality, warnings: fetchWarnings },
+          load: {
+            forecast: fetchForecast,
+            airQuality: fetchAirQuality,
+            warnings: fetchWarnings,
+            position: getCurrentPosition,
+          },
         },
         favourites: loadFavourites().map((favourite) => ({
           point: { lat: favourite.lat, lng: favourite.lng, name: favourite.name },

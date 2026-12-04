@@ -84,6 +84,45 @@
   background: var(--color-accent);
 }
 
+/* The 📍 page's dot: a ring (filled when shown), like the iPhone's arrow. */
+.quick-view__dot--here {
+  box-sizing: border-box;
+  border: 2px solid var(--color-border);
+  background: transparent;
+}
+
+.quick-view__dot--here.quick-view__dot--on {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.quick-view__here {
+  font-size: 1.125rem;
+}
+
+/* The 📍 page before a press: the button, and what it does. */
+.quick-view__prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.quick-view__locate {
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.quick-view__locate[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.quick-view__prompt-message {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
 /* ⚙ on the right also when there are no arrows. */
 .quick-view__settings {
   margin-left: auto;

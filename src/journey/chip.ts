@@ -5,6 +5,7 @@
 
 import type { PickedPoint } from '../map';
 import type { Forecast } from '../weather/api';
+import { onStoredChange } from '../storage';
 import { LEVELS, levelIndex, progressToNext, savedTotals, type JourneyEvent } from './levels';
 
 export type { JourneyEvent };
@@ -61,5 +62,7 @@ export function setUpLevelChip(button: HTMLButtonElement, shownWeather: ShownWea
       () => undefined,
     );
   });
+  // The level changed elsewhere: sync from another device, or another tab.
+  onStoredChange('journey', () => refresh());
   refresh();
 }

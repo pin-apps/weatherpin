@@ -19,6 +19,42 @@ const TEXTS = {
     sv: 'Startplats',
     nb: 'Startsted',
   },
+  favourite: {
+    en: 'Favourite',
+    fi: 'Suosikki',
+    sv: 'Favorit',
+    nb: 'Favoritt',
+  },
+  places: {
+    en: 'Your places',
+    fi: 'Paikkasi',
+    sv: 'Dina platser',
+    nb: 'Stedene dine',
+  },
+  previous: {
+    en: 'Previous place: {place}',
+    fi: 'Edellinen paikka: {place}',
+    sv: 'Föregående plats: {place}',
+    nb: 'Forrige sted: {place}',
+  },
+  previousNone: {
+    en: 'Previous place',
+    fi: 'Edellinen paikka',
+    sv: 'Föregående plats',
+    nb: 'Forrige sted',
+  },
+  next: {
+    en: 'Next place: {place}',
+    fi: 'Seuraava paikka: {place}',
+    sv: 'Nästa plats: {place}',
+    nb: 'Neste sted: {place}',
+  },
+  nextNone: {
+    en: 'Next place',
+    fi: 'Seuraava paikka',
+    sv: 'Nästa plats',
+    nb: 'Neste sted',
+  },
   highLow: {
     en: 'High {high}, low {low}',
     fi: 'Ylin {high}, alin {low}',

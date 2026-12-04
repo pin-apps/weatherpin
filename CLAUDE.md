@@ -275,7 +275,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   as `sync` (not in Export). Tested in `tests/sync.spec.ts` with a fake
   server running `worker/sync.ts`
 - `src/opens-to.ts` + `src/quick-view/` — Quick view (`#homescreen`): the
-  start place's weather on one calm screen; opens from the home screen
+  start place's weather on one calm screen, then the favourites' as pages
+  to swipe to; opens from the home screen
   icon (Settings → Opens to: Automatic, Quick view or Map); links always
   win: see `src/quick-view/CLAUDE.md`
 - `src/sky-view/` — "🔭 See the sun and moon in the sky" (a link row first in the Sky section; "📷 Camera" in it on phones: the sky over the camera picture, with stars and constellations):

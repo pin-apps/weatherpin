@@ -22,6 +22,18 @@ async function startPlace(page: Page) {
   }, HELSINKI);
 }
 
+const OSLO = { name: 'Oslo', lat: 59.91, lng: 10.75 };
+const TAMPERE = { name: 'Tampere', lat: 61.5, lng: 23.76 };
+
+async function withFavourites(page: Page, places = [OSLO, TAMPERE]) {
+  await page.addInitScript((saved) => {
+    localStorage.setItem(
+      'nordic-weather:favourites',
+      JSON.stringify({ version: 1, places: saved }),
+    );
+  }, places);
+}
+
 /** Opened from the home screen icon (as Safari tells the page). */
 async function fromHomeScreen(page: Page) {
   await page.addInitScript(() => {
@@ -214,19 +226,23 @@ test.describe('quick view', () => {
     },
     async ({ page }) => {
       await startPlace(page);
+      await withFavourites(page);
       await page.goto('/#homescreen');
       const view = quickView(page);
-      await expect(view.locator('.quick-view__day')).toHaveCount(3);
-      await expect(view.locator('.warnings__coverage')).toBeVisible();
+      const first = view.locator('.quick-view__page').first();
+      await expect(first.locator('.quick-view__day')).toHaveCount(3);
+      await expect(first.locator('.warnings__coverage')).toBeVisible();
 
-      // The three areas side by side, then the parts inside the middle one
-      // (which may scroll: its parts can sit under the map button, clipped).
+      // The top row, the page and the map button, then the parts inside the
+      // page (which may scroll: its parts can sit under the button, clipped).
       expect(
         overlappingPairs(
           await visibleBoxes(page, {
-            place: '.quick-view__place',
+            previous: '.quick-view__previous',
+            dots: '.quick-view__dots',
+            next: '.quick-view__next',
             settings: '.quick-view__settings',
-            middle: '.quick-view__middle',
+            page: '.quick-view__page',
             map: '.quick-view__map',
           }),
         ),
@@ -234,6 +250,7 @@ test.describe('quick view', () => {
       expect(
         overlappingPairs(
           await visibleBoxes(page, {
+            place: '.quick-view__place',
             icon: '.quick-view__icon',
             temperature: '.quick-view__temp',
             feels: '.quick-view__feels',
@@ -246,11 +263,19 @@ test.describe('quick view', () => {
         ),
       ).toEqual([]);
       const top = await visibleBoxes(page, {
-        place: '.quick-view__place',
+        previous: '.quick-view__previous',
+        next: '.quick-view__next',
         settings: '.quick-view__settings',
+        place: '.quick-view__place',
         temperature: '.quick-view__temp',
       });
-      expect(top).toHaveLength(3);
+      expect(top).toHaveLength(5);
+      for (const arrow of [
+        view.locator('.quick-view__previous'),
+        view.locator('.quick-view__next'),
+      ]) {
+        expect((await arrow.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
       expect(offScreen(page, top)).toEqual([]);
       // One screen, like an app: the view itself never scrolls; the place
       // and the map button stay put (only the middle scrolls, where it
@@ -258,9 +283,9 @@ test.describe('quick view', () => {
       const map = view.getByRole('button', { name: 'Open the map' });
       await expect(map).toBeInViewport({ ratio: 1 });
       expect(await view.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
-      // Nor sideways: only the hour strip does.
+      // Nor sideways: only the strip of pages and the hour strip do.
       const wider = await view.evaluate((dialog) =>
-        [dialog, ...dialog.querySelectorAll('.quick-view__body, .quick-view__middle')]
+        [dialog, ...dialog.querySelectorAll('.quick-view__body, .quick-view__page')]
           .filter((part) => part.scrollWidth > part.clientWidth)
           .map((part) => `${part.className} ${part.scrollWidth}/${part.clientWidth}`),
       );
@@ -288,16 +313,132 @@ test.describe('quick view', () => {
     },
   );
 
-  test.describe('on an iPhone 13 from the home screen (no browser bars)', () => {
-    test.use({ viewport: { width: 390, height: 760 } });
+  test.describe('pages: the start place, then the favourites', () => {
+    /** The forecast requests for a latitude (the fake services answer all). */
+    function forecastsFor(page: Page, lat: number): string[] {
+      const asked: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (
+          url.hostname === 'api.open-meteo.com' &&
+          url.searchParams.get('latitude') === String(lat)
+        )
+          asked.push(request.url());
+      });
+      return asked;
+    }
 
-    test('everything fits: nothing to scroll', async ({ page }) => {
+    test('opens at the start place; ‹ › and the keys go through the favourites', async ({
+      page,
+    }) => {
       await startPlace(page);
+      await withFavourites(page);
+      await page.goto('/#homescreen');
+      await expect(quickView(page)).toBeVisible();
+      const previous = page.getByRole('button', { name: /^Previous place/ });
+      const next = page.getByRole('button', { name: 'Next place: Oslo' });
+      await expect(previous).toBeDisabled();
+      await next.click();
+      // The dialog is named after the page shown.
+      const oslo = page.getByRole('dialog', { name: 'Oslo' });
+      await expect(oslo).toBeVisible();
+      await expect(
+        oslo.locator('.quick-view__page:not([inert]) .quick-view__status'),
+      ).toContainText(/Favourite · Updated/);
+      await expect(oslo.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('dialog', { name: 'Tampere' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Next place/ })).toBeDisabled();
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await expect(quickView(page)).toBeVisible();
+      // Only the page shown can be read: the others are inert.
+      await expect(page.locator('.quick-view__page:not([inert])')).toHaveCount(1);
+    });
+
+    test("a favourite's weather loads only when its page is shown", async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(page);
+      const oslo = forecastsFor(page, OSLO.lat);
+      const tampere = forecastsFor(page, TAMPERE.lat);
+      await page.goto('/#homescreen');
+      await expect(quickView(page).locator('.quick-view__day')).toHaveCount(3);
+      // Opening costs what it did: no requests for the other pages.
+      await page.waitForTimeout(1000);
+      expect(oslo).toEqual([]);
+      expect(tampere).toEqual([]);
+      // Shown: Oslo's; and once swiped, the next one's too.
+      await page.getByRole('button', { name: 'Next place: Oslo' }).click();
+      await expect.poll(() => oslo.length).toBe(1);
+      await expect.poll(() => tampere.length).toBe(1);
+      // Back and forth again: this visit's copy, no new requests.
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('dialog', { name: 'Oslo' })).toBeVisible();
+      expect(oslo).toHaveLength(1);
+    });
+
+    test('a swipe changes the page; scrolling the hours does not', async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(page);
       await page.goto('/#homescreen');
       const view = quickView(page);
       await expect(view.locator('.quick-view__day')).toHaveCount(3);
-      await expect(view.locator('.quick-view__extras .aqi')).toBeVisible();
-      const middle = view.locator('.quick-view__middle');
+      // The hour strip scrolls on its own.
+      await view.locator('.hourly').evaluate((strip) => strip.scrollBy({ left: 300 }));
+      await page.waitForTimeout(300);
+      await expect(quickView(page)).toBeVisible();
+      // A swipe across the page (as the strip of pages scrolls).
+      await page
+        .locator('.quick-view__pages')
+        .evaluate((strip) => strip.scrollTo({ left: strip.clientWidth }));
+      await expect(page.getByRole('dialog', { name: 'Oslo' })).toBeVisible();
+    });
+
+    test("Open the map on a favourite's page: the map at that place", async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(page);
+      await page.goto('/#homescreen');
+      await page.getByRole('button', { name: 'Next place: Oslo' }).click();
+      const oslo = page.getByRole('dialog', { name: 'Oslo' });
+      await oslo.getByRole('button', { name: 'Open the map' }).click();
+      await expect(page.locator('.quick-view')).toHaveCount(0);
+      await expect(page.locator('#panel .panel__title')).toContainText('Oslo');
+      expect(new URL(page.url()).hash).toMatch(/^#at=59\.91,10\.75/);
+    });
+
+    test('no favourites: no arrows or dots, as before', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      await expect(quickView(page)).toBeVisible();
+      await expect(page.locator('.quick-view__arrow')).toHaveCount(0);
+      await expect(page.locator('.quick-view__dots')).toHaveCount(0);
+    });
+
+    test('many favourites: "1 / 12" instead of dots', async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(
+        page,
+        Array.from({ length: 11 }, (_, i) => ({ name: `Place ${i + 1}`, lat: 50 + i, lng: 10 })),
+      );
+      await page.goto('/#homescreen');
+      await expect(page.locator('.quick-view__dots')).toHaveText('1 / 12');
+      await expect(page.locator('.quick-view__dot')).toHaveCount(0);
+    });
+  });
+
+  test.describe('on an iPhone 13 from the home screen (no browser bars)', () => {
+    test.use({ viewport: { width: 390, height: 760 } });
+
+    test('everything fits, ‹ › included: nothing to scroll', async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      const first = view.locator('.quick-view__page').first();
+      await expect(first.locator('.quick-view__day')).toHaveCount(3);
+      await expect(first.locator('.quick-view__extras .aqi')).toBeVisible();
+      const middle = view.locator('.quick-view__page').first();
       expect(await middle.evaluate((part) => part.scrollHeight - part.clientHeight)).toBe(0);
     });
   });

@@ -1,6 +1,6 @@
 // Unit tests for sync's storage (sync.ts): reading, the first write, the
 // write proof, another device writing first (412), size,
-// deleting, and the 400-day expiry alarm. An in-memory stand-in for a
+// deleting, and the 180-day expiry alarm. An in-memory stand-in for a
 // Durable Object's storage. Run: npm run test:worker
 
 import { test } from 'node:test';
@@ -119,7 +119,7 @@ test('deleting removes it; then a new start is possible', async () => {
   assert.deepEqual(await (await call('GET')).json(), { version: 0 });
 });
 
-test('kept 400 days from the last use (read or write)', async () => {
+test('kept 180 days from the last use (read or write)', async () => {
   const { call, clock, memory } = setup();
   await call('PUT', { version: 0, data: 'a' });
   assert.equal(memory.alarm(), clock.now + KEEP_UNUSED_MS);

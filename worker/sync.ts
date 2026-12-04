@@ -14,11 +14,11 @@
 // derived from the secret; only its SHA-256 is kept. No accounts, no
 // location, nothing readable. Free plan only: small blobs (the app writes
 // only when something changed, a few seconds after), and a copy nobody
-// has used for 400 days is deleted. Two devices writing at once can't
+// has used for 180 days is deleted. Two devices writing at once can't
 // overwrite each other: the version check sends the later one back (412).
 
 export const MAX_DATA_CHARS = 96 * 1024;
-export const KEEP_UNUSED_MS = 400 * 24 * 3600 * 1000;
+export const KEEP_UNUSED_MS = 180 * 24 * 3600 * 1000;
 const ID = /^[A-Za-z0-9_-]{43}$/;
 const PROOF = /^[A-Za-z0-9_-]{43}$/;
 

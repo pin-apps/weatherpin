@@ -258,11 +258,21 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     else backupMessage.textContent = t("This browser didn't let the app save the data.");
   });
 
-  clearButton.addEventListener('click', () => {
+  clearButton.addEventListener('click', async () => {
     const sure = window.confirm(
       t('Remove your favourites, start place and settings from this device?'),
     );
     if (!sure) return;
+    // With sync on, the copy on the server can go too (else it stays for
+    // the other devices, or until 400 days unused).
+    if (readStored('sync')) {
+      const sync = await import('./sync/engine');
+      const { s } = await import('./sync/texts');
+      if (window.confirm(s('clearToo')) && !(await sync.deleteSynced())) {
+        deleteMessage.textContent = s('notDone');
+        return;
+      }
+    }
     // Start again from scratch, as on a first visit: the plain address, not
     // a reload (which would keep a place's link and open it again).
     if (clearAllStored()) window.location.assign(window.location.pathname);

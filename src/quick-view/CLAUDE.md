@@ -26,7 +26,15 @@ Notes for this folder. The root file's rules still apply.
 - Shows: the place, "Start place · Updated 14:05", the weather now (big
   temperature, feels like, today's high and low), the warnings line
   (always: boxes or why there's none, as in the panel), the nowcast line
-  when there is one, the next 24 hours (scrolled sideways, as in the panel), the next 3 days, "Open the map".
+  when there is one, air quality (the panel's glance badge and scale) and today's UV peak with the sun protection hours in two small boxes, the next 24 hours (scrolled sideways, as in the panel), the next 3 days, "Open the map".
+- One screen, like an app (owner, 2026-12-04: the whole view must not
+  scroll): the place and "Open the map" stay put, the middle
+  (`.quick-view__middle`, `position: relative` so the hidden texts stay
+  inside it) scrolls only where it doesn't fit (iPhone SE, a phone on its
+  side). Compact to fit an iPhone 13 from the home screen (390×760,
+  tested): the 3 days as columns, the nowcast as a plain line. Nothing
+  scrolls sideways but the hour strip (`position: relative`: else its 24
+  hidden texts make the view ~1400 px wide; the owner saw it on iPhone).
 - Follows light/dark and every colour skin through the colour variables;
   the 1990s skin also gets the typewriter temperature and, in light, a
   navy title bar (`quick-view.css`, tested).

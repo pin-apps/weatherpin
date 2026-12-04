@@ -25,6 +25,12 @@ const TEXTS = {
     sv: 'Högst {high}, lägst {low}',
     nb: 'Høyest {high}, lavest {low}',
   },
+  uvToday: {
+    en: 'UV today',
+    fi: 'UV tänään',
+    sv: 'UV i dag',
+    nb: 'UV i dag',
+  },
   nextDays: {
     en: 'Next days',
     fi: 'Tulevat päivät',

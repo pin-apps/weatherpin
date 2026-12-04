@@ -12,8 +12,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* One screen, like an app: the page never scrolls (the middle may). */
+  overflow: hidden;
   background: var(--color-bg);
   color: var(--color-text);
 }
@@ -27,12 +27,35 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   max-width: 34rem;
-  min-height: 100%;
+  height: 100%;
   margin: 0 auto;
-  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.quick-view__top,
+.quick-view__map {
+  flex: none;
+}
+
+.quick-view__middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  /* Holds the screen readers' hidden texts too (position: absolute), or
+     they'd make the whole view taller than the screen. */
+  position: relative;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.quick-view__middle > * {
+  flex: none;
 }
 
 .quick-view__top {
@@ -48,7 +71,7 @@
 
 .quick-view__place {
   margin: 0;
-  font-size: 1.625rem;
+  font-size: 1.5rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -85,7 +108,7 @@
 }
 
 .quick-view__icon {
-  font-size: 4.5rem;
+  font-size: 3.5rem;
   line-height: 1;
 }
 
@@ -94,15 +117,15 @@
 }
 
 .quick-view__temp {
-  font-size: 4.5rem;
+  font-size: 3.5rem;
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
 .quick-view__description {
-  margin-top: 4px;
-  font-size: 1.125rem;
+  margin-top: 2px;
+  font-size: 1.0625rem;
 }
 
 .quick-view__feels,
@@ -111,20 +134,54 @@
   font-size: 0.9375rem;
 }
 
+.quick-view__extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.quick-view__extras[hidden] {
+  display: none;
+}
+
+.quick-view__fact {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.quick-view__fact .quick-view__title {
+  margin-bottom: 4px;
+}
+
+.quick-view__fact-value {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.quick-view__fact-value .aqi {
+  width: fit-content;
+}
+
+.quick-view__protection {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
 .quick-view__warnings .warnings {
   margin: 0;
 }
 
 .quick-view__nowcast {
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .quick-view__title {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   color: var(--color-text-muted);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -132,16 +189,26 @@
   text-transform: uppercase;
 }
 
+/* The strip holds its hours' hidden texts (position: absolute), so they
+   scroll with it instead of making the view 24 hours wide. */
 .quick-view__hours .hourly {
-  padding: 8px 4px;
+  position: relative;
+  padding: 4px 4px 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
 
+.quick-view__hours .hourly__item {
+  gap: 2px;
+  padding: 6px 0;
+}
+
 .quick-view__day-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   margin: 0;
-  padding: 0 14px;
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -150,30 +217,20 @@
 
 .quick-view__day {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
   align-items: center;
-  min-height: 44px;
+  padding: 8px 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .quick-view__day + .quick-view__day {
-  border-top: 1px solid var(--color-border);
-}
-
-.quick-view__weekday {
-  width: 3rem;
-  flex: none;
+  border-left: 1px solid var(--color-border);
 }
 
 .quick-view__day-icon {
-  flex: none;
-  font-size: 1.25rem;
-}
-
-.quick-view__day-text {
-  flex: 1;
-  min-width: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9375rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
 }
 
 .quick-view__high {
@@ -181,14 +238,11 @@
 }
 
 .quick-view__low {
-  width: 3rem;
   color: var(--color-text-muted);
-  text-align: right;
 }
 
 .quick-view__map {
   min-height: 52px;
-  margin-top: auto;
   border-radius: var(--radius);
   background: var(--color-accent);
   color: var(--color-surface);

@@ -58,6 +58,13 @@ test.describe('quick view', () => {
     await expect(view.locator('.warnings__coverage')).toContainText(
       'No official warnings in effect',
     );
+    // Air quality on the place's scale, and today's UV peak with the hours
+    // that need sun protection (as in the panel).
+    const air = view.getByRole('region', { name: 'Air quality' });
+    await expect(air).toHaveText(/Air quality\s*30\s*Fair\s*European AQI/);
+    const uv = view.getByRole('region', { name: 'UV today' });
+    await expect(uv.locator('.uv')).toHaveText('3 Moderate');
+    await expect(uv).toContainText('Sun protection 11:00–13:00');
     // A whole day, scrolled sideways as in the panel.
     await expect(view.locator('.hourly__item')).toHaveCount(24);
     await expect(view.locator('.hourly__item').first()).toContainText('Now');
@@ -86,6 +93,21 @@ test.describe('quick view', () => {
       await expect(box).toBeVisible();
       await box.locator('summary').click();
       await expect(box.locator('.warning__text').first()).toBeVisible();
+    });
+  });
+
+  test.describe('when air quality fails to load', () => {
+    test.use({ airQualityMode: 'server-error' });
+
+    test('a dash, and the weather as usual', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.getByRole('region', { name: 'Air quality' })).toHaveText(
+        /Air quality\s*–$/,
+      );
+      await expect(view.getByRole('region', { name: 'UV today' }).locator('.uv')).toBeVisible();
+      await expect(view.locator('.quick-view__temp')).toHaveText(/°/);
     });
   });
 
@@ -176,29 +198,52 @@ test.describe('quick view', () => {
       await expect(view.locator('.quick-view__day')).toHaveCount(3);
       await expect(view.locator('.warnings__coverage')).toBeVisible();
 
-      const parts = {
+      // The three areas side by side, then the parts inside the middle one
+      // (which may scroll: its parts can sit under the map button, clipped).
+      expect(
+        overlappingPairs(
+          await visibleBoxes(page, {
+            place: '.quick-view__place',
+            settings: '.quick-view__settings',
+            middle: '.quick-view__middle',
+            map: '.quick-view__map',
+          }),
+        ),
+      ).toEqual([]);
+      expect(
+        overlappingPairs(
+          await visibleBoxes(page, {
+            icon: '.quick-view__icon',
+            temperature: '.quick-view__temp',
+            feels: '.quick-view__feels',
+            air: '.quick-view__fact:first-child',
+            uv: '.quick-view__fact:last-child',
+            warnings: '.quick-view__warnings',
+            hours: '.quick-view__hours',
+            days: '.quick-view__days',
+          }),
+        ),
+      ).toEqual([]);
+      const top = await visibleBoxes(page, {
         place: '.quick-view__place',
         settings: '.quick-view__settings',
-        icon: '.quick-view__icon',
         temperature: '.quick-view__temp',
-        feels: '.quick-view__feels',
-        warnings: '.quick-view__warnings',
-        hours: '.quick-view__hours',
-        days: '.quick-view__days',
-        map: '.quick-view__map',
-      };
-      expect(overlappingPairs(await visibleBoxes(page, parts))).toEqual([]);
-      const top = await visibleBoxes(page, {
-        place: parts.place,
-        settings: parts.settings,
-        temperature: parts.temperature,
       });
       expect(top).toHaveLength(3);
       expect(offScreen(page, top)).toEqual([]);
-      // Below the fold on a phone on its side: it scrolls there.
+      // One screen, like an app: the view itself never scrolls; the place
+      // and the map button stay put (only the middle scrolls, where it
+      // doesn't fit).
       const map = view.getByRole('button', { name: 'Open the map' });
-      await map.scrollIntoViewIfNeeded();
-      await expect(map).toBeInViewport();
+      await expect(map).toBeInViewport({ ratio: 1 });
+      expect(await view.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+      // Nor sideways: only the hour strip does.
+      const wider = await view.evaluate((dialog) =>
+        [dialog, ...dialog.querySelectorAll('.quick-view__body, .quick-view__middle')]
+          .filter((part) => part.scrollWidth > part.clientWidth)
+          .map((part) => `${part.className} ${part.scrollWidth}/${part.clientWidth}`),
+      );
+      expect(wider).toEqual([]);
       const box = (await map.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(44);
 
@@ -221,6 +266,20 @@ test.describe('quick view', () => {
       expect(tooSmall).toEqual([]);
     },
   );
+
+  test.describe('on an iPhone 13 from the home screen (no browser bars)', () => {
+    test.use({ viewport: { width: 390, height: 760 } });
+
+    test('everything fits: nothing to scroll', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      await expect(view.locator('.quick-view__extras .aqi')).toBeVisible();
+      const middle = view.locator('.quick-view__middle');
+      expect(await middle.evaluate((part) => part.scrollHeight - part.clientHeight)).toBe(0);
+    });
+  });
 
   test(
     'follows the colours chosen in Settings: the 1990s skin',
@@ -272,6 +331,8 @@ test.describe('quick view', () => {
       await expect(view.locator('.quick-view__status')).toContainText('Aloituspaikka');
       await expect(view.getByText('Seuraavat 24 tuntia')).toBeVisible();
       await expect(view.getByText('Tulevat päivät')).toBeVisible();
+      await expect(view.getByRole('region', { name: 'Ilmanlaatu' })).toBeVisible();
+      await expect(view.getByRole('region', { name: 'UV tänään' })).toBeVisible();
       await expect(view.locator('.quick-view__feels')).toContainText(/Ylin .+, alin /);
     });
   });

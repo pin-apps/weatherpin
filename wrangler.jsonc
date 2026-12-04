@@ -23,4 +23,12 @@
   // settings live per address, and home-screen icons may still use it.
   // (With routes set, it would otherwise be turned off.)
   "workers_dev": true,
+  // Sync between a user's own devices (worker/sync.ts): one SQLite-backed
+  // Durable Object per sync key, holding only an encrypted copy. Free plan
+  // (SQLite-backed objects only): 100,000 requests and 100,000 row writes
+  // a day, 5 GB in all.
+  "durable_objects": {
+    "bindings": [{ "name": "SYNC", "class_name": "SyncStore" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncStore"] }],
 }

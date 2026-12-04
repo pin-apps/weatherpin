@@ -32,8 +32,8 @@ export const SWEDISH: Record<string, string> = {
   'My squares': 'Mina rutor',
   'Delete my squares': 'Radera mina rutor',
   'Move to another device': 'Flytta till en annan enhet',
-  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
-    'Spara dina favoriter, inställningar, din nivå och dina rutor i en fil och öppna den på den andra enheten. Inget skickas någonstans. Filen innehåller platserna du har sparat och varit på.',
+  "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
+    'Dina favoriter, inställningar, din nivå och dina rutor i en fil, med platserna du har varit på. Inget skickas någonstans.',
   '📤 Export my data': '📤 Exportera mina data',
   '📥 Import data': '📥 Importera data',
   'Backup file': 'Säkerhetskopia',
@@ -77,8 +77,8 @@ export const SWEDISH: Record<string, string> = {
   'Opens to': 'Öppnas med',
   'Quick view': 'Snabbvy',
   Map: 'Karta',
-  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
-    'Snabbvyn visar startplatsens väder på en skärm. Automatiskt: snabbvyn från ikonen på hemskärmen, kartan i en webbläsare. En länk till en plats öppnar alltid kartan.',
+  'Automatic: Quick view from the home screen icon, the map in a browser.':
+    'Automatiskt: snabbvyn från ikonen på hemskärmen, kartan i en webbläsare.',
   'Open Quick view': 'Öppna snabbvyn',
   'The app opens at {place}.': 'Appen öppnas vid {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
@@ -109,6 +109,7 @@ export const SWEDISH: Record<string, string> = {
   'Elves: busy, {count} days to Christmas Eve':
     'Tomtenissarna: upptagna, {count} dagar till julafton',
   Language: 'Språk',
+  'Delete': 'Radera',
   'Clear saved data': 'Radera sparade uppgifter',
   Done: 'Klar',
   'Tap a name to rename the place. ↑ and ↓ change the order.':

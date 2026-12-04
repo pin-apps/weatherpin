@@ -1,7 +1,7 @@
 // The Settings dialog, opened from the ⚙ button next to the search box
 // (main.ts loads this code on the first press):
-// add to home screen, light/dark and colours, units, language, the start place, and clearing
-// everything saved. A native <dialog>: Escape closes it and focus stays
+// light/dark and colours, units, language, the start place (and Quick
+// view), moving to another device, add to home screen, and deleting. A native <dialog>: Escape closes it and focus stays
 // inside while it's open. Each choice is a row of toggle buttons (the one
 // in use pressed) and takes effect at once.
 
@@ -26,12 +26,19 @@ import {
 
 /** Sets up the dialog; returns the function that opens it. */
 export function setUpSettings(dialog: HTMLDialogElement): () => void {
-  const message = dialog.querySelector<HTMLElement>('.settings__message')!;
+  // Each message shows next to the buttons it's about (a phone wouldn't
+  // show one at the bottom).
+  const messages = dialog.querySelectorAll<HTMLElement>('.settings__message');
+  const languageMessage = dialog.querySelector<HTMLElement>('.settings__language-message')!;
+  const backupMessage = dialog.querySelector<HTMLElement>('.settings__backup-message')!;
+  const deleteMessage = dialog.querySelector<HTMLElement>('.settings__delete-message')!;
+  const appSection = dialog.querySelector<HTMLElement>('.settings__app')!;
   const startSection = dialog.querySelector<HTMLElement>('.settings__start')!;
   const startText = dialog.querySelector<HTMLElement>('.settings__start-text')!;
   const startRemove = dialog.querySelector<HTMLButtonElement>('.settings__start-remove')!;
   const opensSection = dialog.querySelector<HTMLElement>('.settings__opens')!;
   const clearButton = dialog.querySelector<HTMLButtonElement>('.settings__clear')!;
+  const deleteSection = dialog.querySelector<HTMLElement>('.settings__delete')!;
   const squaresButton = dialog.querySelector<HTMLButtonElement>('.settings__squares')!;
   const backupSection = dialog.querySelector<HTMLElement>('.settings__backup')!;
   const exportButton = dialog.querySelector<HTMLButtonElement>('.settings__export')!;
@@ -79,11 +86,9 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     });
   }
 
+  // Nothing to add in the app opened from the home screen: no section.
   function renderInstall() {
-    const done = runsInstalled();
-    installButton.hidden = done;
-    installed.hidden = !done;
-    if (done) installHint.hidden = true;
+    appSection.hidden = runsInstalled();
   }
 
   function render() {
@@ -96,14 +101,14 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     // Without storage there's nothing saved to show or remove.
     const canSave = storageAvailable();
     startSection.hidden = !canSave;
-    clearButton.hidden = !canSave;
     backupSection.hidden = !canSave;
     // Only when there are squares from "I was here" to delete.
     squaresButton.hidden = !canSave || readStored('squares') === undefined;
+    deleteSection.hidden = !canSave;
   }
 
   function open() {
-    message.textContent = '';
+    messages.forEach((message) => (message.textContent = ''));
     render();
     if (!dialog.open) dialog.showModal();
   }
@@ -184,7 +189,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
       const language = button.dataset.value as Language;
       if (language === currentLanguage()) return;
       if (saveLanguage(language)) window.location.reload();
-      else message.textContent = t("This browser didn't let the app save it.");
+      else languageMessage.textContent = t("This browser didn't let the app save it.");
     }),
   );
 
@@ -203,20 +208,20 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
       );
       if (!deleteSquares(text)) return;
       squaresButton.hidden = true;
-      message.textContent = t('Your squares were deleted.');
+      deleteMessage.textContent = t('Your squares were deleted.');
     });
   });
 
   exportButton.addEventListener('click', async () => {
-    message.textContent = '';
+    backupMessage.textContent = '';
     // Loaded when needed: few visits use it (and its imports stay out of
     // the start-up code's list of what Settings needs).
     const { exportBackup } = await import('./backup');
     const done = await exportBackup();
-    if (done === 'downloaded') message.textContent = t('Backup saved');
+    if (done === 'downloaded') backupMessage.textContent = t('Backup saved');
   });
   importButton.addEventListener('click', () => {
-    message.textContent = '';
+    backupMessage.textContent = '';
     importFile.value = '';
     importFile.click();
   });
@@ -226,12 +231,12 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     const { importBackup, MAX_FILE_BYTES, readBackup } = await import('./backup');
     const notBackup = t("That file isn't a Weatherpin backup.");
     if (file.size > MAX_FILE_BYTES) {
-      message.textContent = notBackup;
+      backupMessage.textContent = notBackup;
       return;
     }
     const saved = readBackup(await file.text());
     if (!saved) {
-      message.textContent = notBackup;
+      backupMessage.textContent = notBackup;
       return;
     }
     const sure = window.confirm(
@@ -242,7 +247,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     if (!sure) return;
     // Opens again as on a first visit, with the imported choices.
     if (importBackup(saved)) window.location.assign(window.location.pathname);
-    else message.textContent = t("This browser didn't let the app save the data.");
+    else backupMessage.textContent = t("This browser didn't let the app save the data.");
   });
 
   clearButton.addEventListener('click', () => {
@@ -253,7 +258,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     // Start again from scratch, as on a first visit: the plain address, not
     // a reload (which would keep a place's link and open it again).
     if (clearAllStored()) window.location.assign(window.location.pathname);
-    else message.textContent = t("This browser didn't let the app remove them.");
+    else deleteMessage.textContent = t("This browser didn't let the app remove them.");
   });
   return open;
 }

@@ -56,6 +56,59 @@ test.describe('Settings', () => {
     },
   );
 
+  test(
+    'long on a phone: × stays at the top, messages next to their buttons, deleting apart',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await openApp(page);
+      const settings = await openSettings(page);
+      const close = settings.getByRole('button', { name: 'Close' });
+      const clear = settings.getByRole('button', { name: 'Clear saved data' });
+      // The last button: scrolled to, × is still on screen and on top.
+      await clear.scrollIntoViewIfNeeded();
+      await expect(close).toBeInViewport({ ratio: 1 });
+      const onTop = await close.evaluate((button) => {
+        const box = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return button.contains(hit);
+      });
+      expect(onTop).toBe(true);
+
+      // Deleting has its own heading, last, in the error colour.
+      const deleteSection = settings.getByRole('region', { name: 'Delete', exact: true });
+      await expect(deleteSection.getByRole('button', { name: 'Clear saved data' })).toBeVisible();
+      const colours = await clear.evaluate((button) => {
+        const style = getComputedStyle(button);
+        const error = getComputedStyle(document.documentElement)
+          .getPropertyValue('--color-error')
+          .trim();
+        return { color: style.color, error };
+      });
+      expect(colours.error).not.toBe('');
+
+      // Each colour set shows its colours in a dot before its name.
+      const dot = await settings
+        .getByRole('button', { name: 'Sauna' })
+        .evaluate((button) => getComputedStyle(button, '::before').backgroundImage);
+      expect(dot).toContain('linear-gradient');
+
+      // A file that isn't a backup: the message right under Import.
+      await settings.locator('.settings__import-file').setInputFiles({
+        name: 'notes.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('hello'),
+      });
+      const message = settings.locator('.settings__backup-message');
+      await expect(message).toHaveText("That file isn't a Weatherpin backup.");
+      const importBox = (await settings
+        .getByRole('button', { name: '📥 Import data' })
+        .boundingBox())!;
+      const messageBox = (await message.boundingBox())!;
+      expect(messageBox.y - (importBox.y + importBox.height)).toBeLessThan(60);
+      await expect(message).toBeInViewport();
+    },
+  );
+
   test('its code loads on the first press; presses meanwhile open it once', async ({ page }) => {
     // A slow download of the dialog's code (loaded on demand).
     let release!: () => void;

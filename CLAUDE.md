@@ -259,6 +259,17 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   näytä sarves, huomenna on pouta"; "Say the rhyme" and the snail shows
   its horns (or not) by tomorrow's chance of rain, no requests: see
   `src/snail/CLAUDE.md`
+- `src/sync/` — opt-in sync between a user's own devices (Settings →
+  Your other devices → Sync; off by default, nothing sent until then):
+  no login; a 256-bit secret on each synced device (in the `#sync=` link
+  the user moves themselves; no QR, owner 2026-12-04) gives the id, write
+  proof and AES-GCM key; the data is encrypted on the device and kept by
+  the Worker (`worker/sync.ts`). `main.ts` loads it only while it's on or
+  for a `#sync=` link (taken out of the address at once); syncs at
+  start, back on screen, every 15 min and 5 s after a change; newest
+  change wins per item, levels and squares combined (as Import). Saved
+  as `sync` (not in Export). Tested in `tests/sync.spec.ts` with a fake
+  server running `worker/sync.ts`
 - `src/opens-to.ts` + `src/quick-view/` — Quick view (`#homescreen`): the
   start place's weather on one calm screen; opens from the home screen
   icon (Settings → Opens to: Automatic, Quick view or Map); links always

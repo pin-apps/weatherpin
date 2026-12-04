@@ -7,6 +7,8 @@ export const SWEDISH_ABOUT: Record<string, string> = {
     'Tryck var som helst på världskartan, sök efter en plats eller använd din position för att se vädret där: nu, de närmaste 24 timmarna och 7 dagarna, med luftkvalitet, UV, regnradar och vädervarningar.',
   'Where the data comes from': 'Varifrån uppgifterna kommer',
   Privacy: 'Integritet',
+  'Questions about your data, or a request to delete it:':
+    'Frågor om dina uppgifter, eller en begäran om att radera dem:',
   'Use at your own risk': 'Användning på egen risk',
   "Forecasts can be wrong, and data can be late or missing. Don't rely on this app alone where safety is at stake, such as at sea, in the mountains or in severe weather. Follow the official warnings of your national weather service.":
     'Prognoser kan vara fel, och uppgifter kan vara försenade eller saknas. Lita inte enbart på den här appen när säkerheten står på spel, till exempel till sjöss, i fjällen eller vid svårt väder. Följ de officiella varningarna från ditt lands vädertjänst.',

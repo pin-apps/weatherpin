@@ -7,6 +7,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     'Napauta mitä tahansa kohtaa maailmankartalla, hae paikkaa tai käytä omaa sijaintiasi nähdäksesi sen sään: nyt, seuraavat 24 tuntia ja 7 päivää, sekä ilmanlaatu, UV, sadetutka ja säävaroitukset.',
   'Where the data comes from': 'Mistä tiedot tulevat',
   Privacy: 'Tietosuoja',
+  'Questions about your data, or a request to delete it:':
+    'Kysymykset tiedoistasi tai pyyntö poistaa ne:',
   'Use at your own risk': 'Käyttö omalla vastuulla',
   "Forecasts can be wrong, and data can be late or missing. Don't rely on this app alone where safety is at stake, such as at sea, in the mountains or in severe weather. Follow the official warnings of your national weather service.":
     'Ennusteet voivat olla vääriä, ja tiedot voivat olla myöhässä tai puuttua. Älä luota pelkästään tähän sovellukseen, kun kyse on turvallisuudesta, kuten merellä, tunturissa tai ankarassa säässä. Noudata oman maasi sääpalvelun virallisia varoituksia.',

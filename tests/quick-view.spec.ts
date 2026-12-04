@@ -48,6 +48,8 @@ async function opensTo(page: Page, value: 'auto' | 'quick' | 'map') {
 }
 
 const quickView = (page: Page) => page.getByRole('dialog', { name: 'Helsinki' });
+/** The page shown now (the others are inert). */
+const SHOWN = '.quick-view__page:not([inert])';
 
 async function expectMap(page: Page) {
   await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();
@@ -62,12 +64,14 @@ test.describe('quick view', () => {
     await page.goto('/');
     const view = quickView(page);
     await expect(view).toBeVisible();
-    await expect(view.locator('.quick-view__temp')).toHaveText(/°/);
-    await expect(view.locator('.quick-view__feels')).toContainText('Feels like');
-    await expect(view.locator('.quick-view__feels')).toContainText(/High .+, low /);
-    await expect(view.locator('.quick-view__status')).toContainText(/Start place · Updated/);
+    await expect(view.locator(SHOWN).locator('.quick-view__temp')).toHaveText(/°/);
+    await expect(view.locator(SHOWN).locator('.quick-view__feels')).toContainText('Feels like');
+    await expect(view.locator(SHOWN).locator('.quick-view__feels')).toContainText(/High .+, low /);
+    await expect(view.locator(SHOWN).locator('.quick-view__status')).toContainText(
+      /Start place · Updated/,
+    );
     // Always a warnings line: none in effect, and whose.
-    await expect(view.locator('.warnings__coverage')).toContainText(
+    await expect(view.locator(SHOWN).locator('.warnings__coverage')).toContainText(
       'No official warnings in effect',
     );
     // Air quality on the place's scale, and today's UV peak with the hours
@@ -78,13 +82,13 @@ test.describe('quick view', () => {
     await expect(uv.locator('.uv')).toHaveText('3 Moderate');
     await expect(uv).toContainText('Sun protection 11:00–13:00');
     // A whole day, scrolled sideways as in the panel.
-    await expect(view.locator('.hourly__item')).toHaveCount(24);
-    await expect(view.locator('.hourly__item').first()).toContainText('Now');
-    const strip = view.locator('ol.hourly');
+    await expect(view.locator(SHOWN).locator('.hourly__item')).toHaveCount(24);
+    await expect(view.locator(SHOWN).locator('.hourly__item').first()).toContainText('Now');
+    const strip = view.locator(SHOWN).locator('ol.hourly');
     expect(await strip.evaluate((list) => list.scrollWidth > list.clientWidth)).toBe(true);
-    await view.locator('.hourly__item').last().scrollIntoViewIfNeeded();
-    await expect(view.locator('.hourly__item').last()).toBeInViewport();
-    await expect(view.locator('.quick-view__day')).toHaveCount(3);
+    await view.locator(SHOWN).locator('.hourly__item').last().scrollIntoViewIfNeeded();
+    await expect(view.locator(SHOWN).locator('.hourly__item').last()).toBeInViewport();
+    await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
     // The address stays plain while it's open.
     expect(new URL(page.url()).hash).toBe('');
 
@@ -101,7 +105,7 @@ test.describe('quick view', () => {
     test('its box, opened on a tap', async ({ page }) => {
       await startPlace(page);
       await page.goto('/#homescreen');
-      const box = quickView(page).locator('.warning').first();
+      const box = quickView(page).locator(SHOWN).locator('.warning').first();
       await expect(box).toBeVisible();
       await box.locator('summary').click();
       await expect(box.locator('.warning__text').first()).toBeVisible();
@@ -119,7 +123,7 @@ test.describe('quick view', () => {
         /Air quality\s*–$/,
       );
       await expect(view.getByRole('region', { name: 'UV today' }).locator('.uv')).toBeVisible();
-      await expect(view.locator('.quick-view__temp')).toHaveText(/°/);
+      await expect(view.locator(SHOWN).locator('.quick-view__temp')).toHaveText(/°/);
     });
   });
 
@@ -164,21 +168,21 @@ test.describe('quick view', () => {
     await startPlace(page);
     await page.goto('/#homescreen');
     const view = quickView(page);
-    await expect(view.locator('.quick-view__temp')).toHaveText(/°C/);
+    await expect(view.locator(SHOWN).locator('.quick-view__temp')).toHaveText(/°C/);
     await view.getByRole('button', { name: 'Settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('button', { name: '°F' }).click();
     await page.keyboard.press('Escape');
     await expect(settings).toBeHidden();
-    await expect(view.locator('.quick-view__temp')).toHaveText(/°F/);
-    await expect(view.locator('.quick-view__feels')).not.toContainText('°C');
-    await expect(view.locator('.hourly__temp').first()).toHaveText(/°F/);
-    await expect(view.locator('.quick-view__high').first()).toHaveText(/°F/);
+    await expect(view.locator(SHOWN).locator('.quick-view__temp')).toHaveText(/°F/);
+    await expect(view.locator(SHOWN).locator('.quick-view__feels')).not.toContainText('°C');
+    await expect(view.locator(SHOWN).locator('.hourly__temp').first()).toHaveText(/°F/);
+    await expect(view.locator(SHOWN).locator('.quick-view__high').first()).toHaveText(/°F/);
 
     // Opening the app again: °F from the start.
     await page.goto('/');
     await page.goto('/#homescreen');
-    await expect(quickView(page).locator('.quick-view__temp')).toHaveText(/°F/);
+    await expect(quickView(page).locator(SHOWN).locator('.quick-view__temp')).toHaveText(/°F/);
   });
 
   test('no start place: the map as before, and Settings has nothing to choose', async ({
@@ -229,7 +233,7 @@ test.describe('quick view', () => {
       await withFavourites(page);
       await page.goto('/#homescreen');
       const view = quickView(page);
-      const first = view.locator('.quick-view__page').first();
+      const first = view.locator(SHOWN);
       await expect(first.locator('.quick-view__day')).toHaveCount(3);
       await expect(first.locator('.warnings__coverage')).toBeVisible();
 
@@ -241,8 +245,9 @@ test.describe('quick view', () => {
             previous: '.quick-view__previous',
             dots: '.quick-view__dots',
             next: '.quick-view__next',
+            here: '.quick-view__here',
             settings: '.quick-view__settings',
-            page: '.quick-view__page',
+            page: '.quick-view__page:not([inert])',
             map: '.quick-view__map',
           }),
         ),
@@ -265,11 +270,12 @@ test.describe('quick view', () => {
       const top = await visibleBoxes(page, {
         previous: '.quick-view__previous',
         next: '.quick-view__next',
+        here: '.quick-view__here',
         settings: '.quick-view__settings',
-        place: '.quick-view__place',
-        temperature: '.quick-view__temp',
+        place: '.quick-view__page:not([inert]) .quick-view__place',
+        temperature: '.quick-view__page:not([inert]) .quick-view__temp',
       });
-      expect(top).toHaveLength(5);
+      expect(top).toHaveLength(6);
       for (const arrow of [
         view.locator('.quick-view__previous'),
         view.locator('.quick-view__next'),
@@ -335,9 +341,11 @@ test.describe('quick view', () => {
       await withFavourites(page);
       await page.goto('/#homescreen');
       await expect(quickView(page)).toBeVisible();
-      const previous = page.getByRole('button', { name: /^Previous place/ });
+      // To the left: the 📍 page; to the right, the favourites.
+      await expect(
+        page.getByRole('button', { name: 'Previous place: Where you are' }),
+      ).toBeEnabled();
       const next = page.getByRole('button', { name: 'Next place: Oslo' });
-      await expect(previous).toBeDisabled();
       await next.click();
       // The dialog is named after the page shown.
       const oslo = page.getByRole('dialog', { name: 'Oslo' });
@@ -362,7 +370,7 @@ test.describe('quick view', () => {
       const oslo = forecastsFor(page, OSLO.lat);
       const tampere = forecastsFor(page, TAMPERE.lat);
       await page.goto('/#homescreen');
-      await expect(quickView(page).locator('.quick-view__day')).toHaveCount(3);
+      await expect(quickView(page).locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
       // Opening costs what it did: no requests for the other pages.
       await page.waitForTimeout(1000);
       expect(oslo).toEqual([]);
@@ -383,15 +391,19 @@ test.describe('quick view', () => {
       await withFavourites(page);
       await page.goto('/#homescreen');
       const view = quickView(page);
-      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
       // The hour strip scrolls on its own.
-      await view.locator('.hourly').evaluate((strip) => strip.scrollBy({ left: 300 }));
+      await view
+        .locator(SHOWN)
+        .locator('.hourly')
+        .evaluate((strip) => strip.scrollBy({ left: 300 }));
       await page.waitForTimeout(300);
       await expect(quickView(page)).toBeVisible();
-      // A swipe across the page (as the strip of pages scrolls).
+      // A swipe across the page (as the strip of pages scrolls): the start
+      // place is the second page (📍 first), Oslo the third.
       await page
         .locator('.quick-view__pages')
-        .evaluate((strip) => strip.scrollTo({ left: strip.clientWidth }));
+        .evaluate((strip) => strip.scrollTo({ left: 2 * strip.clientWidth }));
       await expect(page.getByRole('dialog', { name: 'Oslo' })).toBeVisible();
     });
 
@@ -407,23 +419,118 @@ test.describe('quick view', () => {
       expect(new URL(page.url()).hash).toMatch(/^#at=59\.91,10\.75/);
     });
 
-    test('no favourites: no arrows or dots, as before', async ({ page }) => {
+    test('no favourites: the 📍 page and the start place', async ({ page }) => {
       await startPlace(page);
       await page.goto('/#homescreen');
       await expect(quickView(page)).toBeVisible();
-      await expect(page.locator('.quick-view__arrow')).toHaveCount(0);
-      await expect(page.locator('.quick-view__dots')).toHaveCount(0);
+      await expect(page.locator('.quick-view__dot')).toHaveCount(2);
+      await expect(page.getByRole('button', { name: /^Next place/ })).toBeDisabled();
     });
 
-    test('many favourites: "1 / 12" instead of dots', async ({ page }) => {
+    test('many favourites: "2 / 13" instead of dots', async ({ page }) => {
       await startPlace(page);
       await withFavourites(
         page,
         Array.from({ length: 11 }, (_, i) => ({ name: `Place ${i + 1}`, lat: 50 + i, lng: 10 })),
       );
       await page.goto('/#homescreen');
-      await expect(page.locator('.quick-view__dots')).toHaveText('1 / 12');
+      await expect(page.locator('.quick-view__dots')).toHaveText('2 / 13');
       await expect(page.locator('.quick-view__dot')).toHaveCount(0);
+    });
+  });
+
+  test.describe('📍 the weather where you are, first on the left', () => {
+    /**
+     * The browser's location, faked: counts the asks; `found` or a refusal.
+     * (Helsinki's Kamppi, rounded by the app to 60.17, 24.93.)
+     */
+    async function fakeLocation(page: Page, answer: 'found' | 'refused') {
+      await page.addInitScript((result) => {
+        const asked = { count: 0 };
+        (window as unknown as { locationAsks: typeof asked }).locationAsks = asked;
+        Object.defineProperty(navigator, 'geolocation', {
+          value: {
+            getCurrentPosition(found: PositionCallback, failed: PositionErrorCallback) {
+              asked.count++;
+              if (result === 'found') {
+                found({
+                  coords: { latitude: 60.1689, longitude: 24.9318, accuracy: 30 },
+                  timestamp: Date.now(),
+                } as GeolocationPosition);
+              } else {
+                failed({
+                  code: 1,
+                  PERMISSION_DENIED: 1,
+                  POSITION_UNAVAILABLE: 2,
+                  TIMEOUT: 3,
+                  message: 'denied',
+                } as GeolocationPositionError);
+              }
+            },
+          },
+        });
+      }, answer);
+    }
+    const asks = (page: Page) =>
+      page.evaluate(
+        () => (window as unknown as { locationAsks: { count: number } }).locationAsks.count,
+      );
+
+    test('never asked on opening; 📍 asks, then shows the weather there', async ({ page }) => {
+      await startPlace(page);
+      await withFavourites(page);
+      await fakeLocation(page, 'found');
+      const forecasts: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.hostname === 'api.open-meteo.com' && url.searchParams.get('latitude') === '60.17')
+          forecasts.push(url.searchParams.get('longitude')!);
+      });
+      await page.goto('/#homescreen');
+      await expect(quickView(page).locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
+      // Swiping to the 📍 page doesn't ask either: it shows the button.
+      await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
+      const here = page.getByRole('dialog', { name: 'Where you are' });
+      await expect(
+        here.getByRole('button', { name: '📍 Show the weather where I am' }),
+      ).toBeVisible();
+      await expect(here.getByText('asked for only when you press the button')).toBeVisible();
+      expect(await asks(page)).toBe(0);
+
+      await here.getByRole('button', { name: '📍 Show the weather where I am' }).click();
+      await expect(here.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
+      await expect(
+        here.locator('.quick-view__page:not([inert]) .quick-view__status'),
+      ).toContainText('Your location · Updated');
+      expect(await asks(page)).toBe(1);
+      // Rounded to about 1 km before it's sent.
+      expect(forecasts).toContain('24.93');
+    });
+
+    test('📍 in the top row: straight to the weather where you are', async ({ page }) => {
+      await startPlace(page);
+      await fakeLocation(page, 'found');
+      await page.goto('/#homescreen');
+      await expect(quickView(page).locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
+      await page.getByRole('button', { name: 'Weather where I am', exact: true }).click();
+      const here = page.getByRole('dialog', { name: 'Where you are' });
+      await expect(here.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
+      expect(await asks(page)).toBe(1);
+    });
+
+    test('refused: says so calmly, and the button stays for another try', async ({ page }) => {
+      await startPlace(page);
+      await fakeLocation(page, 'refused');
+      await page.goto('/#homescreen');
+      await expect(quickView(page).locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
+      await page.getByRole('button', { name: 'Weather where I am', exact: true }).click();
+      const here = page.getByRole('dialog', { name: 'Where you are' });
+      await expect(
+        here.getByRole('status').filter({ hasText: 'Location access is blocked' }),
+      ).toBeVisible();
+      await expect(
+        here.getByRole('button', { name: '📍 Show the weather where I am' }),
+      ).toBeVisible();
     });
   });
 
@@ -435,10 +542,10 @@ test.describe('quick view', () => {
       await withFavourites(page);
       await page.goto('/#homescreen');
       const view = quickView(page);
-      const first = view.locator('.quick-view__page').first();
+      const first = view.locator(SHOWN);
       await expect(first.locator('.quick-view__day')).toHaveCount(3);
       await expect(first.locator('.quick-view__extras .aqi')).toBeVisible();
-      const middle = view.locator('.quick-view__page').first();
+      const middle = view.locator(SHOWN);
       expect(await middle.evaluate((part) => part.scrollHeight - part.clientHeight)).toBe(0);
     });
   });
@@ -451,7 +558,7 @@ test.describe('quick view', () => {
       await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"nineties"'));
       await page.goto('/#homescreen');
       const view = quickView(page);
-      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
       const look = await view.evaluate((dialog) => {
         const style = (selector: string) => getComputedStyle(dialog.querySelector(selector)!);
         return {
@@ -490,12 +597,16 @@ test.describe('quick view', () => {
       await page.goto('/#homescreen');
       const view = quickView(page);
       await expect(view.getByRole('button', { name: 'Avaa kartta' })).toBeVisible();
-      await expect(view.locator('.quick-view__status')).toContainText('Aloituspaikka');
+      await expect(view.locator(SHOWN).locator('.quick-view__status')).toContainText(
+        'Aloituspaikka',
+      );
       await expect(view.getByText('Seuraavat 24 tuntia')).toBeVisible();
       await expect(view.getByText('Tulevat päivät')).toBeVisible();
       await expect(view.getByRole('region', { name: 'Ilmanlaatu' })).toBeVisible();
       await expect(view.getByRole('region', { name: 'UV tänään' })).toBeVisible();
-      await expect(view.locator('.quick-view__feels')).toContainText(/Ylin .+, alin /);
+      await expect(view.locator(SHOWN).locator('.quick-view__feels')).toContainText(
+        /Ylin .+, alin /,
+      );
     });
   });
 });

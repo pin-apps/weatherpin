@@ -31,6 +31,7 @@ import type { sunProtectionWindow, todaysUvPeak, uvLevel } from '../weather/uv';
 import { currentHourIndex, type fetchForecast, type Forecast } from '../weather/api';
 import type { nowcast } from '../weather/nowcast';
 import type { fetchWarnings } from '../warnings/warnings';
+import type { getCurrentPosition } from '../geolocation';
 import { describeWeather } from '../weather/wmo';
 import { onUnitsChange } from '../units';
 import { s } from './texts';
@@ -63,8 +64,15 @@ export interface PanelPieces {
     forecast: typeof fetchForecast;
     airQuality: typeof fetchAirQuality;
     warnings: typeof fetchWarnings;
+    /** The browser's position (asks for permission): only on a press. */
+    position: typeof getCurrentPosition;
   };
 }
+
+type Kind = 'here' | 'start' | 'favourite';
+/** The 📍 page is first (left), the start place next: it opens there. */
+const HERE = 0;
+const START = 1;
 
 /** A favourite's page: the place and what the app calls it. */
 export interface OtherPlace {
@@ -89,12 +97,20 @@ interface Page {
   showWarnings(state: WarningsState): void;
   showAirQuality(airQuality: AirQuality | undefined): void;
   showError(): void;
+  /** The 📍 page: finding the location, or why it couldn't be found. */
+  showLocating(): void;
+  showLocationError(message: string): void;
+  /** The place's name, once known (the 📍 page). */
+  rename(name: string): void;
   /** The same weather again (new units). */
   redraw(): void;
 }
 
 // What a favourite's page loaded, kept while the app is open.
 const loaded = new Map<string, { at: number; forecast: Forecast }>();
+// Where the user was found (📍), kept while the app is open: Quick view
+// opened again soon shows it without asking again. Never saved.
+let found: { point: PickedPoint; name?: string; at: number } | undefined;
 const keyOf = (point: PickedPoint) => `${point.lat.toFixed(2)},${point.lng.toFixed(2)}`;
 
 /** Opens Quick view at `place`; `onClose` runs once it's closed (any way). */
@@ -116,13 +132,20 @@ export function openQuickView(
     onOpenMap(point: PickedPoint): void;
   },
 ): QuickView {
+  const others = favourites.filter((favourite) => !samePlace(favourite.point, place));
+  const recent = found && Date.now() - found.at < FRESH_MS ? found : undefined;
   const places: OtherPlace[] = [
+    { point: recent?.point ?? place, name: recent?.name ?? s('here') },
     { point: place, name: place.name ?? formatCoordinates(place.lat, place.lng) },
-    ...favourites.filter((favourite) => !samePlace(favourite.point, place)),
+    ...others,
   ];
+  const kinds: Kind[] = ['here', 'start', ...others.map((): Kind => 'favourite')];
+  let located = recent !== undefined;
   const dialog = el('dialog', 'quick-view');
-  const pages = places.map((other, index) => buildPage(other, index, pieces));
-  let current = 0;
+  const pages = places.map((other, index) =>
+    buildPage(other, index, pieces, kinds[index], () => void locate(), !located),
+  );
+  let current = START;
   let swiped = false;
   const controller = new AbortController();
 
@@ -138,9 +161,16 @@ export function openQuickView(
   settings.addEventListener('click', onSettings);
   const nav = el('nav', 'quick-view__nav');
   nav.setAttribute('aria-label', s('places'));
-  const several = pages.length > 1;
-  if (several) nav.append(previous, dots, next);
-  nav.append(settings);
+  // 📍 as on the map screen: the weather where you are, on the first page.
+  const here = el('button', 'button quick-view__arrow quick-view__here');
+  here.type = 'button';
+  here.setAttribute('aria-label', s('hereButton'));
+  here.append(iconEl('📍', 'quick-view__here-icon'));
+  here.addEventListener('click', () => {
+    goTo(HERE);
+    void locate();
+  });
+  nav.append(previous, dots, next, here, settings);
 
   const strip = el('div', 'quick-view__pages');
   strip.append(...pages.map((page) => page.element));
@@ -148,7 +178,7 @@ export function openQuickView(
   const openMap = el('button', 'button quick-view__map', s('openMap'));
   openMap.type = 'button';
   openMap.addEventListener('click', () => {
-    if (current > 0) onOpenMap(places[current].point);
+    if (current !== START && (current !== HERE || located)) onOpenMap(places[current].point);
     dialog.close();
   });
 
@@ -165,9 +195,11 @@ export function openQuickView(
     onClose();
   });
   dialog.showModal();
-  showPage(0);
+  // At the start place, without sliding there.
+  strip.scrollLeft = START * strip.clientWidth;
+  showPage(START);
   // The heading, not ⚙: a screen reader starts at the place's name.
-  pages[0].heading.focus();
+  pages[START].heading.focus();
 
   previous.addEventListener('click', () => goTo(current - 1));
   next.addEventListener('click', () => goTo(current + 1));
@@ -236,7 +268,10 @@ export function openQuickView(
     } else {
       dots.replaceChildren(
         ...pages.map((_, i) =>
-          el('span', i === current ? 'quick-view__dot quick-view__dot--on' : 'quick-view__dot'),
+          el(
+            'span',
+            `quick-view__dot${i === HERE ? ' quick-view__dot--here' : ''}${i === current ? ' quick-view__dot--on' : ''}`,
+          ),
         ),
       );
     }
@@ -246,7 +281,8 @@ export function openQuickView(
 
   /** A favourite's weather: from this visit's copy, else the services. */
   function loadPage(index: number) {
-    if (index < 1 || index >= pages.length) return;
+    if (index < 0 || index >= pages.length || index === START) return;
+    if (index === HERE && !located) return;
     const page = pages[index];
     const point = places[index].point;
     const key = keyOf(point);
@@ -285,7 +321,52 @@ export function openQuickView(
   // same weather again in the new units, as the panel does.
   const stopFollowingUnits = onUnitsChange(() => pages.forEach((page) => page.redraw()));
 
-  const start = pages[0];
+  /**
+   * 📍: asks the browser where the user is (it may ask for permission),
+   * then loads the weather there into the first page. Only on a press.
+   */
+  let locating = false;
+  async function locate() {
+    if (locating) return;
+    locating = true;
+    const page = pages[HERE];
+    page.showLocating();
+    try {
+      const position = await pieces.load.position();
+      if (controller.signal.aborted) return;
+      // Rounded to about 1 km, like every place the app shows.
+      const point: PickedPoint = {
+        lat: Math.round(position.lat * 100) / 100,
+        lng: Math.round(position.lng * 100) / 100,
+      };
+      places[HERE] = { point, name: s('here') };
+      found = { point, at: Date.now() };
+      located = true;
+      delete page.element.dataset.loading;
+      loadPage(HERE);
+      // Its name, from the same service as the map's (one request).
+      void import('../places/reverse')
+        .then(({ placeNameAt }) => placeNameAt(point.lat, point.lng, controller.signal))
+        .then((name) => {
+          if (!name || controller.signal.aborted) return;
+          places[HERE].name = name;
+          found = { point, name, at: found!.at };
+          page.rename(name);
+          showPage(current);
+        })
+        .catch(() => undefined);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        page.showLocationError(
+          error instanceof Error ? error.message : t('Your location could not be determined.'),
+        );
+      }
+    } finally {
+      locating = false;
+    }
+  }
+
+  const start = pages[START];
   const view: QuickView = {
     showForecast(point, forecast) {
       if (samePlace(point, place)) start.showForecast(forecast);
@@ -311,10 +392,20 @@ function navButton(symbol: string, className: string): HTMLButtonElement {
 }
 
 /** One place's page: its name, the weather now, air and UV, warnings, hours, days. */
-function buildPage(place: OtherPlace, index: number, pieces: PanelPieces): Page {
+function buildPage(
+  place: OtherPlace,
+  index: number,
+  pieces: PanelPieces,
+  pageKind: Kind,
+  onLocate: () => void,
+  /** The 📍 page before the location is known: the button first. */
+  asks: boolean,
+): Page {
   const { hourStrip, renderWarnings, nowcast, airQualityGlance, uv } = pieces;
   const id = (part: string) => `quick-view-${index}-${part}`;
-  const kind = index === 0 ? s('startPlace') : s('favourite');
+  const kind = s(
+    pageKind === 'here' ? 'hereKind' : pageKind === 'start' ? 'startPlace' : 'favourite',
+  );
 
   const name = el('h2', 'quick-view__place', place.name);
   name.id = id('place');
@@ -326,7 +417,15 @@ function buildPage(place: OtherPlace, index: number, pieces: PanelPieces): Page 
   // Filled when the weather (and then the warnings) arrive.
   const now = el('section', 'quick-view__now');
   now.setAttribute('aria-label', t('Current weather'));
-  now.append(el('p', 'quick-view__loading', t('Loading…')));
+  // The 📍 page, until a press: what it does, and the button.
+  const prompt = el('div', 'quick-view__prompt');
+  const locateButton = el('button', 'button quick-view__locate', s('showHere'));
+  locateButton.type = 'button';
+  locateButton.addEventListener('click', onLocate);
+  const promptMessage = el('p', 'quick-view__prompt-message', s('hereNote'));
+  promptMessage.setAttribute('role', 'status');
+  prompt.append(locateButton, promptMessage);
+  now.append(pageKind === 'here' && asks ? prompt : el('p', 'quick-view__loading', t('Loading…')));
   // Air quality and UV, side by side; shown with the weather.
   const airValue = el('p', 'quick-view__fact-value', t('Loading…'));
   const uvValue = el('div', 'quick-view__fact-value');
@@ -384,6 +483,20 @@ function buildPage(place: OtherPlace, index: number, pieces: PanelPieces): Page 
     },
     redraw() {
       if (forecastShown) page.showForecast(forecastShown);
+    },
+    showLocating() {
+      locateButton.setAttribute('aria-disabled', 'true');
+      promptMessage.textContent = t('Finding your location…');
+      if (!prompt.isConnected) now.replaceChildren(prompt);
+    },
+    showLocationError(message) {
+      locateButton.removeAttribute('aria-disabled');
+      promptMessage.textContent = message;
+      if (!prompt.isConnected) now.replaceChildren(prompt);
+    },
+    rename(newName) {
+      name.textContent = newName;
+      page.name = newName;
     },
   };
   return page;

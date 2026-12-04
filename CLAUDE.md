@@ -363,7 +363,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   free plan, EU jurisdiction: runs and stores only in the EU): an encrypted blob the Worker can't read (the app encrypts;
   the id and the write proof are derived from the key, only the proof's
   SHA-256 is kept), version check (412), ≤ 96 KB,
-  deleted 400 days after its last use
+  deleted 180 days after its last use (owner, 2026-12-04)
 - `.github/workflows/cleanup.yml` — deletes old CI test reports (keeps the
   newest 3) and finished raw shard results: once on landing, Mondays, and
   from Run workflow; the free plan has 0.5 GB of Actions storage, reports

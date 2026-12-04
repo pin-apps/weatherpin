@@ -266,7 +266,7 @@ test.describe('sync between devices', () => {
     expect(asked).toHaveLength(1);
     expect(asked[0]).toContain('encrypted on this device');
     expect(asked[0]).toContain('Cloudflare, set to store it only in the EU');
-    expect(asked[0]).toContain('400 days');
+    expect(asked[0]).toContain('180 days');
     await page.waitForTimeout(1000);
     expect(server.requests).toEqual([]);
     await expect(settings.getByRole('button', { name: 'Start new sync' })).toBeVisible();

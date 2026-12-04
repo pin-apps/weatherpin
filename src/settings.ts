@@ -267,7 +267,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     );
     if (!sure) return;
     // With sync on, the copy on the server can go too (else it stays for
-    // the other devices, or until 400 days unused).
+    // the other devices, or until 180 days unused).
     if (readStored('sync')) {
       const sync = await import('./sync/engine');
       const { s } = await import('./sync/texts');

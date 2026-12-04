@@ -60,7 +60,7 @@ export default {
  * One sync key's encrypted copy (SQLite-backed Durable Object, free plan,
  * in the EU jurisdiction: index.ts asks for it there).
  * Cloudflare runs one request at a time per object; the alarm deletes a
- * copy nobody has used for 400 days.
+ * copy nobody has used for 180 days.
  */
 export class SyncStore {
   constructor(private readonly state: { storage: SyncStorage }) {}

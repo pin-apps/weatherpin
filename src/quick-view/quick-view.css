@@ -27,7 +27,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   max-width: 34rem;
   height: 100%;
   margin: 0 auto;
@@ -35,43 +35,102 @@
     max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
-.quick-view__top,
+.quick-view__nav,
 .quick-view__map {
   flex: none;
 }
 
-.quick-view__middle {
+/* ‹ · · · › and ⚙ along the top. */
+.quick-view__nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.quick-view__arrow {
+  width: 44px;
+  padding: 0;
+  border-color: var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.quick-view__arrow:disabled {
+  opacity: 0.35;
+}
+
+.quick-view__dots {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  /* Holds the screen readers' hidden texts too (position: absolute), or
-     they'd make the whole view taller than the screen. */
-  position: relative;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-view__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.quick-view__dot--on {
+  background: var(--color-accent);
+}
+
+/* ⚙ on the right also when there are no arrows. */
+.quick-view__settings {
+  margin-left: auto;
+}
+
+/* The pages side by side; a swipe snaps to one. */
+.quick-view__pages {
+  display: flex;
+  flex: 1;
   min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.quick-view__pages::-webkit-scrollbar {
+  display: none;
+}
+
+/* One place: up and down only where it doesn't fit (a small phone, or
+   one on its side). */
+.quick-view__page {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  gap: 8px;
+  /* Holds the screen readers' hidden texts too (position: absolute), or
+     they'd make the view wider or taller than the screen. */
+  position: relative;
+  min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
-.quick-view__middle > * {
+.quick-view__page > * {
   flex: none;
-}
-
-.quick-view__top {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.quick-view__heading {
-  min-width: 0;
 }
 
 .quick-view__place {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -103,12 +162,12 @@
 
 .quick-view__now {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
 }
 
 .quick-view__icon {
-  font-size: 3.5rem;
+  font-size: 3.25rem;
   line-height: 1;
 }
 
@@ -117,7 +176,7 @@
 }
 
 .quick-view__temp {
-  font-size: 3.5rem;
+  font-size: 3.25rem;
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -146,7 +205,7 @@
 
 .quick-view__fact {
   min-width: 0;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -181,7 +240,7 @@
 }
 
 .quick-view__title {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--color-text-muted);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -201,7 +260,7 @@
 
 .quick-view__hours .hourly__item {
   gap: 2px;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .quick-view__day-list {
@@ -220,7 +279,7 @@
   flex-direction: column;
   gap: 2px;
   align-items: center;
-  padding: 8px 4px;
+  padding: 6px 4px;
   font-variant-numeric: tabular-nums;
 }
 

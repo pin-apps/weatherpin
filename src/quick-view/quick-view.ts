@@ -1,9 +1,12 @@
-// Quick view: the start place's weather on one calm screen, for a quick
+// Quick view: your places' weather on one calm screen each, for a quick
 // look when the app is opened from the home screen icon (or always, by
-// Settings → Opens to; or at #homescreen). A full-screen <dialog> over the
-// normal app, which loads the start place underneath as usual: the same
-// requests, refreshes and saved copy (main.ts hands the weather over), so
-// "Open the map" just closes it. See CLAUDE.md here.
+// Settings → Opens to; or at #homescreen). It opens at the start place;
+// swiping sideways (or ‹ ›) goes on to the favourites, in their order.
+// A full-screen <dialog> over the normal app, which loads the start place
+// underneath as usual (main.ts hands its weather over); a favourite's
+// weather is loaded only when its page is shown (and, once you've
+// swiped, the next page's). "Open the map" opens the page's place. See
+// CLAUDE.md here.
 
 import './quick-view.css';
 import { el, hiddenText, iconEl } from '../dom';
@@ -23,10 +26,11 @@ import type { hourStrip } from '../render/hourly';
 import type { renderWarnings, WarningsState } from '../render/warnings';
 import type { fillAirQualityGlance } from '../render/air-quality';
 import type { uvBadge } from '../render/current';
-import type { AirQuality } from '../weather/air-quality';
+import type { AirQuality, fetchAirQuality } from '../weather/air-quality';
 import type { sunProtectionWindow, todaysUvPeak, uvLevel } from '../weather/uv';
-import { currentHourIndex, type Forecast } from '../weather/api';
+import { currentHourIndex, type fetchForecast, type Forecast } from '../weather/api';
 import type { nowcast } from '../weather/nowcast';
+import type { fetchWarnings } from '../warnings/warnings';
 import { describeWeather } from '../weather/wmo';
 import { onUnitsChange } from '../units';
 import { s } from './texts';
@@ -34,11 +38,15 @@ import { s } from './texts';
 // A whole day, as in the panel: the strip scrolls sideways.
 const HOURS = 24;
 const DAYS = 3;
+/** More pages than this: "3 / 15" instead of dots. */
+const MAX_DOTS = 10;
+/** A favourite's weather is reused this long (as the panel refreshes). */
+const FRESH_MS = 15 * 60 * 1000;
 
 /**
- * The panel's own pieces, handed over by main.ts (they're in its start-up
- * code: importing them here would split them into a chunk of their own,
- * which costs start-up size).
+ * The panel's own pieces and the app's requests, handed over by main.ts
+ * (they're in its start-up code: importing them here would split them into
+ * a chunk of their own, which costs start-up size).
  */
 export interface PanelPieces {
   hourStrip: typeof hourStrip;
@@ -51,10 +59,21 @@ export interface PanelPieces {
     sunProtectionWindow: typeof sunProtectionWindow;
     uvBadge: typeof uvBadge;
   };
+  load: {
+    forecast: typeof fetchForecast;
+    airQuality: typeof fetchAirQuality;
+    warnings: typeof fetchWarnings;
+  };
+}
+
+/** A favourite's page: the place and what the app calls it. */
+export interface OtherPlace {
+  point: PickedPoint;
+  name: string;
 }
 
 export interface QuickView {
-  /** The place's weather (other places' are ignored). */
+  /** The start place's weather (other places' are ignored). */
   showForecast(point: PickedPoint, forecast: Forecast): void;
   showWarnings(point: PickedPoint, state: WarningsState): void;
   /** Undefined: it couldn't be loaded (a dash). */
@@ -62,27 +81,247 @@ export interface QuickView {
   close(): void;
 }
 
-/** Opens Quick view for `place`; `onClose` runs once it's closed (any way). */
+interface Page {
+  element: HTMLElement;
+  heading: HTMLElement;
+  name: string;
+  showForecast(forecast: Forecast): void;
+  showWarnings(state: WarningsState): void;
+  showAirQuality(airQuality: AirQuality | undefined): void;
+  showError(): void;
+  /** The same weather again (new units). */
+  redraw(): void;
+}
+
+// What a favourite's page loaded, kept while the app is open.
+const loaded = new Map<string, { at: number; forecast: Forecast }>();
+const keyOf = (point: PickedPoint) => `${point.lat.toFixed(2)},${point.lng.toFixed(2)}`;
+
+/** Opens Quick view at `place`; `onClose` runs once it's closed (any way). */
 export function openQuickView(
   place: PickedPoint,
-  { pieces, onClose, onSettings }: { pieces: PanelPieces; onClose(): void; onSettings(): void },
+  {
+    pieces,
+    favourites,
+    onClose,
+    onSettings,
+    onOpenMap,
+  }: {
+    pieces: PanelPieces;
+    /** The favourites in their order (the start place left out). */
+    favourites: OtherPlace[];
+    onClose(): void;
+    onSettings(): void;
+    /** "Open the map" on a favourite's page: show it on the map. */
+    onOpenMap(point: PickedPoint): void;
+  },
 ): QuickView {
-  const { hourStrip, renderWarnings, nowcast, airQualityGlance, uv } = pieces;
+  const places: OtherPlace[] = [
+    { point: place, name: place.name ?? formatCoordinates(place.lat, place.lng) },
+    ...favourites.filter((favourite) => !samePlace(favourite.point, place)),
+  ];
   const dialog = el('dialog', 'quick-view');
-  dialog.setAttribute('aria-labelledby', 'quick-view-place');
+  const pages = places.map((other, index) => buildPage(other, index, pieces));
+  let current = 0;
+  let swiped = false;
+  const controller = new AbortController();
 
-  const name = el('h2', 'quick-view__place', place.name ?? formatCoordinates(place.lat, place.lng));
-  name.id = 'quick-view-place';
-  const status = el('p', 'quick-view__status', s('startPlace'));
-  const heading = el('div', 'quick-view__heading');
-  heading.append(name, status);
+  // ‹ · · · › and ⚙: arrows and dots only with more than one place.
+  const previous = navButton('‹', 'quick-view__previous');
+  const next = navButton('›', 'quick-view__next');
+  const dots = el('p', 'quick-view__dots');
+  dots.setAttribute('aria-hidden', 'true');
   const settings = el('button', 'button quick-view__settings');
   settings.type = 'button';
   settings.setAttribute('aria-label', s('settings'));
   settings.append(iconEl('⚙', 'quick-view__settings-icon'));
   settings.addEventListener('click', onSettings);
+  const nav = el('nav', 'quick-view__nav');
+  nav.setAttribute('aria-label', s('places'));
+  const several = pages.length > 1;
+  if (several) nav.append(previous, dots, next);
+  nav.append(settings);
+
+  const strip = el('div', 'quick-view__pages');
+  strip.append(...pages.map((page) => page.element));
+
+  const openMap = el('button', 'button quick-view__map', s('openMap'));
+  openMap.type = 'button';
+  openMap.addEventListener('click', () => {
+    if (current > 0) onOpenMap(places[current].point);
+    dialog.close();
+  });
+
+  const body = el('div', 'quick-view__body');
+  body.append(nav, strip, openMap);
+  dialog.append(body);
+  document.body.append(dialog);
+  // Escape closes it too: to the map, like the button.
+  dialog.addEventListener('close', () => {
+    controller.abort();
+    document.removeEventListener('keydown', onKey);
+    stopFollowingUnits();
+    dialog.remove();
+    onClose();
+  });
+  dialog.showModal();
+  showPage(0);
+  // The heading, not ⚙: a screen reader starts at the place's name.
+  pages[0].heading.focus();
+
+  previous.addEventListener('click', () => goTo(current - 1));
+  next.addEventListener('click', () => goTo(current + 1));
+  // ← and → as well (not in the hour strip, which scrolls with them).
+  // On the whole page: focus can leave the dialog when an arrow is
+  // disabled under it.
+  function onKey(event: KeyboardEvent) {
+    if ((event.target as Element | null)?.closest?.('.hourly, input')) return;
+    if (event.key === 'ArrowLeft') goTo(current - 1);
+    else if (event.key === 'ArrowRight') goTo(current + 1);
+  }
+  document.addEventListener('keydown', onKey);
+  // A swipe: the strip snaps to a page; which one is where it rests.
+  // While ‹ or › slide it, the page is already decided: wait for arrival.
+  let sliding: number | undefined;
+  let settling = 0;
+  strip.addEventListener('scroll', () => {
+    cancelAnimationFrame(settling);
+    settling = requestAnimationFrame(() => {
+      const index = Math.round(strip.scrollLeft / Math.max(strip.clientWidth, 1));
+      if (sliding !== undefined) {
+        if (index === sliding && strip.scrollLeft % strip.clientWidth < 2) sliding = undefined;
+        return;
+      }
+      if (index !== current) {
+        swiped = true;
+        showPage(index);
+      }
+    });
+  });
+
+  function goTo(index: number) {
+    if (index < 0 || index >= pages.length) return;
+    swiped = true;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const left = index * strip.clientWidth;
+    sliding = Math.abs(strip.scrollLeft - left) < 2 ? undefined : index;
+    strip.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    showPage(index);
+  }
+
+  /** Marks page `index` as the one shown; loads it (and the next, once swiped). */
+  function showPage(index: number) {
+    current = Math.min(Math.max(index, 0), pages.length - 1);
+    pages.forEach((page, i) => {
+      // Only the page shown can be read or focused.
+      page.element.inert = i !== current;
+    });
+    dialog.setAttribute('aria-labelledby', pages[current].heading.id);
+    const focused = document.activeElement;
+    previous.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+    // The arrow pressed last is now disabled: focus on the other one.
+    if (focused === previous && previous.disabled) next.focus();
+    if (focused === next && next.disabled) previous.focus();
+    previous.setAttribute(
+      'aria-label',
+      current > 0 ? s('previous', { place: pages[current - 1].name }) : s('previousNone'),
+    );
+    next.setAttribute(
+      'aria-label',
+      current < pages.length - 1 ? s('next', { place: pages[current + 1].name }) : s('nextNone'),
+    );
+    if (pages.length > MAX_DOTS) {
+      dots.textContent = `${current + 1} / ${pages.length}`;
+    } else {
+      dots.replaceChildren(
+        ...pages.map((_, i) =>
+          el('span', i === current ? 'quick-view__dot quick-view__dot--on' : 'quick-view__dot'),
+        ),
+      );
+    }
+    loadPage(current);
+    if (swiped) loadPage(current + 1);
+  }
+
+  /** A favourite's weather: from this visit's copy, else the services. */
+  function loadPage(index: number) {
+    if (index < 1 || index >= pages.length) return;
+    const page = pages[index];
+    const point = places[index].point;
+    const key = keyOf(point);
+    if (page.element.dataset.loading) return;
+    page.element.dataset.loading = 'yes';
+    const kept = loaded.get(key);
+    const forecastRequest =
+      kept && Date.now() - kept.at < FRESH_MS
+        ? Promise.resolve(kept.forecast)
+        : pieces.load.forecast(point.lat, point.lng, controller.signal).then((forecast) => {
+            loaded.set(key, { at: Date.now(), forecast });
+            return forecast;
+          });
+    void forecastRequest.then(
+      (forecast) => {
+        page.showForecast(forecast);
+        pieces.load.airQuality(point.lat, point.lng, controller.signal).then(
+          (airQuality) => page.showAirQuality(airQuality),
+          () => !controller.signal.aborted && page.showAirQuality(undefined),
+        );
+        pieces.load.warnings(point.lat, point.lng, forecast.timezone, controller.signal).then(
+          (warnings) => page.showWarnings(warnings ?? 'not-covered'),
+          () => !controller.signal.aborted && page.showWarnings('failed'),
+        );
+      },
+      () => {
+        if (controller.signal.aborted) return;
+        page.showError();
+        // Tried again when the page is shown again.
+        delete page.element.dataset.loading;
+      },
+    );
+  }
+
+  // °C/°F (or wind units) changed, e.g. in Settings opened from ⚙: the
+  // same weather again in the new units, as the panel does.
+  const stopFollowingUnits = onUnitsChange(() => pages.forEach((page) => page.redraw()));
+
+  const start = pages[0];
+  const view: QuickView = {
+    showForecast(point, forecast) {
+      if (samePlace(point, place)) start.showForecast(forecast);
+    },
+    showWarnings(point, state) {
+      if (samePlace(point, place)) start.showWarnings(state);
+    },
+    showAirQuality(point, airQuality) {
+      if (samePlace(point, place)) start.showAirQuality(airQuality);
+    },
+    close() {
+      if (dialog.open) dialog.close();
+    },
+  };
+  return view;
+}
+
+function navButton(symbol: string, className: string): HTMLButtonElement {
+  const button = el('button', `button quick-view__arrow ${className}`);
+  button.type = 'button';
+  button.append(iconEl(symbol, 'quick-view__arrow-icon'));
+  return button;
+}
+
+/** One place's page: its name, the weather now, air and UV, warnings, hours, days. */
+function buildPage(place: OtherPlace, index: number, pieces: PanelPieces): Page {
+  const { hourStrip, renderWarnings, nowcast, airQualityGlance, uv } = pieces;
+  const id = (part: string) => `quick-view-${index}-${part}`;
+  const kind = index === 0 ? s('startPlace') : s('favourite');
+
+  const name = el('h2', 'quick-view__place', place.name);
+  name.id = id('place');
+  name.tabIndex = -1;
+  const status = el('p', 'quick-view__status', kind);
   const top = el('header', 'quick-view__top');
-  top.append(heading, settings);
+  top.append(name, status);
 
   // Filled when the weather (and then the warnings) arrive.
   const now = el('section', 'quick-view__now');
@@ -93,86 +332,68 @@ export function openQuickView(
   const uvValue = el('div', 'quick-view__fact-value');
   const facts = el('div', 'quick-view__extras');
   facts.hidden = true;
-  facts.append(fact(t('Air quality'), airValue), fact(s('uvToday'), uvValue));
+  facts.append(fact(t('Air quality'), airValue, id('air')), fact(s('uvToday'), uvValue, id('uv')));
   const warnings = el('div', 'quick-view__warnings');
   const nowcastLine = el('p', 'quick-view__nowcast');
   nowcastLine.hidden = true;
   const hours = el('section', 'quick-view__hours');
   const days = el('section', 'quick-view__days');
 
-  const openMap = el('button', 'button quick-view__map', s('openMap'));
-  openMap.type = 'button';
-  openMap.addEventListener('click', () => dialog.close());
-
-  const body = el('div', 'quick-view__body');
-  // The place and the map button stay put; only this part scrolls, and
-  // only where it doesn't fit (a small phone, or one on its side).
-  const middle = el('div', 'quick-view__middle');
-  middle.append(now, facts, warnings, nowcastLine, hours, days);
-  body.append(top, middle, openMap);
-  dialog.append(body);
-  document.body.append(dialog);
-  // Escape closes it too: to the map, like the button.
-  dialog.addEventListener('close', () => {
-    stopFollowingUnits();
-    dialog.remove();
-    onClose();
-  });
-  dialog.showModal();
-  // The heading, not ⚙: a screen reader starts at the place's name.
-  name.tabIndex = -1;
-  name.focus();
+  // The page scrolls up and down only where it doesn't fit (a small phone,
+  // or one on its side); the strip of pages sideways.
+  const element = el('section', 'quick-view__page');
+  element.setAttribute('aria-labelledby', name.id);
+  element.append(top, now, facts, warnings, nowcastLine, hours, days);
 
   let forecastShown: Forecast | undefined;
   let warningsShown: WarningsState | undefined;
-
-  // °C/°F (or wind units) changed, e.g. in Settings opened from ⚙: the
-  // same weather again in the new units, as the panel does.
-  const stopFollowingUnits = onUnitsChange(() => {
-    if (forecastShown) view.showForecast(place, forecastShown);
-  });
 
   function drawWarnings() {
     if (!forecastShown || warningsShown === undefined) return;
     warnings.replaceChildren(renderWarnings(warningsShown, forecastShown));
   }
 
-  const view: QuickView = {
-    showForecast(point, forecast) {
-      if (!samePlace(point, place)) return;
+  const page: Page = {
+    element,
+    heading: name,
+    name: place.name,
+    showForecast(forecast) {
       forecastShown = forecast;
-      status.textContent = `${s('startPlace')} · ${updated(forecast)}`;
+      status.textContent = `${kind} · ${updated(forecast)}`;
       now.replaceChildren(...currentWeather(forecast));
       const text = nowcast(forecast);
       nowcastLine.textContent = text ?? '';
       nowcastLine.hidden = !text;
-      hours.replaceChildren(...nextHours(forecast, hourStrip));
-      days.replaceChildren(...nextDays(forecast));
+      hours.replaceChildren(...nextHours(forecast, hourStrip, id('hours')));
+      days.replaceChildren(...nextDays(forecast, id('days')));
       uvValue.replaceChildren(...uvToday(forecast, uv));
       facts.hidden = false;
       drawWarnings();
     },
-    showWarnings(point, state) {
-      if (!samePlace(point, place)) return;
+    showWarnings(state) {
       warningsShown = state;
       drawWarnings();
     },
-    showAirQuality(point, airQuality) {
-      if (!samePlace(point, place)) return;
+    showAirQuality(airQuality) {
       airQualityGlance(airValue, airQuality);
     },
-    close() {
-      if (dialog.open) dialog.close();
+    showError() {
+      now.replaceChildren(
+        el('p', 'quick-view__loading', t('Something went wrong loading the weather.')),
+      );
+    },
+    redraw() {
+      if (forecastShown) page.showForecast(forecastShown);
     },
   };
-  return view;
+  return page;
 }
 
 /** A small box: a grey title over a value. */
-function fact(title: string, value: HTMLElement): HTMLElement {
+function fact(title: string, value: HTMLElement, id: string): HTMLElement {
   const box = el('section', 'quick-view__fact');
   const heading = el('h3', 'quick-view__title', title);
-  heading.id = `quick-view-${title.replace(/\W+/g, '-').toLowerCase()}`;
+  heading.id = id;
   box.setAttribute('aria-labelledby', heading.id);
   box.append(heading, value);
   return box;
@@ -235,18 +456,18 @@ function currentWeather(forecast: Forecast): HTMLElement[] {
   return [iconEl(condition.icon, 'quick-view__icon'), facts];
 }
 
-function nextHours(forecast: Forecast, strip: typeof hourStrip): HTMLElement[] {
+function nextHours(forecast: Forecast, strip: typeof hourStrip, id: string): HTMLElement[] {
   const start = Math.max(currentHourIndex(forecast), 0);
   const end = Math.min(start + HOURS, forecast.hourly.time.length);
   const title = el('h3', 'quick-view__title', t('Next 24 hours'));
-  title.id = 'quick-view-hours';
+  title.id = id;
   return [title, strip(forecast, start, end, { labelledBy: title.id, firstIsNow: true })];
 }
 
-function nextDays(forecast: Forecast): HTMLElement[] {
+function nextDays(forecast: Forecast, id: string): HTMLElement[] {
   const daily = forecast.daily;
   const title = el('h3', 'quick-view__title', s('nextDays'));
-  title.id = 'quick-view-days';
+  title.id = id;
   const list = el('ul', 'quick-view__day-list');
   list.setAttribute('aria-labelledby', title.id);
   // Tomorrow on: today is in the big numbers above.

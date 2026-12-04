@@ -35,6 +35,18 @@ Notes for this folder. The root file's rules still apply.
   tested): the 3 days as columns, the nowcast as a plain line. Nothing
   scrolls sideways but the hour strip (`position: relative`: else its 24
   hidden texts make the view ~1400 px wide; the owner saw it on iPhone).
+- Pages (owner, 2026-12-04): the start place first (it always opens
+  there), then the favourites in their order (the start place left out),
+  side by side in a strip that snaps (`scroll-snap`): a swipe, ‹ ›
+  (44 px, labelled "Next place: Oslo") or ← → change the page; dots
+  (`aria-hidden`), "3 / 15" past 10 places. Only the page shown is
+  readable (`inert` on the others); the dialog is named after it. A
+  favourite's forecast, air quality and warnings load only when its page
+  is shown, and once the user has swiped, the next page's too (opening
+  costs no more than before); kept 15 min while the app is open. The hour
+  strip keeps its own sideways scroll. "Open the map" on a favourite's
+  page loads that place in the app (`onOpenMap`). Planned next: a 📍 page
+  first on the left (current location, only after a press).
 - Follows light/dark and every colour skin through the colour variables;
   the 1990s skin also gets the typewriter temperature and, in light, a
   navy title bar (`quick-view.css`, tested).

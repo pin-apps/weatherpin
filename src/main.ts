@@ -15,6 +15,7 @@ import { setUpPanelMenu } from './panel-menu';
 import { placeFromHash, placeHash } from './place-link';
 import { placeLabel, zoomForPlace } from './places/geocoding';
 import { noteJourney, setUpLevelChip } from './journey/chip';
+import { displayName, loadFavourites } from './favourites/store';
 import { samePlace } from './places/same-place';
 import { SAUNA_ZOOM, saunaPoint } from './sauna';
 import { SANTA_ZOOM, santaPoint } from './santa';
@@ -376,6 +377,17 @@ function openQuickView(place: PickedPoint) {
           nowcast,
           airQualityGlance: fillAirQualityGlance,
           uv: { uvLevel, todaysUvPeak, sunProtectionWindow, uvBadge },
+          load: { forecast: fetchForecast, airQuality: fetchAirQuality, warnings: fetchWarnings },
+        },
+        favourites: loadFavourites().map((favourite) => ({
+          point: { lat: favourite.lat, lng: favourite.lng, name: favourite.name },
+          name: displayName(favourite),
+        })),
+        // A favourite's page: the map at that place.
+        onOpenMap(point) {
+          if (currentPoint && samePlace(point, currentPoint)) return;
+          void loadWeather(point, 'replace');
+          worldMap.goTo(point, panelCoveredArea());
         },
         onClose() {
           quickView = undefined;

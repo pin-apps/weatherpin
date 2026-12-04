@@ -151,7 +151,7 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     await expect(page.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
     await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
     await expect(
-      page.getByRole('button', { name: '📍 Show the weather where I am' }),
+      page.getByRole('button', { name: 'Show the weather where I am' }),
     ).toBeVisible();
     expect(await violations(page)).toEqual([]);
     await page.keyboard.press('ArrowRight');

@@ -38,10 +38,10 @@ const TEXTS = {
     nb: 'Været der jeg er',
   },
   showHere: {
-    en: '📍 Show the weather where I am',
-    fi: '📍 Näytä sää sijainnissani',
-    sv: '📍 Visa vädret där jag är',
-    nb: '📍 Vis været der jeg er',
+    en: 'Show the weather where I am',
+    fi: 'Näytä sää sijainnissani',
+    sv: 'Visa vädret där jag är',
+    nb: 'Vis været der jeg er',
   },
   hereNote: {
     en: 'Your location is asked for only when you press the button, and not saved.',

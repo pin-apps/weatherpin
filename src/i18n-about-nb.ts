@@ -7,8 +7,9 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
     'Trykk hvor som helst på verdenskartet, søk etter et sted eller bruk posisjonen din for å se været der: nå, de neste 24 timene og 7 dagene, med luftkvalitet, UV, nedbørsradar og farevarsler.',
   'Where the data comes from': 'Hvor dataene kommer fra',
   Privacy: 'Personvern',
-  'Questions about your data, or a request to delete it:':
-    'Spørsmål om dataene dine, eller en forespørsel om å slette dem:',
+  'Questions about privacy:': 'Spørsmål om personvern:',
+  "We can't tell whose data is whose, so only you can delete yours: Clear saved data in Settings, and Delete synced data if you use sync.":
+    'Vi kan ikke vite hvem dataene tilhører, så bare du kan slette dine: Slett lagrede data i Innstillinger, og Slett synkroniserte data hvis du bruker synkronisering.',
   'Use at your own risk': 'Bruk på eget ansvar',
   "Forecasts can be wrong, and data can be late or missing. Don't rely on this app alone where safety is at stake, such as at sea, in the mountains or in severe weather. Follow the official warnings of your national weather service.":
     'Værvarsler kan slå feil, og data kan være forsinket eller mangle. Ikke stol på denne appen alene når sikkerheten står på spill, for eksempel på sjøen, på fjellet eller i farlig vær. Følg de offisielle farevarslene fra den nasjonale værtjenesten.',

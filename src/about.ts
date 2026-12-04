@@ -12,7 +12,7 @@ export function setUpAbout(dialog: HTMLDialogElement): void {
     const link = dialog.querySelector<HTMLAnchorElement>('.about__privacy-email')!;
     // Kept reversed: the build would fold any plain joining back into one
     // string, and the bundle is as easy for bots to read as the page.
-    const address = [...'ppa.niprehtaew@ycavirp-ksa'].reverse().join('');
+    const address = [...'ppa.niprehtaew@ycavirp'].reverse().join('');
     link.href = `mailto:${address}`;
     link.textContent = address;
   }

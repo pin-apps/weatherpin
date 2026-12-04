@@ -26,7 +26,7 @@ Notes for this folder. The root file's rules still apply.
 - Shows: the place, "Start place · Updated 14:05", the weather now (big
   temperature, feels like, today's high and low), the warnings line
   (always: boxes or why there's none, as in the panel), the nowcast line
-  when there is one, the next 24 hours (scrolled sideways, as in the panel), the next 3 days, "Open the map".
+  when there is one, air quality (the panel's glance badge and scale) and today's UV peak with the sun protection hours in two small boxes, the next 24 hours (scrolled sideways, as in the panel), the next 3 days, "Open the map".
 - Follows light/dark and every colour skin through the colour variables;
   the 1990s skin also gets the typewriter temperature and, in light, a
   navy title bar (`quick-view.css`, tested).

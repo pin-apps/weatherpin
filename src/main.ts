@@ -25,9 +25,12 @@ import { QUICK_VIEW_HASH, startsInQuickView } from './opens-to';
 import type { QuickView } from './quick-view/quick-view';
 import { hourStrip } from './render/hourly';
 import { renderWarnings, type WarningsState } from './render/warnings';
+import { fillAirQualityGlance } from './render/air-quality';
+import { uvBadge } from './render/current';
+import { sunProtectionWindow, todaysUvPeak, uvLevel } from './weather/uv';
 import { nowcast } from './weather/nowcast';
 import { readStored } from './storage';
-import { fetchAirQuality } from './weather/air-quality';
+import { fetchAirQuality, type AirQuality } from './weather/air-quality';
 import { fetchWarnings, inFinland } from './warnings/warnings';
 import { fetchForecast, WeatherError, type Forecast } from './weather/api';
 import { fetchMarine } from './weather/marine';
@@ -353,6 +356,8 @@ let quizOpen = false;
 // The place shown and its weather (for the level picture, journey/).
 let shownWeather: { point: PickedPoint; forecast: Forecast } | undefined;
 let shownWarnings: [PickedPoint, WarningsState] | undefined;
+// Undefined air quality: it couldn't be loaded.
+let shownAirQuality: [PickedPoint, AirQuality | undefined] | undefined;
 
 // Quick view (quick-view/): the start place's weather on one screen, over
 // the app, which loads the place underneath as usual; loaded on demand.
@@ -365,7 +370,13 @@ function openQuickView(place: PickedPoint) {
   void import('./quick-view/quick-view')
     .then(({ openQuickView }) => {
       const view = (quickView = openQuickView(place, {
-        pieces: { hourStrip, renderWarnings, nowcast },
+        pieces: {
+          hourStrip,
+          renderWarnings,
+          nowcast,
+          airQualityGlance: fillAirQualityGlance,
+          uv: { uvLevel, todaysUvPeak, sunProtectionWindow, uvBadge },
+        },
         onClose() {
           quickView = undefined;
           // The place's own address again, so a reload shows the map.
@@ -375,6 +386,7 @@ function openQuickView(place: PickedPoint) {
       }));
       if (shownWeather) view.showForecast(shownWeather.point, shownWeather.forecast);
       if (shownWarnings) view.showWarnings(...shownWarnings);
+      if (shownAirQuality) view.showAirQuality(...shownAirQuality);
     })
     .finally(() => root.classList.remove('quick-view-opening'));
 }
@@ -604,9 +616,15 @@ async function loadWeather(
   // section just says it's unavailable (a refresh keeps the older values).
   try {
     const airQuality = await airQualityRequest;
-    if (!controller.signal.aborted) panel.showAirQuality(airQuality);
+    if (controller.signal.aborted) return;
+    panel.showAirQuality(airQuality);
+    shownAirQuality = [point, airQuality];
+    quickView?.showAirQuality(...shownAirQuality);
   } catch {
-    if (!controller.signal.aborted && !quiet) panel.showAirQualityUnavailable();
+    if (controller.signal.aborted || quiet) return;
+    panel.showAirQualityUnavailable();
+    shownAirQuality = [point, undefined];
+    quickView?.showAirQuality(...shownAirQuality);
   }
 }
 

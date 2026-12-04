@@ -58,6 +58,13 @@ test.describe('quick view', () => {
     await expect(view.locator('.warnings__coverage')).toContainText(
       'No official warnings in effect',
     );
+    // Air quality on the place's scale, and today's UV peak with the hours
+    // that need sun protection (as in the panel).
+    const air = view.getByRole('region', { name: 'Air quality' });
+    await expect(air).toHaveText(/Air quality\s*30\s*Fair\s*European AQI/);
+    const uv = view.getByRole('region', { name: 'UV today' });
+    await expect(uv.locator('.uv')).toHaveText('3 Moderate');
+    await expect(uv).toContainText('Sun protection 11:00–13:00');
     // A whole day, scrolled sideways as in the panel.
     await expect(view.locator('.hourly__item')).toHaveCount(24);
     await expect(view.locator('.hourly__item').first()).toContainText('Now');
@@ -86,6 +93,21 @@ test.describe('quick view', () => {
       await expect(box).toBeVisible();
       await box.locator('summary').click();
       await expect(box.locator('.warning__text').first()).toBeVisible();
+    });
+  });
+
+  test.describe('when air quality fails to load', () => {
+    test.use({ airQualityMode: 'server-error' });
+
+    test('a dash, and the weather as usual', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.getByRole('region', { name: 'Air quality' })).toHaveText(
+        /Air quality\s*–$/,
+      );
+      await expect(view.getByRole('region', { name: 'UV today' }).locator('.uv')).toBeVisible();
+      await expect(view.locator('.quick-view__temp')).toHaveText(/°/);
     });
   });
 
@@ -182,6 +204,8 @@ test.describe('quick view', () => {
         icon: '.quick-view__icon',
         temperature: '.quick-view__temp',
         feels: '.quick-view__feels',
+        air: '.quick-view__fact:first-child',
+        uv: '.quick-view__fact:last-child',
         warnings: '.quick-view__warnings',
         hours: '.quick-view__hours',
         days: '.quick-view__days',
@@ -272,6 +296,8 @@ test.describe('quick view', () => {
       await expect(view.locator('.quick-view__status')).toContainText('Aloituspaikka');
       await expect(view.getByText('Seuraavat 24 tuntia')).toBeVisible();
       await expect(view.getByText('Tulevat päivät')).toBeVisible();
+      await expect(view.getByRole('region', { name: 'Ilmanlaatu' })).toBeVisible();
+      await expect(view.getByRole('region', { name: 'UV tänään' })).toBeVisible();
       await expect(view.locator('.quick-view__feels')).toContainText(/Ylin .+, alin /);
     });
   });

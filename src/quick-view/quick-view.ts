@@ -8,6 +8,7 @@
 import './quick-view.css';
 import { el, hiddenText, iconEl } from '../dom';
 import {
+  formatClockTime,
   formatCoordinates,
   formatDayTimeIn,
   formatTemperature,
@@ -20,6 +21,10 @@ import type { PickedPoint } from '../map';
 import { samePlace } from '../places/same-place';
 import type { hourStrip } from '../render/hourly';
 import type { renderWarnings, WarningsState } from '../render/warnings';
+import type { fillAirQualityGlance } from '../render/air-quality';
+import type { uvBadge } from '../render/current';
+import type { AirQuality } from '../weather/air-quality';
+import type { sunProtectionWindow, todaysUvPeak, uvLevel } from '../weather/uv';
 import { currentHourIndex, type Forecast } from '../weather/api';
 import type { nowcast } from '../weather/nowcast';
 import { describeWeather } from '../weather/wmo';
@@ -38,12 +43,21 @@ export interface PanelPieces {
   hourStrip: typeof hourStrip;
   renderWarnings: typeof renderWarnings;
   nowcast: typeof nowcast;
+  airQualityGlance: typeof fillAirQualityGlance;
+  uv: {
+    uvLevel: typeof uvLevel;
+    todaysUvPeak: typeof todaysUvPeak;
+    sunProtectionWindow: typeof sunProtectionWindow;
+    uvBadge: typeof uvBadge;
+  };
 }
 
 export interface QuickView {
   /** The place's weather (other places' are ignored). */
   showForecast(point: PickedPoint, forecast: Forecast): void;
   showWarnings(point: PickedPoint, state: WarningsState): void;
+  /** Undefined: it couldn't be loaded (a dash). */
+  showAirQuality(point: PickedPoint, airQuality: AirQuality | undefined): void;
   close(): void;
 }
 
@@ -52,7 +66,7 @@ export function openQuickView(
   place: PickedPoint,
   { pieces, onClose, onSettings }: { pieces: PanelPieces; onClose(): void; onSettings(): void },
 ): QuickView {
-  const { hourStrip, renderWarnings, nowcast } = pieces;
+  const { hourStrip, renderWarnings, nowcast, airQualityGlance, uv } = pieces;
   const dialog = el('dialog', 'quick-view');
   dialog.setAttribute('aria-labelledby', 'quick-view-place');
 
@@ -73,6 +87,12 @@ export function openQuickView(
   const now = el('section', 'quick-view__now');
   now.setAttribute('aria-label', t('Current weather'));
   now.append(el('p', 'quick-view__loading', t('Loading…')));
+  // Air quality and UV, side by side; shown with the weather.
+  const airValue = el('p', 'quick-view__fact-value', t('Loading…'));
+  const uvValue = el('div', 'quick-view__fact-value');
+  const facts = el('div', 'quick-view__extras');
+  facts.hidden = true;
+  facts.append(fact(t('Air quality'), airValue), fact(s('uvToday'), uvValue));
   const warnings = el('div', 'quick-view__warnings');
   const nowcastLine = el('p', 'quick-view__nowcast');
   nowcastLine.hidden = true;
@@ -84,7 +104,7 @@ export function openQuickView(
   openMap.addEventListener('click', () => dialog.close());
 
   const body = el('div', 'quick-view__body');
-  body.append(top, now, warnings, nowcastLine, hours, days, openMap);
+  body.append(top, now, facts, warnings, nowcastLine, hours, days, openMap);
   dialog.append(body);
   document.body.append(dialog);
   // Escape closes it too: to the map, like the button.
@@ -116,6 +136,8 @@ export function openQuickView(
       nowcastLine.hidden = !text;
       hours.replaceChildren(...nextHours(forecast, hourStrip));
       days.replaceChildren(...nextDays(forecast));
+      uvValue.replaceChildren(...uvToday(forecast, uv));
+      facts.hidden = false;
       drawWarnings();
     },
     showWarnings(point, state) {
@@ -123,10 +145,47 @@ export function openQuickView(
       warningsShown = state;
       drawWarnings();
     },
+    showAirQuality(point, airQuality) {
+      if (!samePlace(point, place)) return;
+      airQualityGlance(airValue, airQuality);
+    },
     close() {
       if (dialog.open) dialog.close();
     },
   };
+}
+
+/** A small box: a grey title over a value. */
+function fact(title: string, value: HTMLElement): HTMLElement {
+  const box = el('section', 'quick-view__fact');
+  const heading = el('h3', 'quick-view__title', title);
+  heading.id = `quick-view-${title.replace(/\W+/g, '-').toLowerCase()}`;
+  box.setAttribute('aria-labelledby', heading.id);
+  box.append(heading, value);
+  return box;
+}
+
+/**
+ * Today's highest UV as the panel's badge ("5 Moderate"), and the hours
+ * that need sun protection when there are any; the rest of the day low.
+ */
+function uvToday(forecast: Forecast, uv: PanelPieces['uv']): (HTMLElement | string)[] {
+  const peak = uv.todaysUvPeak(forecast)?.uvIndex ?? forecast.current.uv_index;
+  if (peak == null) return ['–'];
+  const level = uv.uvLevel(peak);
+  const parts: (HTMLElement | string)[] = [
+    uv.uvBadge(level.value, level.level, `${level.value} ${t(level.label)}`),
+  ];
+  const protection = uv.sunProtectionWindow(forecast);
+  if (protection) {
+    const from = formatClockTime(protection.from);
+    const hours =
+      protection.from === protection.to
+        ? t('around {time}', { time: from })
+        : `${from}–${formatClockTime(protection.to)}`;
+    parts.push(el('span', 'quick-view__protection', t('Sun protection {hours}', { hours })));
+  }
+  return parts;
 }
 
 /** "Updated 20:15", or the saved copy's time without a connection. */

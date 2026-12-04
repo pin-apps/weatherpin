@@ -111,7 +111,10 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   const syncPart = dialog.querySelector<HTMLElement>('.settings__sync')!;
   function renderSync() {
     if (!storageAvailable()) return;
-    void import('./sync/settings-ui').then((sync) => sync.showSyncSettings(syncPart));
+    // A reload meanwhile (a new language) cuts the loading short: no matter.
+    void import('./sync/settings-ui')
+      .then((sync) => sync.showSyncSettings(syncPart))
+      .catch(() => undefined);
   }
 
   function open() {

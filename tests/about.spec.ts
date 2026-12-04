@@ -53,7 +53,7 @@ test.describe('About dialog', () => {
 
   test('opened, it shows the privacy address (a role address), and no other', async ({ page }) => {
     // Reversed here too: the public repo never holds it in plain text.
-    const address = [...'ppa.niprehtaew@ycavirp-ksa'].reverse().join('');
+    const address = [...'ppa.niprehtaew@ycavirp'].reverse().join('');
     await page.goto('/#about');
     const link = about(page).getByRole('link', { name: address });
     await expect(link).toHaveAttribute('href', `mailto:${address}`);

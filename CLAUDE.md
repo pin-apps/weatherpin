@@ -335,7 +335,13 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   accepted (`isCapId`); GET/HEAD only; no location is ever sent (the app
   matches points itself). Only the app's own pages may ask
   (`Sec-Fetch-Site: same-origin`, else a Referer from the site; others
-  get 403). `types.ts` is shared with the app
+  get 403). `types.ts` is shared with the app. `sync.ts`: opt-in sync
+  between a user's own devices, `GET/PUT/DELETE /api/sync/<id>`, one
+  SQLite-backed Durable Object per sync key (`SyncStore` in `index.ts`,
+  free plan): an encrypted blob the Worker can't read (the app encrypts;
+  the id and the write proof are derived from the key, only the proof's
+  SHA-256 is kept), version check (412), ≤ 96 KB, one write per 5 s,
+  deleted 400 days after its last use
 - `.github/workflows/cleanup.yml` — deletes old CI test reports (keeps the
   newest 3) and finished raw shard results: once on landing, Mondays, and
   from Run workflow; the free plan has 0.5 GB of Actions storage, reports
@@ -395,8 +401,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `src/weather/api.ts` as fetch's `signal` (the caller keeps checking its
   own signal; a time-out counts as a failed request). Tested in
   `tests/offline.spec.ts`.
-- No backend beyond the Worker broker in `worker/` (free plan only), no API
-  keys in the app. Open-Meteo is free and keyless; don't add other servers.
+- No backend beyond the Worker in `worker/` (the warnings broker and
+  opt-in sync's encrypted copies; free plan only), no API keys in the
+  app. Open-Meteo is free and keyless; don't add other servers.
 - Times from Open-Meteo are in the location's timezone (`timezone=auto`), not
   the browser's. Don't run them through `new Date()` unadjusted.
 - Longitudes sent to the API are normalised to -180..180.

@@ -1,16 +1,32 @@
 // The site's Worker. Cloudflare serves the app's files (dist/) itself; only
-// /api/* reaches this script (wrangler.jsonc: run_worker_first). The only
-// API so far: FMI's warnings for Finland (fmi.ts).
+// /api/* reaches this script (wrangler.jsonc: run_worker_first): FMI's
+// warnings for Finland (fmi.ts) and sync between a user's own devices
+// (sync.ts, one Durable Object per sync key).
 
-import { handleApi } from './fmi.ts';
+import { fromOurPages, handleApi } from './fmi.ts';
+import { handleSyncObject, syncIdOf, type SyncStorage } from './sync.ts';
+
+interface DurableObjectStub {
+  fetch(request: Request): Promise<Response>;
+}
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  SYNC: {
+    idFromName(name: string): unknown;
+    get(id: unknown): DurableObjectStub;
+  };
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
+    const syncId = syncIdOf(pathname);
+    if (syncId !== undefined) {
+      if (!fromOurPages(request)) return new Response('Only for weatherpin.app', { status: 403 });
+      if (!syncId) return new Response('Not a sync id', { status: 400 });
+      return env.SYNC.get(env.SYNC.idFromName(syncId)).fetch(request);
+    }
     if (pathname.startsWith('/api/')) {
       return handleApi(request, {
         fetch: (input, init) => fetch(input, init),
@@ -21,3 +37,20 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+/**
+ * One sync key's encrypted copy (SQLite-backed Durable Object, free plan).
+ * Cloudflare runs one request at a time per object; the alarm deletes a
+ * copy nobody has used for 400 days.
+ */
+export class SyncStore {
+  constructor(private readonly state: { storage: SyncStorage }) {}
+
+  fetch(request: Request): Promise<Response> {
+    return handleSyncObject(request, this.state.storage, () => Date.now());
+  }
+
+  alarm(): Promise<void> {
+    return this.state.storage.deleteAll();
+  }
+}

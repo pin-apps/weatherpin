@@ -144,7 +144,7 @@ async function warning(deps: Deps, id: string): Promise<Response> {
  * the cache keeps any abuse away from FMI, and the free plan caps the cost
  * at zero.
  */
-function fromOurPages(request: Request): boolean {
+export function fromOurPages(request: Request): boolean {
   const site = request.headers.get('Sec-Fetch-Site');
   if (site) return site === 'same-origin';
   const referer = request.headers.get('Referer');

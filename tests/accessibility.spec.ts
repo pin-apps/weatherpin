@@ -119,6 +119,8 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     await page.route('**/api/sync/**', (route) =>
       route.fulfill({ json: { version: route.request().method() === 'PUT' ? ++version : 0 } }),
     );
+    // Yes to "Turn on sync?".
+    page.on('dialog', (dialog) => void dialog.accept());
     await page.goto('/');
     await page.getByRole('button', { name: 'Settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Settings' });

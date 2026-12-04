@@ -61,6 +61,16 @@ export function showSyncSettings(container: HTMLElement): void {
   const offButton = button(s('off'), 'settings__choice', () => {
     if (isSyncOn()) {
       if (!window.confirm(s('offSure'))) return;
+      // The last device: offer to delete the server's copy too.
+      const alone = syncedDevices().length <= 1;
+      if (alone && window.confirm(s('alsoDelete'))) {
+        void deleteSynced().then((done) => {
+          message.textContent = done ? '' : s('notDone');
+          setupOpen = false;
+          render();
+        });
+        return;
+      }
       turnOff();
     }
     setupOpen = false;
@@ -77,7 +87,9 @@ export function showSyncSettings(container: HTMLElement): void {
 
   // Turning it on: what happens, then a new sync or joining one.
   const setup = el('div', 'sync__setup');
+  // An explicit yes, with what's kept where, before anything is sent.
   const startButton = button(s('startNew'), 'sync__start', () => {
+    if (!window.confirm(s('startSure'))) return;
     void act(() => startNewSync());
   });
   const joinInput = el('input', 'sync__join-input');

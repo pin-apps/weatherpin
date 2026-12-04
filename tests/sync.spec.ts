@@ -53,9 +53,19 @@ function fakeSyncServer() {
   return { handle, requests, saved };
 }
 
-async function serve(page: Page, server: ReturnType<typeof fakeSyncServer>) {
+/** Answers the app's questions: yes, unless `answer` says otherwise. Returns what was asked. */
+async function serve(
+  page: Page,
+  server: ReturnType<typeof fakeSyncServer>,
+  answer: (question: string) => boolean = () => true,
+) {
+  const asked: string[] = [];
   await page.route('**/api/sync/**', server.handle);
-  page.on('dialog', (dialog) => void dialog.accept());
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void (answer(dialog.message()) ? dialog.accept() : dialog.dismiss());
+  });
+  return asked;
 }
 
 const syncGroup = (settings: ReturnType<Page['locator']>) =>
@@ -211,6 +221,56 @@ test.describe('sync between devices', () => {
     );
     expect(other.problems).toEqual([]);
     await other.page.context().close();
+  });
+
+  test('starting asks first, saying what is kept where; no means nothing is sent', async ({
+    page,
+  }) => {
+    const server = fakeSyncServer();
+    const asked = await serve(page, server, () => false);
+    await openApp(page);
+    const settings = await turnOn(page);
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain('encrypted on this device');
+    expect(asked[0]).toContain('Cloudflare, set to store it only in the EU');
+    expect(asked[0]).toContain('400 days');
+    await page.waitForTimeout(1000);
+    expect(server.requests).toEqual([]);
+    await expect(settings.getByRole('button', { name: 'Start new sync' })).toBeVisible();
+  });
+
+  test('the only device turned off: the copy on the server can be deleted too', async ({
+    page,
+  }) => {
+    const server = fakeSyncServer();
+    const asked = await serve(page, server);
+    await openApp(page);
+    const settings = await turnOn(page);
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    await expect(settings.getByRole('status').filter({ hasText: /On · synced/ })).toBeVisible();
+    expect(server.saved()).not.toBe('null');
+    await syncGroup(settings).getByRole('button', { name: 'Off' }).click();
+    await expect(syncGroup(settings).getByRole('button', { name: 'Off' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(asked.at(-1)).toContain('This is the only synced device');
+    await expect.poll(() => server.saved()).toBe('null');
+  });
+
+  test('"Clear saved data" with sync on: the copy on the server can go too', async ({ page }) => {
+    const server = fakeSyncServer();
+    const asked = await serve(page, server);
+    await openApp(page);
+    const settings = await turnOn(page);
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    await expect(settings.getByRole('status').filter({ hasText: /On · synced/ })).toBeVisible();
+    await settings.getByRole('button', { name: 'Clear saved data' }).click();
+    await expect.poll(() => server.saved()).toBe('null');
+    expect(asked.at(-1)).toContain('Also delete the synced copy from the server');
+    await page.waitForURL((url) => !url.hash);
+    expect(await page.evaluate(() => localStorage.getItem('nordic-weather:sync'))).toBeNull();
   });
 
   test('turned off: nothing more is sent', async ({ page }) => {

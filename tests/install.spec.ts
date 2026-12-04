@@ -115,10 +115,11 @@ test.describe('add to home screen', () => {
       });
     });
 
-    test('says so, no button', async ({ page }) => {
+    test('nothing to add: no App section', async ({ page }) => {
       await openApp(page);
       const settings = await openSettings(page);
-      await expect(settings.getByText('Added to the home screen.')).toBeVisible();
+      await expect(settings.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+      await expect(settings.getByRole('heading', { name: 'App', exact: true })).toBeHidden();
       await expect(installButton(settings)).toBeHidden();
     });
   });

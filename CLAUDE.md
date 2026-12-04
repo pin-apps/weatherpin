@@ -183,7 +183,13 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   (Chromium's `beforeinstallprompt`) from start-up for Settings; knows
   whether the app runs from the home screen
 - `src/settings.ts` — the Settings dialog, opened from ⚙ next to the
-  search box: "📲 Add to home screen" (the browser's install dialog where
+  search box, grouped by how often each is used (2026-12-04 tidy-up):
+  appearance and colours (a dot of each set's colours), units, language,
+  the start place and Quick view, moving to another device, App, then
+  Delete (its own heading, error colour) and About; the title and × stay
+  at the top while it scrolls; each message shows under its own buttons.
+  "📲 Add to home screen" (hidden in the app opened from the home
+  screen; the browser's install dialog where
   there is one, else how to do it: iPhone/iPad Share → Add to Home
   Screen, Firefox ⋮ → Install, others the menu; "Added to the home
   screen." once installed), appearance (Automatic/Light/Dark) and colours

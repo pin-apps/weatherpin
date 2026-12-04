@@ -833,18 +833,6 @@
           </button>
         </header>
 
-        <!-- Add to home screen (settings.ts, install-prompt.ts). -->
-        <section class="settings__app" aria-labelledby="settings-app">
-          <h3 id="settings-app" data-i18n>App</h3>
-          <button type="button" class="button settings__install">
-            <span aria-hidden="true">📲</span> <span data-i18n>Add to home screen</span>
-          </button>
-          <p class="settings__hint settings__install-hint" hidden></p>
-          <p class="settings__hint settings__installed" hidden data-i18n>
-            Added to the home screen.
-          </p>
-        </section>
-
         <h3 id="settings-theme" data-i18n>Appearance</h3>
         <div
           class="settings__choices"
@@ -978,6 +966,7 @@
             Norsk
           </button>
         </div>
+        <p class="settings__message settings__language-message" role="status"></p>
 
         <section class="settings__start" aria-labelledby="settings-start">
           <h3 id="settings-start" data-i18n>Start place</h3>
@@ -1005,8 +994,7 @@
               </button>
             </div>
             <p class="settings__hint" data-i18n>
-              Quick view shows the start place's weather on one screen. Automatic: Quick view from
-              the home screen icon, the map in a browser. A link to a place always opens the map.
+              Automatic: Quick view from the home screen icon, the map in a browser.
             </p>
             <p class="settings__start-quick">
               <button type="button" class="button settings__quick-open" data-i18n>
@@ -1020,8 +1008,8 @@
         <section class="settings__backup" aria-labelledby="settings-backup">
           <h3 id="settings-backup" data-i18n>Move to another device</h3>
           <p class="settings__hint" data-i18n>
-            Save your favourites, settings, level and squares in a file, then open it on the other
-            device. Nothing is sent anywhere. The file lists the places you've saved and been.
+            Your favourites, settings, level and squares in a file, with the places you've been.
+            Nothing is sent anywhere.
           </p>
           <p class="settings__backup-buttons">
             <button type="button" class="button settings__export" data-i18n>
@@ -1037,15 +1025,32 @@
               hidden
             />
           </p>
+          <p class="settings__message settings__backup-message" role="status"></p>
         </section>
 
-        <p class="settings__actions">
-          <button type="button" class="button settings__squares" hidden data-i18n>
-            Delete my squares
+        <!-- Add to home screen (settings.ts, install-prompt.ts). -->
+        <section class="settings__app" aria-labelledby="settings-app">
+          <h3 id="settings-app" data-i18n>App</h3>
+          <button type="button" class="button settings__install">
+            <span aria-hidden="true">📲</span> <span data-i18n>Add to home screen</span>
           </button>
-          <button type="button" class="button settings__clear" data-i18n>Clear saved data</button>
-        </p>
-        <p class="settings__message" role="status"></p>
+          <p class="settings__hint settings__install-hint" hidden></p>
+          <p class="settings__hint settings__installed" hidden data-i18n>
+            Added to the home screen.
+          </p>
+        </section>
+
+        <!-- Last, apart from the choices, in the error colour: they delete. -->
+        <section class="settings__delete" aria-labelledby="settings-delete">
+          <h3 id="settings-delete" data-i18n>Delete</h3>
+          <p class="settings__actions">
+            <button type="button" class="button settings__squares" hidden data-i18n>
+              Delete my squares
+            </button>
+            <button type="button" class="button settings__clear" data-i18n>Clear saved data</button>
+          </p>
+          <p class="settings__message settings__delete-message" role="status"></p>
+        </section>
         <p class="settings__about"><a href="#about" data-i18n>About Weatherpin</a></p>
       </div>
     </dialog>

@@ -2257,6 +2257,99 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   margin: 16px 0 0;
 }
 
+/* The title and × stay at the top while Settings scrolls: on a phone the
+   start place and the rest are far below it. */
+.settings .about__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -20px;
+  padding: 0 20px;
+  background: var(--color-surface);
+}
+
+.settings__message {
+  margin: 8px 0 0;
+}
+
+/* Deleting: apart and in the error colour, so it never reads as a choice. */
+.settings__delete .settings__actions {
+  margin: 0;
+}
+
+.settings__delete .button {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.settings__app[hidden],
+.settings__delete[hidden] {
+  display: none;
+}
+
+/* Each colour set's own background and accent, in a dot before its name,
+   light or dark as the app is now. */
+.settings__choices[data-setting='skin'] .settings__choice::before {
+  content: '';
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 6px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 50%;
+  vertical-align: -0.125rem;
+  background: linear-gradient(135deg, var(--swatch-bg) 50%, var(--swatch-accent) 50%);
+}
+
+.settings [data-value='classic'] {
+  --swatch-bg: #eef3f7;
+  --swatch-accent: #0b63ce;
+}
+.settings [data-value='nordic'] {
+  --swatch-bg: #e8f1f6;
+  --swatch-accent: #0e6a70;
+}
+.settings [data-value='sauna'] {
+  --swatch-bg: #f4ebe0;
+  --swatch-accent: #9a3d12;
+}
+.settings [data-value='retro'] {
+  --swatch-bg: #f3e7c9;
+  --swatch-accent: #a8430c;
+}
+.settings [data-value='contrast'] {
+  --swatch-bg: #ffffff;
+  --swatch-accent: #0033cc;
+}
+.settings [data-value='nineties'] {
+  --swatch-bg: #c0c0c0;
+  --swatch-accent: #000080;
+}
+[data-theme='dark'] .settings [data-value='classic'] {
+  --swatch-bg: #111a24;
+  --swatch-accent: #5aa2ff;
+}
+[data-theme='dark'] .settings [data-value='nordic'] {
+  --swatch-bg: #07131f;
+  --swatch-accent: #5fe0b5;
+}
+[data-theme='dark'] .settings [data-value='sauna'] {
+  --swatch-bg: #1a120c;
+  --swatch-accent: #ff9b54;
+}
+[data-theme='dark'] .settings [data-value='retro'] {
+  --swatch-bg: #2a1d14;
+  --swatch-accent: #ffa940;
+}
+[data-theme='dark'] .settings [data-value='contrast'] {
+  --swatch-bg: #000000;
+  --swatch-accent: #ffd400;
+}
+[data-theme='dark'] .settings [data-value='nineties'] {
+  --swatch-bg: #0a0a0a;
+  --swatch-accent: #ffff55;
+}
+
 .settings a {
   color: var(--color-accent);
 }

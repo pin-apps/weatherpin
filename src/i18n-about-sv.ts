@@ -60,6 +60,8 @@ export const SWEDISH_ABOUT: Record<string, string> = {
     'För att visa vädret skickas koordinaterna för den plats du väljer till vädertjänsterna ovan, och för en plats du trycker på även till OpenStreetMaps Nominatim, för dess namn. För Vädret en viss dag skickas även dagen du väljer till Open-Meteo, och den sparas inte. Som för alla webbplatser ser de, liksom karttjänsten och Cloudflare (webbplatsens värdtjänst), din IP-adress.',
   'html:privacy-location':
     'Din position används bara när du trycker på Min position. Den sparas bara om du gör platsen till din startplats, och med dess väder (ovan), avrundad till ungefär 1 km. När du trycker på 📍 Jag var här frågas den en gång till, och bara rutan på 1 km där du var sparas på den här enheten, med vilken sorts väder det var. Poängen för På plats bygger på hedersord: appen kontrollerar inte om en position är äkta.',
+  'html:privacy-sync':
+    'Synkronisering (Inställningar, av om du inte slår på den) håller en kopia av samma uppgifter på weatherpin.apps server så att dina egna enheter kan dela dem. Den krypteras först på din enhet med en nyckel som bara dina enheter har (den finns i synklänken), så servern kan inte läsa den; servern ser bara dess storlek och när den ändras. Att stänga av synkroniseringen eller radera den synkade datan stoppar den; en kopia som ingen använder på 400 dagar raderas.',
   'html:privacy-camera':
     'Himmelsvyns 📷 Kamera visar kamerans bild med himlen ritad ovanpå, med hjälp av telefonens kompass och lutning. Bilden stannar på din enhet: den sparas eller skickas aldrig någonstans.',
   'html:privacy-address':

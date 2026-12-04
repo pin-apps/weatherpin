@@ -108,7 +108,7 @@ licence: all rights reserved).
   (needs `npx playwright install chromium webkit` once)
 - `npm run test:e2e:report` — open the last test report (screenshots)
 - `npm run check:size` — gzipped JS/CSS that loads at start against their
-  budgets: code 76 KB (incl. `src/i18n.ts`'s own chunk), texts 12 KB (the largest language file, as a
+  budgets: code 77 KB (incl. `src/i18n.ts`'s own chunk), texts 12 KB (the largest language file, as a
   visitor gets one), CSS 14 KB; files loaded on demand are listed, not
   counted; after a build; CI runs it
 - `npm run check:i18n` — every text has a Finnish, a Swedish and a

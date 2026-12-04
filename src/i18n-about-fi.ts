@@ -60,6 +60,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     'Sään näyttämiseksi valitsemasi paikan koordinaatit lähetetään yllä mainituille sääpalveluille, ja napautetun paikan nimen hakemiseksi myös OpenStreetMapin Nominatimille. Toiminnossa Sää tiettynä päivänä Open-Meteolle lähetetään myös valitsemasi päivä, eikä sitä tallenneta. Kuten minkä tahansa verkkosivun kohdalla, ne, karttapalvelu ja sivustoa isännöivä Cloudflare näkevät IP-osoitteesi.',
   'html:privacy-location':
     'Sijaintiasi käytetään vain, kun painat Oma sijainti -painiketta. Se tallennetaan vain, jos teet siitä paikasta aloituspaikkasi, sekä sen sään kanssa (yllä), noin 1 km:n tarkkuudella. Kun painat 📍 Olin täällä, sijaintia kysytään vielä kerran, ja tälle laitteelle tallennetaan vain 1 km:n ruutu, jossa olit, sekä sen hetken säätyyppi. Paikan päällä -pisteet ovat kunniasanan varassa: sovellus ei tarkista, onko sijainti oikea.',
+  'html:privacy-sync':
+    'Synkronointi (asetuksissa, pois päältä, ellet laita sitä päälle) pitää samoista tiedoista kopion weatherpin.appin palvelimella, jotta omat laitteesi voivat jakaa ne. Se salataan ensin laitteellasi avaimella, joka on vain laitteillasi (se on synkronointilinkissä), joten palvelin ei voi lukea sitä; palvelin näkee vain sen koon ja milloin se muuttuu. Synkronoinnin laittaminen pois tai synkronoitujen tietojen poistaminen lopettaa sen; kopio, jota kukaan ei käytä 400 päivään, poistetaan.',
   'html:privacy-camera':
     'Taivasnäkymän 📷 Kamera näyttää kamerasi kuvan ja piirtää taivaan sen päälle puhelimen kompassin ja kallistuksen avulla. Kuva pysyy laitteellasi: sitä ei koskaan tallenneta eikä lähetetä minnekään.',
   'html:privacy-address':

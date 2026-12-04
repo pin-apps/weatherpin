@@ -113,6 +113,27 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test('Settings with sync: turning it on, then on with its devices and link', async ({ page }) => {
+    // A stand-in server: nothing synced yet, and every write accepted.
+    let version = 0;
+    await page.route('**/api/sync/**', (route) =>
+      route.fulfill({ json: { version: route.request().method() === 'PUT' ? ++version : 0 } }),
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    const sync = settings.getByRole('group', { name: 'Sync', exact: true });
+    await sync.getByRole('button', { name: 'On' }).click();
+    await expect(settings.getByRole('button', { name: 'Start new sync' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    await settings.getByRole('button', { name: '➕ Add a device' }).click();
+    await expect(settings.getByRole('textbox', { name: 'Sync link' })).toBeVisible();
+    await expect(settings.getByRole('list', { name: 'Synced devices' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the weather frog card', async ({ page }) => {
     await page.goto('/#at=59.91,10.75&name=Oslo');
     await expect(page.locator('.current__temp')).toBeVisible();

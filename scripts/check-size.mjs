@@ -30,7 +30,10 @@ import { gzipSync } from 'node:zlib';
 // south of the world above the phone sheet and the sheet lowering while
 // the map is used (a core map fix, +0.3 KB), on top of request time limits
 // (+0.13 KB); start-up was at 74.84 KB.
-const BUDGET_KB = { '.js': 76, texts: 12, '.css': 14 };
+// Code 76 → 77 KB on 2026-12-04, on purpose: opt-in sync must start with
+// the app when it's on (a check for the saved key and #sync= links, ~0.1
+// KB; the rest loads only then); start-up was at 76.0 KB after Quick view.
+const BUDGET_KB = { '.js': 77, texts: 12, '.css': 14 };
 const LABELS = { '.js': 'JS code', texts: 'Texts (largest language)', '.css': 'CSS' };
 const ASSETS = 'dist/assets';
 

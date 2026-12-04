@@ -58,8 +58,13 @@ test.describe('quick view', () => {
     await expect(view.locator('.warnings__coverage')).toContainText(
       'No official warnings in effect',
     );
-    await expect(view.locator('.hourly__item')).toHaveCount(6);
+    // A whole day, scrolled sideways as in the panel.
+    await expect(view.locator('.hourly__item')).toHaveCount(24);
     await expect(view.locator('.hourly__item').first()).toContainText('Now');
+    const strip = view.locator('ol.hourly');
+    expect(await strip.evaluate((list) => list.scrollWidth > list.clientWidth)).toBe(true);
+    await view.locator('.hourly__item').last().scrollIntoViewIfNeeded();
+    await expect(view.locator('.hourly__item').last()).toBeInViewport();
     await expect(view.locator('.quick-view__day')).toHaveCount(3);
     // The address stays plain while it's open.
     expect(new URL(page.url()).hash).toBe('');
@@ -265,7 +270,7 @@ test.describe('quick view', () => {
       const view = quickView(page);
       await expect(view.getByRole('button', { name: 'Avaa kartta' })).toBeVisible();
       await expect(view.locator('.quick-view__status')).toContainText('Aloituspaikka');
-      await expect(view.getByText('Seuraavat tunnit')).toBeVisible();
+      await expect(view.getByText('Seuraavat 24 tuntia')).toBeVisible();
       await expect(view.getByText('Tulevat päivät')).toBeVisible();
       await expect(view.locator('.quick-view__feels')).toContainText(/Ylin .+, alin /);
     });

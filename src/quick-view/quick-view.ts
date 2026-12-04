@@ -25,7 +25,8 @@ import type { nowcast } from '../weather/nowcast';
 import { describeWeather } from '../weather/wmo';
 import { s } from './texts';
 
-const HOURS = 6;
+// A whole day, as in the panel: the strip scrolls sideways.
+const HOURS = 24;
 const DAYS = 3;
 
 /**
@@ -165,7 +166,7 @@ function currentWeather(forecast: Forecast): HTMLElement[] {
 function nextHours(forecast: Forecast, strip: typeof hourStrip): HTMLElement[] {
   const start = Math.max(currentHourIndex(forecast), 0);
   const end = Math.min(start + HOURS, forecast.hourly.time.length);
-  const title = el('h3', 'quick-view__title', s('nextHours'));
+  const title = el('h3', 'quick-view__title', t('Next 24 hours'));
   title.id = 'quick-view-hours';
   return [title, strip(forecast, start, end, { labelledBy: title.id, firstIsNow: true })];
 }

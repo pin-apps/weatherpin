@@ -25,12 +25,6 @@ const TEXTS = {
     sv: 'Högst {high}, lägst {low}',
     nb: 'Høyest {high}, lavest {low}',
   },
-  nextHours: {
-    en: 'Next hours',
-    fi: 'Seuraavat tunnit',
-    sv: 'De närmaste timmarna',
-    nb: 'De neste timene',
-  },
   nextDays: {
     en: 'Next days',
     fi: 'Tulevat päivät',

@@ -1,0 +1,112 @@
+/* Sync in Settings (settings-ui.ts): calm, like the rest of Settings. */
+
+.sync__setup,
+.sync__on {
+  margin-top: 8px;
+}
+
+.sync__setup > .button,
+.sync__add {
+  margin-top: 8px;
+}
+
+.sync__join-label {
+  display: block;
+  margin-top: 12px;
+}
+
+.sync__join-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sync__join-input,
+.sync__link {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.sync__status {
+  margin: 0;
+}
+
+/* "Sync now" / "Try again": a small text button in the status line. */
+.sync__now {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sync__now[hidden] {
+  display: none;
+}
+
+.sync__devices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sync__device {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sync__device:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sync__device-name {
+  font-weight: 600;
+}
+
+.sync__device-seen {
+  flex: 1;
+  color: var(--color-text-muted);
+}
+
+.sync__warning {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+}
+
+.sync__warning::before {
+  content: '⚠️ ';
+}
+
+.sync__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.sync__delete {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.sync__setup[hidden],
+.sync__on[hidden],
+.sync__add-panel[hidden] {
+  display: none;
+}

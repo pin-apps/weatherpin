@@ -1,7 +1,8 @@
 // Sync between a user's own devices (opt-in, Settings → Sync): the
 // encrypted copy of their data, kept by a Durable Object per sync key.
 //
-//   GET    /api/sync/<id>   { version, data } (404 when there's none)
+//   GET    /api/sync/<id>   { version, data }, or { version: 0 } when
+//                           there's none (not an error: a new sync)
 //   PUT    /api/sync/<id>   { version, data }: `version` is the one the
 //                           device last read (0 for a new one); 412 when
 //                           another device wrote first
@@ -81,7 +82,7 @@ export async function handleSyncObject(
   const keepUntil = () => storage.setAlarm(now() + KEEP_UNUSED_MS);
 
   if (request.method === 'GET') {
-    if (!saved) return error(404, 'Nothing synced');
+    if (!saved) return json({ version: 0 });
     await keepUntil();
     return json({ version: saved.version, data: saved.data });
   }

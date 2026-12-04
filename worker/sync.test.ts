@@ -64,9 +64,11 @@ test('ids and paths: 43 base64url characters only', () => {
   assert.equal(syncIdOf('/api/fmi/warnings'), undefined);
 });
 
-test('nothing yet: 404; the first write is version 1 and reads back', async () => {
+test('nothing yet: version 0; the first write is version 1 and reads back', async () => {
   const { call } = setup();
-  assert.equal((await call('GET')).status, 404);
+  const none = await call('GET');
+  assert.equal(none.status, 200);
+  assert.deepEqual(await none.json(), { version: 0 });
   const written = await call('PUT', { version: 0, data: 'ciphertext-1' });
   assert.equal(written.status, 200);
   assert.deepEqual(await written.json(), { version: 1 });
@@ -120,7 +122,7 @@ test('deleting removes it; then a new start is possible', async () => {
   await call('PUT', { version: 0, data: 'a' });
   assert.equal((await call('DELETE')).status, 204);
   assert.equal(memory.items.size, 0);
-  assert.equal((await call('GET')).status, 404);
+  assert.deepEqual(await (await call('GET')).json(), { version: 0 });
 });
 
 test('kept 400 days from the last use (read or write)', async () => {

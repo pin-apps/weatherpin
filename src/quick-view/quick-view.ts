@@ -104,7 +104,11 @@ export function openQuickView(
   openMap.addEventListener('click', () => dialog.close());
 
   const body = el('div', 'quick-view__body');
-  body.append(top, now, facts, warnings, nowcastLine, hours, days, openMap);
+  // The place and the map button stay put; only this part scrolls, and
+  // only where it doesn't fit (a small phone, or one on its side).
+  const middle = el('div', 'quick-view__middle');
+  middle.append(now, facts, warnings, nowcastLine, hours, days);
+  body.append(top, middle, openMap);
   dialog.append(body);
   document.body.append(dialog);
   // Escape closes it too: to the map, like the button.
@@ -250,12 +254,14 @@ function nextDays(forecast: Forecast): HTMLElement[] {
       hiddenText(`, ${t('temperature|Low')} `),
       orDash(daily.temperature_2m_min[i], formatTemperature),
     );
+    const temps = el('span', 'quick-view__temps');
+    temps.append(high, ' ', low);
     row.append(
       el('span', 'quick-view__weekday', formatWeekday(daily.time[i])),
       iconEl(condition.icon, 'quick-view__day-icon'),
-      el('span', 'quick-view__day-text', condition.description),
-      high,
-      low,
+      // Said, not shown: three days side by side leave no room for it.
+      hiddenText(condition.description),
+      temps,
     );
     list.append(row);
   }

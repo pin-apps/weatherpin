@@ -198,31 +198,45 @@ test.describe('quick view', () => {
       await expect(view.locator('.quick-view__day')).toHaveCount(3);
       await expect(view.locator('.warnings__coverage')).toBeVisible();
 
-      const parts = {
+      // The three areas side by side, then the parts inside the middle one
+      // (which may scroll: its parts can sit under the map button, clipped).
+      expect(
+        overlappingPairs(
+          await visibleBoxes(page, {
+            place: '.quick-view__place',
+            settings: '.quick-view__settings',
+            middle: '.quick-view__middle',
+            map: '.quick-view__map',
+          }),
+        ),
+      ).toEqual([]);
+      expect(
+        overlappingPairs(
+          await visibleBoxes(page, {
+            icon: '.quick-view__icon',
+            temperature: '.quick-view__temp',
+            feels: '.quick-view__feels',
+            air: '.quick-view__fact:first-child',
+            uv: '.quick-view__fact:last-child',
+            warnings: '.quick-view__warnings',
+            hours: '.quick-view__hours',
+            days: '.quick-view__days',
+          }),
+        ),
+      ).toEqual([]);
+      const top = await visibleBoxes(page, {
         place: '.quick-view__place',
         settings: '.quick-view__settings',
-        icon: '.quick-view__icon',
         temperature: '.quick-view__temp',
-        feels: '.quick-view__feels',
-        air: '.quick-view__fact:first-child',
-        uv: '.quick-view__fact:last-child',
-        warnings: '.quick-view__warnings',
-        hours: '.quick-view__hours',
-        days: '.quick-view__days',
-        map: '.quick-view__map',
-      };
-      expect(overlappingPairs(await visibleBoxes(page, parts))).toEqual([]);
-      const top = await visibleBoxes(page, {
-        place: parts.place,
-        settings: parts.settings,
-        temperature: parts.temperature,
       });
       expect(top).toHaveLength(3);
       expect(offScreen(page, top)).toEqual([]);
-      // Below the fold on a phone on its side: it scrolls there.
+      // One screen, like an app: the view itself never scrolls; the place
+      // and the map button stay put (only the middle scrolls, where it
+      // doesn't fit).
       const map = view.getByRole('button', { name: 'Open the map' });
-      await map.scrollIntoViewIfNeeded();
-      await expect(map).toBeInViewport();
+      await expect(map).toBeInViewport({ ratio: 1 });
+      expect(await view.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
       const box = (await map.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(44);
 
@@ -245,6 +259,20 @@ test.describe('quick view', () => {
       expect(tooSmall).toEqual([]);
     },
   );
+
+  test.describe('on an iPhone 13 from the home screen (no browser bars)', () => {
+    test.use({ viewport: { width: 390, height: 760 } });
+
+    test('everything fits: nothing to scroll', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator('.quick-view__day')).toHaveCount(3);
+      await expect(view.locator('.quick-view__extras .aqi')).toBeVisible();
+      const middle = view.locator('.quick-view__middle');
+      expect(await middle.evaluate((part) => part.scrollHeight - part.clientHeight)).toBe(0);
+    });
+  });
 
   test(
     'follows the colours chosen in Settings: the 1990s skin',

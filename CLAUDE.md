@@ -355,7 +355,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   get 403). `types.ts` is shared with the app. `sync.ts`: opt-in sync
   between a user's own devices, `GET/PUT/DELETE /api/sync/<id>`, one
   SQLite-backed Durable Object per sync key (`SyncStore` in `index.ts`,
-  free plan): an encrypted blob the Worker can't read (the app encrypts;
+  free plan, EU jurisdiction: runs and stores only in the EU): an encrypted blob the Worker can't read (the app encrypts;
   the id and the write proof are derived from the key, only the proof's
   SHA-256 is kept), version check (412), ≤ 96 KB,
   deleted 400 days after its last use

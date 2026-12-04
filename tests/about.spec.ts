@@ -47,6 +47,19 @@ test.describe('About dialog', () => {
     await openApp(page);
     const html = await page.locator('#about').evaluate((dialog) => dialog.outerHTML);
     // (Environment Canada's licence page lives on eccc-msc.github.io: fine.)
+    // Not even the privacy address: it's put together when About opens.
     expect(html).not.toMatch(/github\.com|gitlab|@|mailto:/i);
+  });
+
+  test('opened, it shows the privacy address (a role address), and no other', async ({ page }) => {
+    await page.goto('/#about');
+    const link = about(page).getByRole('link', { name: 'privacy@weatherpin.app' });
+    await expect(link).toHaveAttribute('href', 'mailto:privacy@weatherpin.app');
+    const html = await about(page).evaluate((dialog) => dialog.outerHTML);
+    expect(html.match(/[\w.+-]+@[\w.-]+/g)).toEqual([
+      'privacy@weatherpin.app',
+      'privacy@weatherpin.app',
+    ]);
+    expect(html).not.toMatch(/github\.com|gitlab/i);
   });
 });

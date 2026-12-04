@@ -673,6 +673,12 @@
             bookmarked or shared. It stays in your browser unless you share the link.
           </li>
         </ul>
+        <!-- The address is put together by about.ts when About opens, so
+             it isn't in the page's HTML for address-harvesting bots. -->
+        <p class="about__contact">
+          <span data-i18n>Questions about your data, or a request to delete it:</span>
+          <a class="about__privacy-email"></a>
+        </p>
         <h3 data-i18n>Use at your own risk</h3>
         <ul class="about__list">
           <li data-i18n>

@@ -6,10 +6,24 @@
 import { loadAboutTexts, translatePage } from './i18n';
 
 export function setUpAbout(dialog: HTMLDialogElement): void {
+  // The privacy address, put together here: plain in the page's HTML it
+  // would be picked up by address-harvesting bots (spam).
+  function showPrivacyAddress() {
+    const link = dialog.querySelector<HTMLAnchorElement>('.about__privacy-email')!;
+    // Kept reversed: the build would fold any plain joining back into one
+    // string, and the bundle is as easy for bots to read as the page.
+    const address = [...'ppa.niprehtaew@ycavirp'].reverse().join('');
+    link.href = `mailto:${address}`;
+    link.textContent = address;
+  }
+
   // Its texts load on the first opening (i18n.ts), translated once.
   let ready: Promise<void> | undefined;
   function open() {
-    ready ??= loadAboutTexts().then(() => translatePage(dialog));
+    ready ??= loadAboutTexts().then(() => {
+      translatePage(dialog);
+      showPrivacyAddress();
+    });
     void ready.then(() => {
       if (!dialog.open) dialog.showModal();
     });

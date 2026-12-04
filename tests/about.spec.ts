@@ -47,6 +47,18 @@ test.describe('About dialog', () => {
     await openApp(page);
     const html = await page.locator('#about').evaluate((dialog) => dialog.outerHTML);
     // (Environment Canada's licence page lives on eccc-msc.github.io: fine.)
+    // Not even the privacy address: it's put together when About opens.
     expect(html).not.toMatch(/github\.com|gitlab|@|mailto:/i);
+  });
+
+  test('opened, it shows the privacy address (a role address), and no other', async ({ page }) => {
+    // Reversed here too: the public repo never holds it in plain text.
+    const address = [...'ppa.niprehtaew@ycavirp-ksa'].reverse().join('');
+    await page.goto('/#about');
+    const link = about(page).getByRole('link', { name: address });
+    await expect(link).toHaveAttribute('href', `mailto:${address}`);
+    const html = await about(page).evaluate((dialog) => dialog.outerHTML);
+    expect(html.match(/[\w.+-]+@[\w.-]+/g)).toEqual([address, address]);
+    expect(html).not.toMatch(/github\.com|gitlab/i);
   });
 });

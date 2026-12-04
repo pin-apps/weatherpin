@@ -102,7 +102,7 @@ test('another device wrote first: 412 with the newer version', async () => {
   assert.deepEqual(await (await call('GET')).json(), { version: 2, data: 'b' });
 });
 
-test('one write per 5 s; too big or not { version, data } is refused', async () => {
+test('one write a second; too big or not { version, data } is refused', async () => {
   const { call, clock } = setup();
   await call('PUT', { version: 0, data: 'a' });
   assert.equal((await call('PUT', { version: 1, data: 'b' })).status, 429);

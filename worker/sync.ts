@@ -16,7 +16,7 @@
 // a copy nobody has used for 400 days is deleted.
 
 export const MAX_DATA_CHARS = 96 * 1024;
-export const MIN_WRITE_GAP_MS = 5000;
+export const MIN_WRITE_GAP_MS = 1000;
 export const KEEP_UNUSED_MS = 400 * 24 * 3600 * 1000;
 const ID = /^[A-Za-z0-9_-]{43}$/;
 const PROOF = /^[A-Za-z0-9_-]{43}$/;

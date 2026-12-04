@@ -49,6 +49,7 @@
      they'd make the whole view taller than the screen. */
   position: relative;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -188,7 +189,10 @@
   text-transform: uppercase;
 }
 
+/* The strip holds its hours' hidden texts (position: absolute), so they
+   scroll with it instead of making the view 24 hours wide. */
 .quick-view__hours .hourly {
+  position: relative;
   padding: 4px 4px 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);

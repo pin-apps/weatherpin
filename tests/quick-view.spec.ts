@@ -237,6 +237,13 @@ test.describe('quick view', () => {
       const map = view.getByRole('button', { name: 'Open the map' });
       await expect(map).toBeInViewport({ ratio: 1 });
       expect(await view.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+      // Nor sideways: only the hour strip does.
+      const wider = await view.evaluate((dialog) =>
+        [dialog, ...dialog.querySelectorAll('.quick-view__body, .quick-view__middle')]
+          .filter((part) => part.scrollWidth > part.clientWidth)
+          .map((part) => `${part.className} ${part.scrollWidth}/${part.clientWidth}`),
+      );
+      expect(wider).toEqual([]);
       const box = (await map.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(44);
 

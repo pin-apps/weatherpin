@@ -32,7 +32,9 @@ Notes for this folder. The root file's rules still apply.
   (`.quick-view__middle`, `position: relative` so the hidden texts stay
   inside it) scrolls only where it doesn't fit (iPhone SE, a phone on its
   side). Compact to fit an iPhone 13 from the home screen (390×760,
-  tested): the 3 days as columns, the nowcast as a plain line.
+  tested): the 3 days as columns, the nowcast as a plain line. Nothing
+  scrolls sideways but the hour strip (`position: relative`: else its 24
+  hidden texts make the view ~1400 px wide; the owner saw it on iPhone).
 - Follows light/dark and every colour skin through the colour variables;
   the 1990s skin also gets the typewriter temperature and, in light, a
   navy title bar (`quick-view.css`, tested).

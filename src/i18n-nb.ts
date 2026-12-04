@@ -32,7 +32,8 @@ export const NORWEGIAN: Record<string, string> = {
   'I was here': 'Jeg var her',
   'My squares': 'Rutene mine',
   'Delete my squares': 'Slett rutene mine',
-  'Move to another device': 'Flytt til en annen enhet',
+  'Your other devices': 'De andre enhetene dine',
+  'Once, by file': 'Én gang, med en fil',
   "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
     'Favorittene, innstillingene, nivået og rutene dine i en fil, med stedene du har vært på. Ingenting sendes noe sted.',
   '📤 Export my data': '📤 Eksporter dataene mine',

@@ -32,7 +32,8 @@ export const FINNISH: Record<string, string> = {
   'I was here': 'Olin täällä',
   'My squares': 'Omat ruutuni',
   'Delete my squares': 'Poista ruutuni',
-  'Move to another device': 'Siirrä toiseen laitteeseen',
+  'Your other devices': 'Muut laitteesi',
+  'Once, by file': 'Kerran, tiedostolla',
   "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
     'Suosikkisi, asetuksesi, tasosi ja ruutusi tiedostossa, mukana paikat, joissa olet käynyt. Mitään ei lähetetä minnekään.',
   '📤 Export my data': '📤 Vie tietoni',

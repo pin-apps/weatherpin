@@ -31,7 +31,8 @@ export const SWEDISH: Record<string, string> = {
   'I was here': 'Jag var här',
   'My squares': 'Mina rutor',
   'Delete my squares': 'Radera mina rutor',
-  'Move to another device': 'Flytta till en annan enhet',
+  'Your other devices': 'Dina andra enheter',
+  'Once, by file': 'En gång, med en fil',
   "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
     'Dina favoriter, inställningar, din nivå och dina rutor i en fil, med platserna du har varit på. Inget skickas någonstans.',
   '📤 Export my data': '📤 Exportera mina data',

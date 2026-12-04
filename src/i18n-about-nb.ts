@@ -60,6 +60,8 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
     'For å vise været sendes koordinatene for stedet du velger til værtjenestene ovenfor, og for et sted du trykker på også til OpenStreetMaps Nominatim, for navnet. For Været en bestemt dag sendes også dagen du velger til Open-Meteo, og den lagres ikke. Som for alle nettsteder ser de, kartjenesten og Cloudflare (som er vert for nettstedet) IP-adressen din.',
   'html:privacy-location':
     'Posisjonen din brukes bare når du trykker på Min posisjon. Den lagres bare hvis du gjør stedet til startsted, og sammen med været der (ovenfor), avrundet til omtrent 1 km. Når du trykker på 📍 Jeg var her, spørres den én gang til, og bare ruten på 1 km der du var lagres på denne enheten, med hva slags vær det var. Poengene for På stedet bygger på æresord: appen sjekker ikke om en posisjon er ekte.',
+  'html:privacy-sync':
+    'Synkronisering (Innstillinger, av med mindre du slår den på) holder en kopi av de samme dataene på weatherpin.apps server, så de egne enhetene dine kan dele dem. Den krypteres først på enheten din med en nøkkel bare enhetene dine har (den ligger i synklenken), så serveren kan ikke lese den; serveren ser bare størrelsen og når den endres. Å slå av synkronisering eller slette de synkroniserte dataene stopper den; en kopi ingen bruker på 400 dager, slettes.',
   'html:privacy-camera':
     'Himmelvisningens 📷 Kamera viser kamerabildet med himmelen tegnet oppå, ved hjelp av telefonens kompass og helning. Bildet blir på enheten din: det lagres eller sendes aldri noe sted.',
   'html:privacy-address':

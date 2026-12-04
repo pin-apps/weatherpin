@@ -107,7 +107,15 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     deleteSection.hidden = !canSave;
   }
 
+  // Sync's part (src/sync/): its code loads with Settings' first opening.
+  const syncPart = dialog.querySelector<HTMLElement>('.settings__sync')!;
+  function renderSync() {
+    if (!storageAvailable()) return;
+    void import('./sync/settings-ui').then((sync) => sync.showSyncSettings(syncPart));
+  }
+
   function open() {
+    renderSync();
     messages.forEach((message) => (message.textContent = ''));
     render();
     if (!dialog.open) dialog.showModal();

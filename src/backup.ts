@@ -18,7 +18,7 @@ const VERSION = 1;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 /** What a backup holds: the user's own data and choices, not caches. */
-const KEYS = [
+export const KEYS = [
   'favourites',
   'start-place',
   'opens-to',

@@ -615,6 +615,52 @@ export async function goOffline(page: Page): Promise<() => Promise<void>> {
   };
 }
 
+/**
+ * Another device of the same user (sync tests): a browser context of its
+ * own (its own storage), set up like this test's device, with the same
+ * fake network and clock. Its console errors go into `problems`.
+ */
+export async function anotherDevice(
+  page: Page,
+  testInfo: TestInfo,
+): Promise<{ page: Page; problems: string[] }> {
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, colorScheme } =
+    testInfo.project.use;
+  const { baseURL, ignoreHTTPSErrors, locale, timezoneId } = testInfo.project.use;
+  const context = await page.context().browser()!.newContext({
+    viewport,
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
+    colorScheme,
+    baseURL,
+    ignoreHTTPSErrors,
+    locale,
+    timezoneId,
+  });
+  const other = await context.newPage();
+  const problems: string[] = [];
+  other.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`Console error: ${message.text()}`);
+  });
+  other.on('pageerror', (error) => problems.push(`Page error: ${error.message}`));
+  await other.clock.setSystemTime(FIXED_NOW);
+  await fakeNetwork(
+    other,
+    {
+      forecastMode: 'normal',
+      airQualityMode: 'europe',
+      radarMode: 'normal',
+      warningsMode: 'none',
+      marineMode: 'land',
+      placeNameMode: 'none',
+    },
+    problems,
+  );
+  return { page: other, problems };
+}
+
 export async function snapshot(page: Page, testInfo: TestInfo, name: string) {
   // In WebKit, Playwright adds a <style> to the page while it takes a
   // screenshot; our CSP (style-src 'self') blocks it and WebKit logs a

@@ -640,6 +640,13 @@
             weather symbols showed. Export my data (Settings) copies them into a file on your
             device, for moving to another device; nothing is sent anywhere.
           </li>
+          <li data-i18n-html="privacy-sync">
+            Sync (Settings, off unless you turn it on) keeps a copy of the same items on
+            weatherpin.app's server so your own devices can share them. It is encrypted on your
+            device first, with a key that only your devices have (it's in the sync link), so the
+            server can't read it; the server sees only its size and when it changes. Turning sync
+            off or deleting the synced data stops it; a copy nobody uses for 400 days is deleted.
+          </li>
           <li data-i18n-html="privacy-sent">
             To show the weather, the coordinates of the place you pick are sent to the weather
             services above, and for a tapped point also to OpenStreetMap's Nominatim, for its name.
@@ -1006,7 +1013,10 @@
 
         <!-- Export and import (backup.ts): move to another device, no server. -->
         <section class="settings__backup" aria-labelledby="settings-backup">
-          <h3 id="settings-backup" data-i18n>Move to another device</h3>
+          <h3 id="settings-backup" data-i18n>Your other devices</h3>
+          <!-- Sync (src/sync/settings-ui.ts), built when Settings opens. -->
+          <div class="settings__sync"></div>
+          <p class="settings__label" data-i18n>Once, by file</p>
           <p class="settings__hint" data-i18n>
             Your favourites, settings, level and squares in a file, with the places you've been.
             Nothing is sent anywhere.

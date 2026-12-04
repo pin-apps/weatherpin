@@ -106,6 +106,7 @@ const sideBySide = [
     'src/frog',
     'src/snail',
     'src/quick-view',
+    'src/sync',
   ].flatMap((dir) =>
     readdirSync(dir)
       .filter((name) => name.endsWith('.ts'))

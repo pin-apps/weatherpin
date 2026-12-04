@@ -124,9 +124,12 @@ test.describe('move to another device in Finnish', () => {
     await openApp(page);
     await page.getByRole('button', { name: 'Asetukset' }).click();
     const settings = page.getByRole('dialog', { name: 'Asetukset' });
+    await expect(settings.getByRole('heading', { name: 'Muut laitteesi' })).toBeVisible();
+    // Sync first (off), then the file way.
     await expect(
-      settings.getByRole('heading', { name: 'Siirrä toiseen laitteeseen' }),
-    ).toBeVisible();
+      settings.getByRole('group', { name: 'Synkronointi' }).getByRole('button', { name: 'Pois' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(settings.getByText('Kerran, tiedostolla')).toBeVisible();
     await expect(settings.getByRole('button', { name: '📤 Vie tietoni' })).toBeVisible();
     await expect(settings.getByRole('button', { name: '📥 Tuo tiedot' })).toBeVisible();
   });

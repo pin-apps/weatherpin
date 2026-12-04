@@ -691,6 +691,8 @@ window.addEventListener('hashchange', () => {
       worldMap.goTo(start, panelCoveredArea());
     }
     openQuickView(start);
+  } else if (window.location.hash.startsWith('#sync=')) {
+    startSync(window.location.hash);
   } else if (window.location.hash === '#quiz') {
     openQuiz();
   } else if (balloonLink(window.location.hash)) {
@@ -705,6 +707,14 @@ window.addEventListener('hashchange', () => {
 // at the user's start place, if they chose one; otherwise the map shows the
 // whole world. Never the user's location: that is only asked for when they
 // press "My location".
+// Sync (sync/, opt-in): loaded only while it's on, or for a sync link
+// (#sync=…), which is taken out of the address at once: it holds the key.
+function startSync(hash: string) {
+  if (hash.startsWith('#sync=')) history.replaceState(null, '', location.pathname);
+  void import('./sync/start').then((sync) => sync.start(hash));
+}
+if (location.hash.startsWith('#sync=') || readStored('sync')) startSync(location.hash);
+
 const linkedPlace = placeFromHash(window.location.hash);
 // Not under the quiz (a link to #quiz): its places need the map to themselves.
 // Nor for a link to the advent calendar: the start place would replace

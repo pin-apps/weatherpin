@@ -10,12 +10,29 @@ interface DurableObjectStub {
   fetch(request: Request): Promise<Response>;
 }
 
+interface Namespace {
+  idFromName(name: string): unknown;
+  get(id: unknown): DurableObjectStub;
+}
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  SYNC: {
-    idFromName(name: string): unknown;
-    get(id: unknown): DurableObjectStub;
-  };
+  SYNC: Namespace & { jurisdiction(name: 'eu'): Namespace };
+}
+
+/**
+ * The sync copies' namespace: in the EU only (they run and are stored
+ * there), wherever the user is. Only the local test runtime (wrangler dev)
+ * lacks jurisdictions; there, and only for that exact reason, the plain
+ * namespace. Live, a failure stays a failure: never stored elsewhere.
+ */
+function syncNamespace(env: Env): Namespace {
+  try {
+    return env.SYNC.jurisdiction('eu');
+  } catch (error) {
+    if (String(error).includes('not implemented in workerd')) return env.SYNC;
+    throw error;
+  }
 }
 
 export default {
@@ -25,7 +42,8 @@ export default {
     if (syncId !== undefined) {
       if (!fromOurPages(request)) return new Response('Only for weatherpin.app', { status: 403 });
       if (!syncId) return new Response('Not a sync id', { status: 400 });
-      return env.SYNC.get(env.SYNC.idFromName(syncId)).fetch(request);
+      const store = syncNamespace(env);
+      return store.get(store.idFromName(syncId)).fetch(request);
     }
     if (pathname.startsWith('/api/')) {
       return handleApi(request, {
@@ -39,7 +57,8 @@ export default {
 };
 
 /**
- * One sync key's encrypted copy (SQLite-backed Durable Object, free plan).
+ * One sync key's encrypted copy (SQLite-backed Durable Object, free plan,
+ * in the EU jurisdiction: index.ts asks for it there).
  * Cloudflare runs one request at a time per object; the alarm deletes a
  * copy nobody has used for 400 days.
  */

@@ -28,6 +28,7 @@ import type { sunProtectionWindow, todaysUvPeak, uvLevel } from '../weather/uv';
 import { currentHourIndex, type Forecast } from '../weather/api';
 import type { nowcast } from '../weather/nowcast';
 import { describeWeather } from '../weather/wmo';
+import { onUnitsChange } from '../units';
 import { s } from './texts';
 
 // A whole day, as in the panel: the strip scrolls sideways.
@@ -113,6 +114,7 @@ export function openQuickView(
   document.body.append(dialog);
   // Escape closes it too: to the map, like the button.
   dialog.addEventListener('close', () => {
+    stopFollowingUnits();
     dialog.remove();
     onClose();
   });
@@ -124,12 +126,18 @@ export function openQuickView(
   let forecastShown: Forecast | undefined;
   let warningsShown: WarningsState | undefined;
 
+  // °C/°F (or wind units) changed, e.g. in Settings opened from ⚙: the
+  // same weather again in the new units, as the panel does.
+  const stopFollowingUnits = onUnitsChange(() => {
+    if (forecastShown) view.showForecast(place, forecastShown);
+  });
+
   function drawWarnings() {
     if (!forecastShown || warningsShown === undefined) return;
     warnings.replaceChildren(renderWarnings(warningsShown, forecastShown));
   }
 
-  return {
+  const view: QuickView = {
     showForecast(point, forecast) {
       if (!samePlace(point, place)) return;
       forecastShown = forecast;
@@ -157,6 +165,7 @@ export function openQuickView(
       if (dialog.open) dialog.close();
     },
   };
+  return view;
 }
 
 /** A small box: a grey title over a value. */

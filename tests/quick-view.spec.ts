@@ -148,6 +148,27 @@ test.describe('quick view', () => {
     await expect(page.locator('.quick-view')).toHaveCount(0);
   });
 
+  test('°C/°F: chosen in Settings over it, the view follows at once', async ({ page }) => {
+    await startPlace(page);
+    await page.goto('/#homescreen');
+    const view = quickView(page);
+    await expect(view.locator('.quick-view__temp')).toHaveText(/°C/);
+    await view.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await settings.getByRole('button', { name: '°F' }).click();
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+    await expect(view.locator('.quick-view__temp')).toHaveText(/°F/);
+    await expect(view.locator('.quick-view__feels')).not.toContainText('°C');
+    await expect(view.locator('.hourly__temp').first()).toHaveText(/°F/);
+    await expect(view.locator('.quick-view__high').first()).toHaveText(/°F/);
+
+    // Opening the app again: °F from the start.
+    await page.goto('/');
+    await page.goto('/#homescreen');
+    await expect(quickView(page).locator('.quick-view__temp')).toHaveText(/°F/);
+  });
+
   test('no start place: the map as before, and Settings has nothing to choose', async ({
     page,
   }) => {

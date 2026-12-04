@@ -182,9 +182,13 @@ export function setUnit<K extends ChosenKind>(kind: K, unit: ChosenUnits[K] | 'a
   apply();
 }
 
-/** Calls `listener` whenever the units change, here or in another tab. */
-export function onUnitsChange(listener: Listener): void {
+/**
+ * Calls `listener` whenever the units change, here or in another tab;
+ * the function returned stops it.
+ */
+export function onUnitsChange(listener: Listener): () => void {
   listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 // Another tab switched units: follow it.

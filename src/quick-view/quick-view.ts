@@ -142,6 +142,16 @@ export function openQuickView(
   const kinds: Kind[] = ['here', 'start', ...others.map((): Kind => 'favourite')];
   let located = recent !== undefined;
   const dialog = el('dialog', 'quick-view');
+  // While the strip slides (‹ ›) or is set to a page: that page, decided.
+  let sliding: number | undefined;
+  let slidingTimer = 0;
+  /** The strip is on its way to page `index`: scrolling meanwhile isn't a swipe. */
+  function waitFor(index: number) {
+    sliding = index;
+    clearTimeout(slidingTimer);
+    // Never stuck waiting (an interrupted slide): a second at most.
+    slidingTimer = window.setTimeout(() => (sliding = undefined), 1000);
+  }
   const pages = places.map((other, index) =>
     buildPage(other, index, pieces, kinds[index], () => void locate(), !located),
   );
@@ -195,9 +205,20 @@ export function openQuickView(
     onClose();
   });
   dialog.showModal();
-  // At the start place, without sliding there.
-  strip.scrollLeft = START * strip.clientWidth;
+  // At the start place, without sliding there. Safari may lay the strip
+  // out (and snap it back to the first page) after this: set again on the
+  // next frame, and while it gets there the scroll handler waits.
+  const align = () => {
+    const left = current * strip.clientWidth;
+    if (Math.abs(strip.scrollLeft - left) < 2) return;
+    waitFor(current);
+    strip.scrollLeft = left;
+  };
   showPage(START);
+  align();
+  requestAnimationFrame(align);
+  // Turned on its side (a new width): stay on the same page.
+  new ResizeObserver(align).observe(strip);
   // The heading, not ⚙: a screen reader starts at the place's name.
   pages[START].heading.focus();
 
@@ -214,7 +235,6 @@ export function openQuickView(
   document.addEventListener('keydown', onKey);
   // A swipe: the strip snaps to a page; which one is where it rests.
   // While ‹ or › slide it, the page is already decided: wait for arrival.
-  let sliding: number | undefined;
   let settling = 0;
   strip.addEventListener('scroll', () => {
     cancelAnimationFrame(settling);
@@ -236,7 +256,7 @@ export function openQuickView(
     swiped = true;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const left = index * strip.clientWidth;
-    sliding = Math.abs(strip.scrollLeft - left) < 2 ? undefined : index;
+    if (Math.abs(strip.scrollLeft - left) >= 2) waitFor(index);
     strip.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
     showPage(index);
   }

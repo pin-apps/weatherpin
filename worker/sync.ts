@@ -12,11 +12,12 @@
 // `data` is opaque here, and so is the id (derived from the same secret).
 // Writing and deleting need the write proof (header X-Sync-Proof), also
 // derived from the secret; only its SHA-256 is kept. No accounts, no
-// location, nothing readable. Free plan only: small blobs, few writes, and
-// a copy nobody has used for 400 days is deleted.
+// location, nothing readable. Free plan only: small blobs (the app writes
+// only when something changed, a few seconds after), and a copy nobody
+// has used for 400 days is deleted. Two devices writing at once can't
+// overwrite each other: the version check sends the later one back (412).
 
 export const MAX_DATA_CHARS = 96 * 1024;
-export const MIN_WRITE_GAP_MS = 1000;
 export const KEEP_UNUSED_MS = 400 * 24 * 3600 * 1000;
 const ID = /^[A-Za-z0-9_-]{43}$/;
 const PROOF = /^[A-Za-z0-9_-]{43}$/;
@@ -115,7 +116,6 @@ export async function handleSyncObject(
   if (data.length > MAX_DATA_CHARS) return error(413, 'Too big');
   const current = saved?.version ?? 0;
   if (version !== current) return json({ error: 'Changed elsewhere', version: current }, 412);
-  if (saved && now() - saved.written < MIN_WRITE_GAP_MS) return error(429, 'Too soon');
 
   const next: Saved = { version: current + 1, data, proofHash, written: now() };
   await storage.put({ saved: next });

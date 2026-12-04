@@ -340,7 +340,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   SQLite-backed Durable Object per sync key (`SyncStore` in `index.ts`,
   free plan): an encrypted blob the Worker can't read (the app encrypts;
   the id and the write proof are derived from the key, only the proof's
-  SHA-256 is kept), version check (412), ≤ 96 KB, one write a second,
+  SHA-256 is kept), version check (412), ≤ 96 KB,
   deleted 400 days after its last use
 - `.github/workflows/cleanup.yml` — deletes old CI test reports (keeps the
   newest 3) and finished raw shard results: once on landing, Mondays, and

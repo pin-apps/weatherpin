@@ -1,5 +1,5 @@
 // Unit tests for sync's storage (sync.ts): reading, the first write, the
-// write proof, another device writing first (412), too soon (429), size,
+// write proof, another device writing first (412), size,
 // deleting, and the 400-day expiry alarm. An in-memory stand-in for a
 // Durable Object's storage. Run: npm run test:worker
 
@@ -10,7 +10,6 @@ import {
   isSyncId,
   KEEP_UNUSED_MS,
   MAX_DATA_CHARS,
-  MIN_WRITE_GAP_MS,
   syncIdOf,
   type SyncStorage,
 } from './sync.ts';
@@ -91,30 +90,25 @@ test('the write proof: needed to write and delete, kept only as a hash', async (
 });
 
 test('another device wrote first: 412 with the newer version', async () => {
-  const { call, clock } = setup();
+  const { call } = setup();
   await call('PUT', { version: 0, data: 'a' });
-  clock.now += MIN_WRITE_GAP_MS;
   await call('PUT', { version: 1, data: 'b' });
-  clock.now += MIN_WRITE_GAP_MS;
   const stale = await call('PUT', { version: 1, data: 'c' });
   assert.equal(stale.status, 412);
   assert.equal(((await stale.json()) as { version: number }).version, 2);
   assert.deepEqual(await (await call('GET')).json(), { version: 2, data: 'b' });
 });
 
-test('one write a second; too big or not { version, data } is refused', async () => {
-  const { call, clock } = setup();
+test('too big, or not { version, data }: refused', async () => {
+  const { call } = setup();
   await call('PUT', { version: 0, data: 'a' });
-  assert.equal((await call('PUT', { version: 1, data: 'b' })).status, 429);
-  clock.now += MIN_WRITE_GAP_MS;
-  assert.equal((await call('PUT', { version: 1, data: 'b' })).status, 200);
-  clock.now += MIN_WRITE_GAP_MS;
   assert.equal(
-    (await call('PUT', { version: 2, data: 'x'.repeat(MAX_DATA_CHARS + 1) })).status,
+    (await call('PUT', { version: 1, data: 'x'.repeat(MAX_DATA_CHARS + 1) })).status,
     413,
   );
-  assert.equal((await call('PUT', { version: 2 })).status, 400);
-  assert.equal((await call('PUT', { version: '2', data: 'b' })).status, 400);
+  assert.equal((await call('PUT', { version: 1 })).status, 400);
+  assert.equal((await call('PUT', { version: '1', data: 'b' })).status, 400);
+  assert.equal((await call('PUT', { version: 1, data: 'b' })).status, 200);
 });
 
 test('deleting removes it; then a new start is possible', async () => {

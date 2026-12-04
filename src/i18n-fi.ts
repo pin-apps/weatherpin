@@ -33,8 +33,8 @@ export const FINNISH: Record<string, string> = {
   'My squares': 'Omat ruutuni',
   'Delete my squares': 'Poista ruutuni',
   'Move to another device': 'Siirrä toiseen laitteeseen',
-  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
-    'Tallenna suosikkisi, asetuksesi, tasosi ja ruutusi tiedostoon ja avaa se toisella laitteella. Mitään ei lähetetä minnekään. Tiedostossa ovat tallentamasi paikat ja paikat, joissa olet käynyt.',
+  "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
+    'Suosikkisi, asetuksesi, tasosi ja ruutusi tiedostossa, mukana paikat, joissa olet käynyt. Mitään ei lähetetä minnekään.',
   '📤 Export my data': '📤 Vie tietoni',
   '📥 Import data': '📥 Tuo tiedot',
   'Backup file': 'Varmuuskopiotiedosto',
@@ -79,8 +79,8 @@ export const FINNISH: Record<string, string> = {
   'Opens to': 'Avautuu',
   'Quick view': 'Pikanäkymä',
   Map: 'Kartta',
-  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
-    'Pikanäkymä näyttää aloituspaikan sään yhdellä näytöllä. Automaattinen: pikanäkymä kotivalikon kuvakkeesta, kartta selaimessa. Linkki paikkaan avaa aina kartan.',
+  'Automatic: Quick view from the home screen icon, the map in a browser.':
+    'Automaattinen: pikanäkymä kotivalikon kuvakkeesta, kartta selaimessa.',
   'Open Quick view': 'Avaa pikanäkymä',
   'The app opens at {place}.': 'Sovellus avautuu tähän paikkaan: {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
@@ -110,6 +110,7 @@ export const FINNISH: Record<string, string> = {
   'Elves: busy, {count} day to Christmas Eve': 'Tontut: kiireisiä, {count} päivä jouluaattoon',
   'Elves: busy, {count} days to Christmas Eve': 'Tontut: kiireisiä, {count} päivää jouluaattoon',
   Language: 'Kieli',
+  'Delete': 'Poista',
   'Clear saved data': 'Poista tallennetut tiedot',
   Done: 'Valmis',
   'Tap a name to rename the place. ↑ and ↓ change the order.':

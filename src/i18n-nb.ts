@@ -33,8 +33,8 @@ export const NORWEGIAN: Record<string, string> = {
   'My squares': 'Rutene mine',
   'Delete my squares': 'Slett rutene mine',
   'Move to another device': 'Flytt til en annen enhet',
-  "Save your favourites, settings, level and squares in a file, then open it on the other device. Nothing is sent anywhere. The file lists the places you've saved and been.":
-    'Lagre favorittene, innstillingene, nivået og rutene dine i en fil, og åpne den på den andre enheten. Ingenting sendes noe sted. Filen viser stedene du har lagret og vært på.',
+  "Your favourites, settings, level and squares in a file, with the places you've been. Nothing is sent anywhere.":
+    'Favorittene, innstillingene, nivået og rutene dine i en fil, med stedene du har vært på. Ingenting sendes noe sted.',
   '📤 Export my data': '📤 Eksporter dataene mine',
   '📥 Import data': '📥 Importer data',
   'Backup file': 'Sikkerhetskopi',
@@ -78,8 +78,8 @@ export const NORWEGIAN: Record<string, string> = {
   'Opens to': 'Åpnes med',
   'Quick view': 'Hurtigvisning',
   Map: 'Kart',
-  "Quick view shows the start place's weather on one screen. Automatic: Quick view from the home screen icon, the map in a browser. A link to a place always opens the map.":
-    'Hurtigvisningen viser været på startstedet på én skjerm. Automatisk: hurtigvisningen fra ikonet på hjemskjermen, kartet i en nettleser. En lenke til et sted åpner alltid kartet.',
+  'Automatic: Quick view from the home screen icon, the map in a browser.':
+    'Automatisk: hurtigvisningen fra ikonet på hjemskjermen, kartet i en nettleser.',
   'Open Quick view': 'Åpne hurtigvisningen',
   'The app opens at {place}.': 'Appen åpnes ved {place}.',
   'The app opens at the world map. To change it, open a place and choose Start here in its ⋯ menu.':
@@ -109,6 +109,7 @@ export const NORWEGIAN: Record<string, string> = {
   'Elves: busy, {count} day to Christmas Eve': 'Nissene: travle, {count} dag til julaften',
   'Elves: busy, {count} days to Christmas Eve': 'Nissene: travle, {count} dager til julaften',
   Language: 'Språk',
+  'Delete': 'Slett',
   'Clear saved data': 'Slett lagrede data',
   Done: 'Ferdig',
   'Tap a name to rename the place. ↑ and ↓ change the order.':

@@ -200,6 +200,8 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🔄 Sync between your own devices (opt-in, Settings → Your other devices): no login, encrypted on the device, one copy per sync key in a Durable Object (worker/sync.ts); add a device with the link (no QR: owner, 2026-12-04, people use it on phones)
+- 🧹 Settings tidy-up: grouped by use, × stays at the top, messages by their buttons, Delete apart
 - ⚡ Quick view (`#homescreen`): the start place's weather on one screen, from the home screen icon (Settings → Opens to: Automatic, Quick view, Map); links always open the map
 - 📷 Sky viewer, step 2: the camera view: the sky drawn over the camera picture by the compass (sun path, sun, moon, stars, 26 constellations, aurora), line up with the sun
 - 🎈 Balloon card's grab handle: lower it to the title bar to see the whole flight

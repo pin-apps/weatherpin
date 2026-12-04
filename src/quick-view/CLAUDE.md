@@ -49,8 +49,10 @@ Notes for this folder. The root file's rules still apply.
 - 📍 page, first on the left (the owner's order: location > start place >
   favourites; it still opens at the start place): until pressed it shows
   only "📍 Show the weather where I am" and that the location is asked
-  for only then and not saved (the app's rule: never on load). 📍 in the
-  top row does the same and slides there. The position comes from
+  for only then and not saved (the app's rule: never on load). The top row's
+  button (the map's My location crosshair, `locateIcon()`, not an emoji:
+  owner, 2026-12-04) does the same and slides there; it pulses while
+  looking. The position comes from
   `geolocation.ts` (handed over by main.ts, its friendly errors shown on
   the page), rounded to ~1 km; its name from Nominatim (`places/reverse`,
   one request); kept 15 min in memory so reopening doesn't ask again.

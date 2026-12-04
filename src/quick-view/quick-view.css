@@ -96,8 +96,21 @@
   background: var(--color-accent);
 }
 
-.quick-view__here {
-  font-size: 1.125rem;
+.quick-view__locate-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+/* As on the map: the crosshair pulses while the position is looked for. */
+.quick-view__locate[aria-disabled='true'] .quick-view__locate-icon {
+  animation: locate-pulse 1s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-view__locate[aria-disabled='true'] .quick-view__locate-icon {
+    animation: none;
+  }
 }
 
 /* The 📍 page before a press: the button, and what it does. */
@@ -109,6 +122,9 @@
 }
 
 .quick-view__locate {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
   min-height: 48px;
   font-weight: 600;
 }

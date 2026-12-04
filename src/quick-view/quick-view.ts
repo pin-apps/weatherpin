@@ -171,11 +171,12 @@ export function openQuickView(
   settings.addEventListener('click', onSettings);
   const nav = el('nav', 'quick-view__nav');
   nav.setAttribute('aria-label', s('places'));
-  // 📍 as on the map screen: the weather where you are, on the first page.
+  // The map screen's My location (its crosshair): the weather where you
+  // are, on the first page.
   const here = el('button', 'button quick-view__arrow quick-view__here');
   here.type = 'button';
   here.setAttribute('aria-label', s('hereButton'));
-  here.append(iconEl('📍', 'quick-view__here-icon'));
+  here.append(locateIcon());
   here.addEventListener('click', () => {
     goTo(HERE);
     void locate();
@@ -404,6 +405,38 @@ export function openQuickView(
   return view;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** The map screen's My location crosshair (index.html), in the text colour. */
+function locateIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'quick-view__locate-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const shape = (name: string, attributes: Record<string, string>) => {
+    const element = document.createElementNS(SVG, name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    svg.append(element);
+  };
+  shape('circle', { cx: '12', cy: '12', r: '3.5', fill: 'currentColor' });
+  shape('circle', {
+    cx: '12',
+    cy: '12',
+    r: '7.5',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '2',
+  });
+  shape('path', {
+    d: 'M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3',
+    stroke: 'currentColor',
+    'stroke-width': '2',
+    'stroke-linecap': 'round',
+  });
+  return svg;
+}
+
 function navButton(symbol: string, className: string): HTMLButtonElement {
   const button = el('button', `button quick-view__arrow ${className}`);
   button.type = 'button';
@@ -439,8 +472,9 @@ function buildPage(
   now.setAttribute('aria-label', t('Current weather'));
   // The 📍 page, until a press: what it does, and the button.
   const prompt = el('div', 'quick-view__prompt');
-  const locateButton = el('button', 'button quick-view__locate', s('showHere'));
+  const locateButton = el('button', 'button quick-view__locate');
   locateButton.type = 'button';
+  locateButton.append(locateIcon(), el('span', undefined, s('showHere')));
   locateButton.addEventListener('click', onLocate);
   const promptMessage = el('p', 'quick-view__prompt-message', s('hereNote'));
   promptMessage.setAttribute('role', 'status');

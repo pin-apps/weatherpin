@@ -492,12 +492,12 @@ test.describe('quick view', () => {
       await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
       const here = page.getByRole('dialog', { name: 'Where you are' });
       await expect(
-        here.getByRole('button', { name: '📍 Show the weather where I am' }),
+        here.getByRole('button', { name: 'Show the weather where I am' }),
       ).toBeVisible();
       await expect(here.getByText('asked for only when you press the button')).toBeVisible();
       expect(await asks(page)).toBe(0);
 
-      await here.getByRole('button', { name: '📍 Show the weather where I am' }).click();
+      await here.getByRole('button', { name: 'Show the weather where I am' }).click();
       await expect(here.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
       await expect(
         here.locator('.quick-view__page:not([inert]) .quick-view__status'),
@@ -529,7 +529,7 @@ test.describe('quick view', () => {
         here.getByRole('status').filter({ hasText: 'Location access is blocked' }),
       ).toBeVisible();
       await expect(
-        here.getByRole('button', { name: '📍 Show the weather where I am' }),
+        here.getByRole('button', { name: 'Show the weather where I am' }),
       ).toBeVisible();
     });
   });

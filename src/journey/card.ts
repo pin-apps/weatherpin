@@ -422,8 +422,17 @@ export function openJourney(shownWeather?: ShownWeather): void {
 /** "New level: ☁️ Cloud!" (and a secret badge found) for a few seconds. */
 export function toast(news: AwardNews[]): void {
   if (news.length === 0) return;
+  // News arriving while a toast shows joins it (a badge from the sea
+  // weather and a new level from the forecast come moments apart); a new
+  // level replaces earlier words about the level, now out of date.
+  const level = (item: AwardNews) =>
+    item === 'level-up' || item === 'first-visit' || item === 'welcome-back';
+  const earlier = (toastShown?.news ?? []).filter(
+    (item) => !(news.some(level) && level(item)) && !news.includes(item),
+  );
+  const all = [...earlier, ...news];
   const index = levelIndex(savedJourney());
-  const text = news
+  const text = all
     .map((item) => {
       if (item === 'level-up') {
         return journeyText('levelUp', {
@@ -444,17 +453,25 @@ export function toast(news: AwardNews[]): void {
       });
     })
     .join(' ');
-  document.querySelector('.journey-toast')?.remove();
+  if (toastShown) {
+    window.clearTimeout(toastShown.timer);
+    toastShown.box.remove();
+  }
   const box = el('p', 'journey-toast');
   box.setAttribute('role', 'status');
   document.body.append(box);
   // Filled after it's in the page, so screen readers announce it.
   requestAnimationFrame(() => (box.textContent = text));
   // The chip lights up only for a new level.
-  const levelUp = news.includes('level-up');
-  if (levelUp) document.querySelector('.level-chip')?.classList.add('is-new-level');
-  window.setTimeout(() => {
+  if (news.includes('level-up'))
+    document.querySelector('.level-chip')?.classList.add('is-new-level');
+  const timer = window.setTimeout(() => {
     box.remove();
+    toastShown = undefined;
     document.querySelector('.level-chip')?.classList.remove('is-new-level');
   }, TOAST_MS);
+  toastShown = { box, timer, news: all };
 }
+
+/** The toast showing now and what it says. */
+let toastShown: { box: HTMLElement; timer: number; news: AwardNews[] } | undefined;

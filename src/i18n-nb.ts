@@ -110,7 +110,7 @@ export const NORWEGIAN: Record<string, string> = {
   'Elves: busy, {count} day to Christmas Eve': 'Nissene: travle, {count} dag til julaften',
   'Elves: busy, {count} days to Christmas Eve': 'Nissene: travle, {count} dager til julaften',
   Language: 'Språk',
-  'Delete': 'Slett',
+  Delete: 'Slett',
   'Clear saved data': 'Slett lagrede data',
   Done: 'Ferdig',
   'Tap a name to rename the place. ↑ and ↓ change the order.':
@@ -562,4 +562,5 @@ export const NORWEGIAN: Record<string, string> = {
     'Typisk ved {temp}. Mindre med varmepumpe eller hvis bilen forvarmes under lading; mer på korte turer.',
   'Estimate from published tests, not your car.': 'Anslag fra publiserte tester, ikke din bil.',
   'Temperature quiz': 'Temperaturquiz',
+  'Where is this weather?': 'Hvor er dette været?',
 };

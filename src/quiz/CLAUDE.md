@@ -16,3 +16,21 @@ only when working here. The root file's rules still apply.
   - a link to `#quiz`), `texts.ts` (its texts in all four languages, out
     of the start-up language files). main.ts passes the map and the place
     name lookup in (importing them would split start-up code)
+- `card.ts` — what both quiz cards share: one screen at a time (`QuizCard`,
+  with the "slow answer for an old screen" check), buttons, the score box,
+  streak tiles, Share, and the map controls kept clear of the card
+- "🌍 Where is this weather?" (⋯ → 🎮 Games, second, or `#where`; asked for
+  by the owner 2026-12-05): `where-game.ts` (no storage import, so tests
+  run it without a page: the day's 5 random land points from its own seed,
+  great-circle distance, points `100·e^(−km/2000)`, 🟩 ≤ 500 km, 🟨 ≤
+  1,500 km, km or miles with °F), `where.ts` (the non-modal `#where`
+  card; clues: the sky, temperature, feels-like and wind, the local time
+  (longitude), sunrise/sunset/day length (latitude, hemisphere), height; the
+  map shows the whole world each round and main.ts hands it the map taps
+  (and Enter on the map) as the guess pin; the answer as 🎯 with a dashed
+  line, fitted clear of the search box, credits and card; the name only
+  after the guess; `nordic-weather:where` like the quiz's record (in
+  Export/sync); a daily counts for the level as the quiz does (once a
+  day for either)), `where-texts.ts`, `where.css`. One forecast and one
+  place name per round, like the quiz. Places: random land points for now;
+  a town list if users find it too empty (owner agreed)

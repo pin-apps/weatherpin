@@ -38,6 +38,7 @@ const MAIN_ITEMS = {
 const GAME_ITEMS = {
   back: '.panel__games-back',
   quiz: '.panel__quiz',
+  where: '.panel__where',
   balloon: '.panel__balloon',
   drift: '.panel__drift',
   maze: '.panel__maze',

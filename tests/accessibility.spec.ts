@@ -150,9 +150,7 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     await page.goto('/#homescreen');
     await expect(page.locator('.quick-view__page:not([inert]) .quick-view__day')).toHaveCount(3);
     await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Show the weather where I am' }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Show the weather where I am' })).toBeVisible();
     expect(await violations(page)).toEqual([]);
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
@@ -205,6 +203,21 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
     await quiz.getByRole('button', { name: "Play today's quiz" }).click();
     await expect(quiz.getByRole('slider', { name: 'Your guess' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
+  test('"Where is this weather?": start, a round and an answer', async ({ page }) => {
+    await page.goto('/#where');
+    const game = page.getByRole('dialog', { name: 'Where is this weather?' });
+    await expect(game).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await game.getByRole('button', { name: "Play today's game" }).click();
+    await expect(game.locator('.where__sun')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await page.locator('#map').focus();
+    await page.keyboard.press('Enter');
+    await game.getByRole('button', { name: 'Guess', exact: true }).click();
+    await expect(game.locator('.quiz__verdict')).toBeVisible();
     expect(await violations(page)).toEqual([]);
   });
 

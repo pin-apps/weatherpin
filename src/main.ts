@@ -152,6 +152,12 @@ const panelMenu = setUpPanelMenu(
 const worldMap = createMap(mapElement, (point) => {
   // During the quiz a tap could give an answer away.
   if (quizOpen) return;
+  // In "Where is this weather?" a tap is the guess: the game draws its pin.
+  if (whereGame) {
+    worldMap.clearMarker();
+    whereGame.pick(point);
+    return;
+  }
   void loadWeather(point);
   worldMap.revealMarker(panelCoveredArea());
 });
@@ -442,6 +448,45 @@ function openQuiz() {
 document.querySelector('.panel__quiz')!.addEventListener('click', openQuiz);
 if (window.location.hash === '#quiz') openQuiz();
 
+// "Where is this weather?" (quiz/where.ts, loaded on demand): the quiz
+// turned round, from ⋯ → Games or a link to #where. Map taps are its guesses.
+const whereDialog = document.querySelector<HTMLDialogElement>('#where')!;
+let whereGame: { pick(point: PickedPoint): void } | undefined;
+let whereOpening = false;
+function openWhere() {
+  if (whereGame || whereOpening) return;
+  closePanel();
+  worldMap.clearMarker();
+  whereOpening = true;
+  // Nearby temperatures would give the answers away.
+  pauseWeatherLayer(true);
+  void import('./quiz/where')
+    .then(
+      ({ openWhere: open }) => {
+        whereGame = open({
+          dialog: whereDialog,
+          map: worldMap.map,
+          showWeather: (point) => {
+            void loadWeather(point);
+            worldMap.goTo(point, panelCoveredArea(), RANDOM_PLACE_ZOOM);
+          },
+          placeName: (lat, lng) => placeNames().then((names) => names.placeNameAt(lat, lng)),
+          onClose: () => {
+            whereGame = undefined;
+            pauseWeatherLayer(false);
+            if (window.location.hash === '#where') {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          },
+        });
+      },
+      () => pauseWeatherLayer(false),
+    )
+    .finally(() => (whereOpening = false));
+}
+document.querySelector('.panel__where')!.addEventListener('click', openWhere);
+if (window.location.hash === '#where') openWhere();
+
 // The balloon (balloon/, loaded on demand): launched from the ⋯ menu at the
 // place shown, or a shared flight from a #balloon= link.
 const balloonDialog = document.querySelector<HTMLDialogElement>('#balloon')!;
@@ -523,6 +568,7 @@ async function loadWeather(
     quizOpen = false;
     document.querySelector<HTMLDialogElement>('#quiz')!.close();
   }
+  if (whereDialog.open) whereDialog.close();
   inFlight?.abort();
   const controller = new AbortController();
   inFlight = controller;
@@ -713,6 +759,8 @@ window.addEventListener('hashchange', () => {
     startSync(window.location.hash);
   } else if (window.location.hash === '#quiz') {
     openQuiz();
+  } else if (window.location.hash === '#where') {
+    openWhere();
   } else if (balloonLink(window.location.hash)) {
     openBalloon(window.location.hash);
   } else if (window.location.hash === '' && currentPoint) {
@@ -744,7 +792,7 @@ const startPlace =
   // A friend's drift or maze run, the advent calendar: opened by their
   // buttons' code (drift-button.ts, maze-button.ts, advent-button.ts),
   // loaded right after start-up.
-  /^#(drift=|maze=|advent$)/.test(window.location.hash)
+  /^#(drift=|maze=|advent$|where$)/.test(window.location.hash)
     ? undefined
     : loadStartPlace());
 // Quick view: at #homescreen, or opening with no address of its own when

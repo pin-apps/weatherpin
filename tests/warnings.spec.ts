@@ -142,6 +142,11 @@ test.describe('weather warnings', () => {
         'Snowfall with total amounts of 15 to 25 cm is expected.',
         'Travel may be hazardous.',
       ]);
+      // "Issued by" links its front page (with the warnings map): its
+      // warnings page moved (404).
+      await expect(
+        warnings(page).first().getByRole('link', { name: 'Environment and Climate Change Canada' }),
+      ).toHaveAttribute('href', 'https://weather.gc.ca/');
       expect(requests.every((url) => url.startsWith('https://api.weather.gc.ca/'))).toBe(true);
       expect(new URL(requests[0]).searchParams.get('bbox')).toMatch(/^-?\d/);
     });

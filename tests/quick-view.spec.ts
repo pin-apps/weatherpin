@@ -516,19 +516,37 @@ test.describe('quick view', () => {
       expect(await asks(page)).toBe(1);
     });
 
-    test('📍 and ⚙ are the map screen’s own icons', async ({ page }) => {
-      await startPlace(page);
-      await page.goto('/#homescreen');
-      const view = quickView(page);
-      await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
-      const shapes = (selector: string) =>
-        page
-          .locator(selector)
-          .first()
-          .evaluate((svg) => svg.innerHTML.replace(/\s+/g, ' '));
-      expect(await shapes('.quick-view__here svg')).toBe(await shapes('#locate-button svg'));
-      expect(await shapes('.quick-view__settings svg')).toBe(await shapes('#settings-button svg'));
-    });
+    test(
+      '📍 and ⚙ are the map screen’s own icons, centred in their circles',
+      {
+        tag: '@layout',
+      },
+      async ({ page }) => {
+        await startPlace(page);
+        await page.goto('/#homescreen');
+        const view = quickView(page);
+        await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
+        const shapes = (selector: string) =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((svg) => svg.innerHTML.replace(/\s+/g, ' '));
+        expect(await shapes('.quick-view__here svg')).toBe(await shapes('#locate-button svg'));
+        expect(await shapes('.quick-view__settings svg')).toBe(
+          await shapes('#settings-button svg'),
+        );
+        // Safari put the inline icons off centre (owner, 2026-12-05).
+        for (const button of ['.quick-view__here', '.quick-view__settings']) {
+          const circle = await page.locator(button).boundingBox();
+          const icon = await page.locator(`${button} svg`).boundingBox();
+          if (!circle || !icon) throw new Error(`${button} not shown`);
+          expect(Math.abs(icon.x + icon.width / 2 - (circle.x + circle.width / 2))).toBeLessThan(1);
+          expect(Math.abs(icon.y + icon.height / 2 - (circle.y + circle.height / 2))).toBeLessThan(
+            1,
+          );
+        }
+      },
+    );
 
     test('refused: says so calmly, and the button stays for another try', async ({ page }) => {
       await startPlace(page);

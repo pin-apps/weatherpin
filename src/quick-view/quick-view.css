@@ -103,6 +103,22 @@
   color: var(--color-accent);
 }
 
+/* The icons dead centre in their circles, as on the map (style.css
+   .toolbar__button): a grid, not an inline picture on the text's line,
+   which Safari puts off centre. */
+.quick-view__here,
+.quick-view__settings {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  line-height: 0;
+}
+
+.quick-view__here .quick-view__locate-icon,
+.quick-view__settings-icon {
+  display: block;
+}
+
 /* The map screen's gear and its colours (style.css .toolbar__button). */
 .quick-view__settings-icon {
   width: 22px;

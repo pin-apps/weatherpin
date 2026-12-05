@@ -44,9 +44,13 @@ export const SOURCE_NAMES: Record<WarningSource, string> = {
   fmi: 'Finnish Meteorological Institute',
 };
 
-/** Where people can read all of the issuer's warnings. */
+/**
+ * Where people can read all of the issuer's warnings: the service's main
+ * page where a deeper link has moved before (ECCC's warnings page went 404
+ * in 2026; its front page shows the warnings map).
+ */
 export const SOURCE_LINKS: Record<WarningSource, string> = {
-  eccc: 'https://weather.gc.ca/warnings/index_e.html',
+  eccc: 'https://weather.gc.ca/',
   nws: 'https://www.weather.gov/',
   metno: 'https://www.yr.no/en',
   smhi: 'https://www.smhi.se/en/weather/warnings-and-forecasts/warnings-and-advisories',

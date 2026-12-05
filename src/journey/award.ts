@@ -2,9 +2,12 @@
 // saved on the device only. Levels never go down: points only add up.
 // Exploring counts most: new ~50 km areas (a few a day, so tapping the map
 // at random isn't the way up), new countries and continents, and weather
-// badges for having looked at a place in extreme weather.
+// badges for having looked at a place in extreme weather. The harder
+// badges (HARD_BADGES) add rarer weather, a polar night and a midnight sun
+// on the same day, and the daily games' best results.
 
 import { readStored, writeStored } from '../storage';
+import type { Forecast } from '../weather/api';
 import { HERE_BADGES } from './squares';
 import { JOURNEY_KEY, LEVELS, levelIndex, savedTotals, type JourneyEvent } from './levels';
 
@@ -43,6 +46,36 @@ const MAX_AREAS = 2000;
 const AREA_STEP = 0.5;
 /** Secret badges: the easter eggs (sauna, Santa, a weather record place). */
 export const SECRETS = ['sauna', 'santa', 'record'];
+/** The harder badges, in the card's order; each new one is announced. */
+export const HARD_BADGES = [
+  'deepFreeze',
+  'scorcher',
+  'hurricane',
+  'freezingRain',
+  'deluge',
+  'monsterWaves',
+  'polarOpposites',
+  'perfectQuiz',
+  'globetrotter',
+  'gameStreak',
+] as const;
+/** Their limits, in metric (texts.ts shows them in the units chosen). */
+export const HARD_LIMITS = {
+  deepFreeze: -50,
+  scorcher: 48,
+  /** Gusts in m/s: hurricane force on the Beaufort scale (118 km/h). */
+  hurricane: 33,
+  /** Rain forecast for today, mm. */
+  deluge: 100,
+  /** Wave height, m. */
+  monsterWaves: 8,
+  /** Days of daily games in a row. */
+  gameStreak: 7,
+};
+/** Freezing drizzle and freezing rain (WMO weather codes). */
+const FREEZING_CODES = [56, 57, 66, 67];
+/** A day of a game's daily, all five places green (quiz/where-game.ts). */
+const ALL_GREEN = '🟩'.repeat(5);
 /** Away this long, the level was "resting". */
 const RESTING_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -70,6 +103,9 @@ export interface Journey {
   continents: string[];
   shareDay?: string;
   quizDay?: string;
+  /** The last days (this device's date) a polar night and a midnight sun were seen. */
+  polarNightDay?: string;
+  midnightSunDay?: string;
 }
 
 const strings = (value: unknown): string[] =>
@@ -127,6 +163,8 @@ export function savedJourney(): Journey {
     continents: strings(saved.continents),
     shareDay: text(saved.shareDay),
     quizDay: text(saved.quizDay),
+    polarNightDay: text(saved.polarNightDay),
+    midnightSunDay: text(saved.midnightSunDay),
   };
 }
 
@@ -152,21 +190,59 @@ export function continentOf(timezone: string, lat: number, lng: number): string 
   return undefined;
 }
 
-/** The weather badges a place earns now. */
-export function badgesFor(event: Extract<JourneyEvent, { kind: 'place' }>): string[] {
+/** The weather badges a place's forecast earns now. */
+export function badgesFor(forecast: Forecast): string[] {
+  const {
+    temperature_2m: temperature,
+    weather_code: code,
+    wind_gusts_10m: gusts,
+  } = forecast.current;
+  const daylight = forecast.daily.daylight_duration[0] ?? null;
+  const rain = forecast.daily.precipitation_sum[0] ?? 0;
+  const { elevation } = forecast;
   const badges: string[] = [];
-  if (event.temperature <= -30) badges.push('frost');
-  if (event.temperature >= 40) badges.push('heat');
-  if (event.weatherCode >= 95) badges.push('thunder');
-  if (event.daylightSeconds === 0) badges.push('polarNight');
-  if (event.daylightSeconds != null && event.daylightSeconds >= 86340) badges.push('midnightSun');
-  if (event.elevation !== undefined && event.elevation < 0) badges.push('belowSea');
-  if (event.elevation !== undefined && event.elevation >= 3000) badges.push('high');
+  if (temperature <= -30) badges.push('frost');
+  if (temperature >= 40) badges.push('heat');
+  if (code >= 95) badges.push('thunder');
+  if (daylight === 0) badges.push('polarNight');
+  if (daylight != null && daylight >= 86340) badges.push('midnightSun');
+  if (elevation !== undefined && elevation < 0) badges.push('belowSea');
+  if (elevation !== undefined && elevation >= 3000) badges.push('high');
+  if (temperature <= HARD_LIMITS.deepFreeze) badges.push('deepFreeze');
+  if (temperature >= HARD_LIMITS.scorcher) badges.push('scorcher');
+  if ((gusts ?? 0) >= HARD_LIMITS.hurricane) badges.push('hurricane');
+  if (FREEZING_CODES.includes(code)) badges.push('freezingRain');
+  if (rain >= HARD_LIMITS.deluge) badges.push('deluge');
+  return badges;
+}
+
+/**
+ * The game badges the daily games' saved records earn (quiz/game.ts keeps
+ * the best, the streak and today's boxes), so a result from before these
+ * badges counts too.
+ */
+export function gameBadges(): string[] {
+  const record = (key: string) => {
+    const saved = readStored(key) as Record<string, unknown> | undefined;
+    const number = (value: unknown) => (typeof value === 'number' ? value : 0);
+    return {
+      best: number(saved?.best),
+      streak: number(saved?.streak),
+      boxes: typeof saved?.boxes === 'string' ? saved.boxes : '',
+    };
+  };
+  const quiz = record('quiz');
+  const where = record('where');
+  const badges: string[] = [];
+  if (quiz.best >= 500) badges.push('perfectQuiz');
+  if (where.boxes === ALL_GREEN) badges.push('globetrotter');
+  if (Math.max(quiz.streak, where.streak) >= HARD_LIMITS.gameStreak) badges.push('gameStreak');
   return badges;
 }
 
 /** What's news for the toast: a secret badge, a new level, back after a while, a first visit. */
-export type AwardNews = 'level-up' | 'welcome-back' | 'first-visit' | `secret:${string}`;
+export type AwardNews =
+  'level-up' | 'welcome-back' | 'first-visit' | `secret:${string}` | `badge:${string}`;
 
 /**
  * First steps already done before they counted (or in another way): a
@@ -195,10 +271,12 @@ export function award(event: JourneyEvent): AwardNews[] {
     if (TASKS.every((done) => journey.tasks.includes(done))) badge(ALL_TASKS_BADGE);
   };
   let secret: string | undefined;
+  const hardFound: string[] = [];
   const badge = (id: string) => {
     if (journey.badges.includes(id)) return;
     journey.badges.push(id);
     journey.points += POINTS.badge;
+    if (HARD_BADGES.includes(id as never)) hardFound.push(id);
   };
 
   switch (event.kind) {
@@ -258,16 +336,25 @@ export function award(event: JourneyEvent): AwardNews[] {
         journey.areasToday++;
         journey.points += POINTS.area;
       }
-      const continent = continentOf(event.timezone, event.lat, event.lng);
+      const continent = continentOf(event.forecast.timezone, event.lat, event.lng);
       if (continent && !journey.continents.includes(continent)) {
         journey.continents.push(continent);
         journey.points += POINTS.continent;
       }
-      badgesFor(event).forEach(badge);
+      const found = badgesFor(event.forecast);
+      found.forEach(badge);
+      if (found.includes('polarNight')) journey.polarNightDay = day;
+      if (found.includes('midnightSun')) journey.midnightSunDay = day;
       break;
     }
+    case 'sea':
+      if (event.waves >= HARD_LIMITS.monsterWaves) badge('monsterWaves');
+      break;
   }
 
+  // Both on the same day: one in each hemisphere (also after a sync).
+  if (journey.polarNightDay === day && journey.midnightSunDay === day) badge('polarOpposites');
+  gameBadges().forEach(badge);
   doneAlready().forEach(task);
   const after = levelIndex(journey);
   journey.reached = Math.max(journey.reached, after);
@@ -276,6 +363,7 @@ export function award(event: JourneyEvent): AwardNews[] {
   writeStored(JOURNEY_KEY, { ...rest, reachedId: LEVELS[reached].id });
   const news: AwardNews[] = [];
   if (secret) news.push(`secret:${secret}`);
+  news.push(...hardFound.map((id) => `badge:${id}` as const));
   if (after > before) news.push('level-up');
   else if (welcomeBack) news.push('welcome-back');
   else if (firstVisit) news.push('first-visit');

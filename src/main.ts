@@ -612,16 +612,7 @@ async function loadWeather(
     shownOffline = forecast.offline === true;
     // A place looked at counts towards the level (not a quiet refresh).
     if (!quiet) {
-      noteJourney({
-        kind: 'place',
-        lat: point.lat,
-        lng: point.lng,
-        timezone: forecast.timezone,
-        temperature: forecast.current.temperature_2m,
-        weatherCode: forecast.current.weather_code,
-        daylightSeconds: forecast.daily.daylight_duration[0] ?? null,
-        elevation: forecast.elevation,
-      });
+      noteJourney({ kind: 'place', lat: point.lat, lng: point.lng, forecast });
     }
   } catch (error) {
     if (controller.signal.aborted || quiet) return;
@@ -636,7 +627,10 @@ async function loadWeather(
   // A failed sea request just leaves the section out (a refresh keeps it).
   marineRequest.then(
     (marine) => {
-      if (!controller.signal.aborted) panel.showMarine(marine);
+      if (controller.signal.aborted) return;
+      panel.showMarine(marine);
+      // The waves count for a badge too (journey/award.ts).
+      if (marine && !quiet) noteJourney({ kind: 'sea', waves: marine.current.wave_height ?? 0 });
     },
     () => {
       if (!controller.signal.aborted && !quiet) panel.showMarine(null);

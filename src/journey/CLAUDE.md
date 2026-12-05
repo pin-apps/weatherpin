@@ -20,6 +20,16 @@ only when working here. The root file's rules still apply.
   a day), a new country 10 (3 a day; search's `country_code` or Nominatim's), a new
   continent 25 (by time zone), a badge 15: −30°, +40°, thunder, polar
   night, midnight sun, northern lights, below sea level, above 3,000 m;
+  10 harder badges (`HARD_BADGES`, owner 2026-12-05; limits in
+  `HARD_LIMITS`, shown in the units chosen; each new one announced in the
+  toast): −50°, +48°, gusts ≥ 33 m/s, freezing rain/drizzle (WMO 56, 57,
+  66, 67), ≥ 100 mm forecast today, waves ≥ 8 m (a `{ kind: 'sea' }`
+  event when the sea weather arrives), polar night and midnight sun on the
+  same day (`polarNightDay`/`midnightSunDay`, the later date kept by
+  `mergeJourney` in Export/import and sync), and three from the daily
+  games' saved records (best 500 in the quiz, a 5 × 🟩 Where day, a streak
+  of 7 in either), checked on every event so results from before count;
+  the place event carries the whole forecast (`badgesFor(forecast)`),
   secret badges for the easter eggs (sauna, Santa, a weather record place;
   named only once found, `weatherpin:secret` from `panel.ts`); never goes
   down; back after 30+ days: "resting" toast, streak from 1),
@@ -32,6 +42,7 @@ only when working here. The root file's rules still apply.
   the existing sentence), badges in a compact grid (emoji over the name,
   greyed until earned, "not yet" for screen readers; each been-there badge
   its own emoji, `HERE_EMOJI` in `texts.ts`) under "Weather badges 1/8",
+  then "Harder badges 0/10" (`HARD_EMOJI`),
   "Been there" with "📍 Check in now" first, First steps and All levels
   folded (`<details>`, the summary in the same heading style); "📸
   Share my level": a 1080×1080 picture, `drawLevelCard` in `postcard.ts`,

@@ -3,9 +3,15 @@
 // they load just after start-up for the chip's label, and with the card.
 // scripts/check-i18n.mjs checks each text's {placeholders} match.
 
-import { formatTemperature } from '../format';
+import {
+  formatPrecipitation,
+  formatTemperature,
+  formatWaveHeight,
+  formatWindSpeed,
+} from '../format';
 import { currentLanguage, type Language } from '../i18n';
 import { currentUnits } from '../units';
+import { HARD_LIMITS } from './award';
 
 type Texts = Record<Language, string>;
 
@@ -298,6 +304,79 @@ const TEXTS = {
   },
   high: { en: 'Above {height}', fi: 'Yli {height}', sv: 'Över {height}', nb: 'Over {height}' },
   pro: { en: 'Weather pro', fi: 'Sääammattilainen', sv: 'Väderproffs', nb: 'Værproff' },
+  // The harder badges (award.ts's HARD_BADGES); the limits in the units chosen.
+  hardBadges: {
+    en: 'Harder badges',
+    fi: 'Vaikeammat merkit',
+    sv: 'Svårare märken',
+    nb: 'Vanskeligere merker',
+  },
+  badgeFound: {
+    en: 'New badge: {badge}!',
+    fi: 'Uusi merkki: {badge}!',
+    sv: 'Nytt märke: {badge}!',
+    nb: 'Nytt merke: {badge}!',
+  },
+  deepFreeze: {
+    en: '{temperature} deep freeze',
+    fi: '{temperature} paukkupakkanen',
+    sv: '{temperature} sträng kyla',
+    nb: '{temperature} streng kulde',
+  },
+  scorcher: {
+    en: '+{temperature} scorcher',
+    fi: '+{temperature} paahde',
+    sv: '+{temperature} stekhet',
+    nb: '+{temperature} stekhete',
+  },
+  hurricane: {
+    en: 'Gusts of {wind}',
+    fi: 'Puuskia {wind}',
+    sv: 'Byar på {wind}',
+    nb: 'Vindkast på {wind}',
+  },
+  freezingRain: {
+    en: 'Freezing rain',
+    fi: 'Jäätävä sade',
+    sv: 'Underkylt regn',
+    nb: 'Underkjølt regn',
+  },
+  deluge: {
+    en: '{rain} of rain in a day',
+    fi: '{rain} sadetta päivässä',
+    sv: '{rain} regn på en dag',
+    nb: '{rain} regn på én dag',
+  },
+  monsterWaves: {
+    en: '{height} waves',
+    fi: '{height} aallot',
+    sv: '{height} vågor',
+    nb: '{height} bølger',
+  },
+  polarOpposites: {
+    en: 'Polar night and midnight sun on one day',
+    fi: 'Kaamos ja yötön yö samana päivänä',
+    sv: 'Polarnatt och midnattssol samma dag',
+    nb: 'Mørketid og midnattssol samme dag',
+  },
+  perfectQuiz: {
+    en: 'Perfect quiz 500/500',
+    fi: 'Täydellinen visa 500/500',
+    sv: 'Perfekt quiz 500/500',
+    nb: 'Perfekt quiz 500/500',
+  },
+  globetrotter: {
+    en: 'Globetrotter: 5 × 🟩',
+    fi: 'Maailmanmatkaaja: 5 × 🟩',
+    sv: 'Globetrotter: 5 × 🟩',
+    nb: 'Globetrotter: 5 × 🟩',
+  },
+  gameStreak: {
+    en: '{count} daily games in a row',
+    fi: '{count} päivän peliä putkeen',
+    sv: '{count} dagens spel i rad',
+    nb: '{count} dagens spill på rad',
+  },
   // First steps (award.ts).
   taskSearch: {
     en: 'Search for a place',
@@ -606,6 +685,12 @@ const BADGE_VALUES: Partial<Record<TextName, () => Record<string, string>>> = {
   frost: () => ({ temperature: formatTemperature(-30) }),
   heat: () => ({ temperature: formatTemperature(40) }),
   hereFrost: () => ({ temperature: formatTemperature(-20) }),
+  deepFreeze: () => ({ temperature: formatTemperature(HARD_LIMITS.deepFreeze) }),
+  scorcher: () => ({ temperature: formatTemperature(HARD_LIMITS.scorcher) }),
+  hurricane: () => ({ wind: formatWindSpeed(HARD_LIMITS.hurricane) }),
+  deluge: () => ({ rain: formatPrecipitation(HARD_LIMITS.deluge) }),
+  monsterWaves: () => ({ height: formatWaveHeight(HARD_LIMITS.monsterWaves) }),
+  gameStreak: () => ({ count: String(HARD_LIMITS.gameStreak) }),
   hereHeat: () => ({ temperature: formatTemperature(30) }),
   high: () => {
     const units = currentUnits();
@@ -662,4 +747,18 @@ export const HERE_EMOJI: Record<string, string> = {
   squares10: '📍',
   squares100: '🗺️',
   squares500: '🧭',
+};
+
+/** The harder badges' pictures (award.ts's HARD_BADGES). */
+export const HARD_EMOJI: Record<string, string> = {
+  deepFreeze: '🧊',
+  scorcher: '🏜️',
+  hurricane: '🌀',
+  freezingRain: '🌧️',
+  deluge: '☔',
+  monsterWaves: '🏄',
+  polarOpposites: '☯️',
+  perfectQuiz: '🎯',
+  globetrotter: '🌍',
+  gameStreak: '📆',
 };

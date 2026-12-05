@@ -123,9 +123,12 @@ export function mergeJourney(here: unknown, file: unknown): unknown {
   }
   merged.reachedId =
     levelOf(here.reachedId) >= levelOf(file.reachedId) ? here.reachedId : file.reachedId;
-  // The later "last day of use" (dates sort as text).
-  const day = [here.day, file.day].filter((d): d is string => typeof d === 'string').sort();
-  if (day.length) merged.day = day[day.length - 1];
+  // The later "last day of use", and of a polar night and a midnight sun
+  // seen (both on one day earn a badge; dates sort as text).
+  for (const key of ['day', 'polarNightDay', 'midnightSunDay']) {
+    const days = [here[key], file[key]].filter((d): d is string => typeof d === 'string').sort();
+    if (days.length) merged[key] = days[days.length - 1];
+  }
   return merged;
 }
 

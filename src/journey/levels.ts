@@ -3,6 +3,7 @@
 // card.ts (on demand).
 
 import { readStored } from '../storage';
+import type { Forecast } from '../weather/api';
 
 export const JOURNEY_KEY = 'journey';
 
@@ -47,16 +48,10 @@ export type JourneyEvent =
   | { kind: 'checkin'; points: number; badges: string[] }
   /** A first step done (award.ts lists them). */
   | { kind: 'task'; id: string }
-  | {
-      kind: 'place';
-      lat: number;
-      lng: number;
-      timezone: string;
-      temperature: number;
-      weatherCode: number;
-      daylightSeconds: number | null;
-      elevation?: number;
-    };
+  /** A place looked at, with its forecast (award.ts reads the badges from it). */
+  | { kind: 'place'; lat: number; lng: number; forecast: Forecast }
+  /** The sea weather there arrived: the waves in metres. */
+  | { kind: 'sea'; waves: number };
 
 const count = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;

@@ -249,7 +249,7 @@ test.describe('where is this weather', () => {
     }
   });
 
-  test('on a phone, the far south can be dragged up above the card', async ({ page }) => {
+  test('on a phone or tablet, the far south can be dragged up above the card', async ({ page }) => {
     // A user's report: the card along the bottom hid the southern hemisphere.
     await openGame(page);
     await game(page).getByRole('button', { name: "Play today's game" }).click();
@@ -266,8 +266,9 @@ test.describe('where is this weather', () => {
       await waitForMapStill(page);
     }
     // Just above the map's credits (along the card's top): Antarctica.
+    // (On a tablet the credits can sit beside the card instead.)
     const credits = (await page.locator('.leaflet-control-attribution').boundingBox())!;
-    await page.mouse.click(width * 0.15, credits.y - 20);
+    await page.mouse.click(width * 0.15, Math.min(card.y, credits.y) - 20);
     const pin = game(page).locator('.where__pin');
     await expect(pin).toContainText('° S');
     expect(coordinates((await pin.textContent())!).lat).toBeLessThan(-60);

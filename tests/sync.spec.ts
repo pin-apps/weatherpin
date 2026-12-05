@@ -302,7 +302,12 @@ test.describe('sync between devices', () => {
     await expect.poll(() => server.saved()).toBe('null');
     expect(asked.at(-1)).toContain('Also delete the synced copy from the server');
     await page.waitForURL((url) => !url.hash);
-    expect(await page.evaluate(() => localStorage.getItem('nordic-weather:sync'))).toBeNull();
+    // The app reopens after clearing: ask again while it's mid-reload.
+    await expect
+      .poll(() =>
+        page.evaluate(() => localStorage.getItem('nordic-weather:sync')).catch(() => 'reloading'),
+      )
+      .toBeNull();
   });
 
   test('turned off: nothing more is sent', async ({ page }) => {

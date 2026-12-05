@@ -11,11 +11,19 @@ import { t } from '../i18n';
 import { sharePicture } from '../share-picture';
 import { statusLine } from '../status-line';
 import type { ShownWeather } from './chip';
-import { SECRETS, TASKS, savedJourney, type AwardNews, type Journey } from './award';
+import { HARD_BADGES, SECRETS, TASKS, savedJourney, type AwardNews, type Journey } from './award';
 import { LEVELS, levelIndex, progressToNext, type JourneyTotals, type Level } from './levels';
 import { HERE_BADGES } from './squares';
 import { deleteSquares, savedSquares } from './squares-store';
-import { counted, exploredText, HERE_EMOJI, journeyText, levelName, type TextName } from './texts';
+import {
+  counted,
+  exploredText,
+  HARD_EMOJI,
+  HERE_EMOJI,
+  journeyText,
+  levelName,
+  type TextName,
+} from './texts';
 
 const BADGES: [id: TextName, emoji: string][] = [
   ['frost', '🥶'],
@@ -296,6 +304,7 @@ function fill(body: HTMLElement) {
           ),
         ]
       : []),
+    ...harder(journey),
     ...beenThere(journey),
     ...firstSteps(journey),
     ...allLevels(journey),
@@ -303,6 +312,16 @@ function fill(body: HTMLElement) {
     el('p', 'settings__hint', journeyText('device')),
   );
   body.replaceChildren(...parts);
+}
+
+/** The harder badges: rarer weather, both polar extremes on one day, the games. */
+function harder(journey: Journey): HTMLElement[] {
+  const badges = el('ul', 'fun-badges journey__badges journey__hard');
+  for (const id of HARD_BADGES) {
+    badges.append(badge(HARD_EMOJI[id], journeyText(id), journey.badges.includes(id)));
+  }
+  const earned = HARD_BADGES.filter((id) => journey.badges.includes(id)).length;
+  return [sectionHeading(journeyText('hardBadges'), `${earned}/${HARD_BADGES.length}`), badges];
 }
 
 /** "I was here": squares visited, the been-there badges and sharing the squares. */
@@ -403,8 +422,17 @@ export function openJourney(shownWeather?: ShownWeather): void {
 /** "New level: ☁️ Cloud!" (and a secret badge found) for a few seconds. */
 export function toast(news: AwardNews[]): void {
   if (news.length === 0) return;
+  // News arriving while a toast shows joins it (a badge from the sea
+  // weather and a new level from the forecast come moments apart); a new
+  // level replaces earlier words about the level, now out of date.
+  const level = (item: AwardNews) =>
+    item === 'level-up' || item === 'first-visit' || item === 'welcome-back';
+  const earlier = (toastShown?.news ?? []).filter(
+    (item) => !(news.some(level) && level(item)) && !news.includes(item),
+  );
+  const all = [...earlier, ...news];
   const index = levelIndex(savedJourney());
-  const text = news
+  const text = all
     .map((item) => {
       if (item === 'level-up') {
         return journeyText('levelUp', {
@@ -413,23 +441,37 @@ export function toast(news: AwardNews[]): void {
       }
       if (item === 'welcome-back') return journeyText('welcomeBack');
       if (item === 'first-visit') return journeyText('firstVisit');
+      if (item.startsWith('badge:')) {
+        const id = item.slice('badge:'.length);
+        return journeyText('badgeFound', {
+          badge: `${HARD_EMOJI[id]} ${journeyText(id as TextName)}`,
+        });
+      }
       const secret = item.slice('secret:'.length);
       return journeyText('secretFound', {
         badge: `${SECRET_EMOJI[secret]} ${journeyText(secret as TextName)}`,
       });
     })
     .join(' ');
-  document.querySelector('.journey-toast')?.remove();
+  if (toastShown) {
+    window.clearTimeout(toastShown.timer);
+    toastShown.box.remove();
+  }
   const box = el('p', 'journey-toast');
   box.setAttribute('role', 'status');
   document.body.append(box);
   // Filled after it's in the page, so screen readers announce it.
   requestAnimationFrame(() => (box.textContent = text));
   // The chip lights up only for a new level.
-  const levelUp = news.includes('level-up');
-  if (levelUp) document.querySelector('.level-chip')?.classList.add('is-new-level');
-  window.setTimeout(() => {
+  if (news.includes('level-up'))
+    document.querySelector('.level-chip')?.classList.add('is-new-level');
+  const timer = window.setTimeout(() => {
     box.remove();
+    toastShown = undefined;
     document.querySelector('.level-chip')?.classList.remove('is-new-level');
   }, TOAST_MS);
+  toastShown = { box, timer, news: all };
 }
+
+/** The toast showing now and what it says. */
+let toastShown: { box: HTMLElement; timer: number; news: AwardNews[] } | undefined;

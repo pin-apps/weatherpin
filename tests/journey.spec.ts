@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page, TestInfo } from '@playwright/test';
 import { forecastFixture } from './fixtures/forecast';
+import { marineFixture } from './fixtures/marine';
 import { expect, openApp, test } from './helpers';
 
 const chip = (page: Page) => page.locator('#level-button');
@@ -32,6 +33,14 @@ async function savedJourney(page: Page, journey: Record<string, unknown>) {
       localStorage.setItem('nordic-weather:journey', JSON.stringify(saved));
     }
   }, journey);
+}
+
+/** The saved journey as the app keeps it. */
+async function storedJourney(page: Page): Promise<Record<string, unknown>> {
+  return page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('nordic-weather:journey') ?? '{}') as Record<string, unknown>,
+  );
 }
 
 /** Makes the level picture (downloaded), attaches it, returns its size. */
@@ -122,6 +131,96 @@ test.describe('weather levels', () => {
     );
   });
 
+  test('harder badges: rare weather at a place, each announced', async ({ page }) => {
+    await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+      if (!new URL(route.request().url()).searchParams.has('hourly')) return route.fallback();
+      const forecast = forecastFixture();
+      forecast.current.temperature_2m = -52;
+      forecast.current.wind_gusts_10m = 34;
+      forecast.current.weather_code = 67;
+      forecast.daily.precipitation_sum[0] = 120;
+      return route.fulfill({ json: forecast });
+    });
+    await page.goto(link(59.91));
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await expect(toast(page)).toContainText('New badge: 🧊 -50 °C deep freeze!');
+    await expect(toast(page)).toContainText('New badge: 🌀 Gusts of 74 mph!');
+    // 28 + 15 for −30° frost and each of the 4 harder badges.
+    await expectLevel(page, 'Your level: Breeze, 103 points', '🌬️');
+    await openCard(page);
+    await expect(card(page)).toContainText('Harder badges 4/10');
+    await expect(card(page).locator('.journey__hard .journey__badge.is-earned')).toHaveText([
+      '🧊 -50 °C deep freeze',
+      '🌀 Gusts of 74 mph',
+      '🌧️ Freezing rain',
+      '☔ 100 mm of rain in a day',
+    ]);
+    await expect(
+      card(page).locator('.journey__hard .journey__badge', { hasText: '+48 °C scorcher' }),
+    ).toContainText('not yet');
+  });
+
+  test('harder badges: monster waves from the sea weather', async ({ page }) => {
+    await page.route('https://marine-api.open-meteo.com/**', (route) => {
+      const marine = marineFixture('sea');
+      marine.current.wave_height = 9.1;
+      return route.fulfill({ json: marine });
+    });
+    await page.goto(link(59.91));
+    await expect(toast(page)).toContainText('New badge: 🏄 8.0 m waves!');
+    await openCard(page);
+    await expect(card(page).locator('.journey__hard .journey__badge.is-earned')).toHaveText([
+      '🏄 8.0 m waves',
+    ]);
+  });
+
+  test('harder badges: polar night and midnight sun on one day', async ({ page }) => {
+    // North of the fake places: polar night; south: the sun never sets.
+    await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+      const url = new URL(route.request().url());
+      if (!url.searchParams.has('hourly')) return route.fallback();
+      const forecast = forecastFixture();
+      const north = Number(url.searchParams.get('latitude')) > 0;
+      forecast.daily.daylight_duration[0] = north ? 0 : 86_400;
+      return route.fulfill({ json: forecast });
+    });
+    await page.goto(link(78.2));
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await expect.poll(() => storedJourney(page)).toMatchObject({ polarNightDay: '2026-11-15' });
+    await page.goto(link(-75.1));
+    await expect(toast(page)).toContainText(
+      'New badge: ☯️ Polar night and midnight sun on one day!',
+    );
+    await openCard(page);
+    await expect(card(page).locator('.journey__hard .journey__badge.is-earned')).toHaveText([
+      '☯️ Polar night and midnight sun on one day',
+    ]);
+  });
+
+  test('game badges: earned from results saved before they existed', async ({ page }) => {
+    await page.addInitScript(() => {
+      const day = { version: 1, day: '2026-11-14', lastDay: '2026-11-14' };
+      localStorage.setItem(
+        'nordic-weather:quiz',
+        JSON.stringify({ ...day, score: 410, boxes: '🟩🟩🟨🟩🟥', streak: 7, best: 500 }),
+      );
+      localStorage.setItem(
+        'nordic-weather:where',
+        JSON.stringify({ ...day, score: 452, boxes: '🟩🟩🟩🟩🟩', streak: 2, best: 452 }),
+      );
+    });
+    await openApp(page);
+    await expect(toast(page)).toContainText('New badge: 🎯 Perfect quiz 500/500!');
+    // 1 for the day + 3 × 15.
+    await expectLevel(page, 'Your level: Breeze, 46 points', '🌬️');
+    await openCard(page);
+    await expect(card(page).locator('.journey__hard .journey__badge.is-earned')).toHaveText([
+      '🎯 Perfect quiz 500/500',
+      '🌍 Globetrotter: 5 × 🟩',
+      '📆 7 daily games in a row',
+    ]);
+  });
+
   test('a share counts once a day', async ({ page }) => {
     await openApp(page);
     await expectLevel(page, 'Your level: Dewdrop, 1 of 10 points', '💧');
@@ -160,6 +259,7 @@ test.describe('weather levels', () => {
     );
     await expect(card(page).locator('.journey__badge.is-earned')).toHaveText(['⛈️ Thunderstorm']);
     await expect(card(page)).toContainText('Weather badges 1/8');
+    await expect(card(page)).toContainText('Harder badges 0/10');
     // An earned badge's emoji in full colour, one still to find greyed.
     const icon = (earned: boolean) =>
       card(page)
@@ -517,6 +617,11 @@ test.describe('weather levels', () => {
       await expect(card(page)).toContainText('Above 9,843 ft');
       await expect(card(page)).toContainText('Out at -4 °F');
       await expect(card(page)).toContainText('Out at +86 °F');
+      await expect(card(page)).toContainText('-58 °F deep freeze');
+      await expect(card(page)).toContainText('+118 °F scorcher');
+      await expect(card(page)).toContainText('Gusts of 74 mph');
+      await expect(card(page)).toContainText('3.94 in of rain in a day');
+      await expect(card(page)).toContainText('26.2 ft waves');
       await expect(card(page)).not.toContainText('°C');
     });
   });

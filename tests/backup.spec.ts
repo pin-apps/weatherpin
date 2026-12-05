@@ -70,7 +70,13 @@ test.describe('move to another device', () => {
 
   test('import: favourites replaced, level and squares combined', async ({ page }) => {
     await seed(page, {
-      journey: { points: 300, badges: ['frost'], reachedId: 'snowflake', daysUsed: 9 },
+      journey: {
+        points: 300,
+        badges: ['frost'],
+        reachedId: 'snowflake',
+        daysUsed: 9,
+        polarNightDay: '2026-11-15',
+      },
       squares: { version: 1, squares: { '1:1': 'c', '2:2': 'r' } },
     });
     await openApp(page);
@@ -79,7 +85,15 @@ test.describe('move to another device', () => {
       version: 1,
       saved: {
         favourites: FAVOURITES,
-        journey: { points: 120, badges: ['thunder'], reachedId: 'rainbow', daysUsed: 30 },
+        // A midnight sun seen today on the other device: with this one's polar
+        // night, both on one day.
+        journey: {
+          points: 120,
+          badges: ['thunder'],
+          reachedId: 'rainbow',
+          daysUsed: 30,
+          midnightSunDay: '2026-11-15',
+        },
         squares: { version: 1, squares: { '1:1': 't', '3:3': 's' } },
         unknown: { ignored: true },
       },
@@ -96,6 +110,13 @@ test.describe('move to another device', () => {
     expect(journey.points).toBeGreaterThanOrEqual(300);
     expect(journey.daysUsed).toBeGreaterThanOrEqual(30);
     expect(journey.badges).toEqual(expect.arrayContaining(['frost', 'thunder']));
+    expect(journey).toMatchObject({ polarNightDay: '2026-11-15', midnightSunDay: '2026-11-15' });
+    // The reopened app's day of use sees both: the badge.
+    await expect
+      .poll(async () =>
+        ((await stored(page, 'journey')).badges as string[]).includes('polarOpposites'),
+      )
+      .toBe(true);
     // Never below the higher of the two (it may even go up with both combined).
     expect(['rainbow', 'breeze', 'cloud', 'shower']).not.toContain(journey.reachedId);
     expect((await stored(page, 'squares')).squares).toEqual({ '1:1': 't', '2:2': 'r', '3:3': 's' });

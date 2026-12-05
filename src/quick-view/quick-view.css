@@ -100,6 +100,21 @@
   width: 24px;
   height: 24px;
   flex: none;
+  color: var(--color-accent);
+}
+
+/* The map screen's gear and its colours (style.css .toolbar__button). */
+.quick-view__settings-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.quick-view__settings {
+  color: var(--color-text-muted);
+}
+
+.quick-view__settings:hover {
+  color: var(--color-accent);
 }
 
 /* As on the map: the crosshair pulses while the position is looked for. */

@@ -491,9 +491,7 @@ test.describe('quick view', () => {
       // Swiping to the 📍 page doesn't ask either: it shows the button.
       await page.getByRole('button', { name: 'Previous place: Where you are' }).click();
       const here = page.getByRole('dialog', { name: 'Where you are' });
-      await expect(
-        here.getByRole('button', { name: 'Show the weather where I am' }),
-      ).toBeVisible();
+      await expect(here.getByRole('button', { name: 'Show the weather where I am' })).toBeVisible();
       await expect(here.getByText('asked for only when you press the button')).toBeVisible();
       expect(await asks(page)).toBe(0);
 
@@ -518,6 +516,20 @@ test.describe('quick view', () => {
       expect(await asks(page)).toBe(1);
     });
 
+    test('📍 and ⚙ are the map screen’s own icons', async ({ page }) => {
+      await startPlace(page);
+      await page.goto('/#homescreen');
+      const view = quickView(page);
+      await expect(view.locator(SHOWN).locator('.quick-view__day')).toHaveCount(3);
+      const shapes = (selector: string) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((svg) => svg.innerHTML.replace(/\s+/g, ' '));
+      expect(await shapes('.quick-view__here svg')).toBe(await shapes('#locate-button svg'));
+      expect(await shapes('.quick-view__settings svg')).toBe(await shapes('#settings-button svg'));
+    });
+
     test('refused: says so calmly, and the button stays for another try', async ({ page }) => {
       await startPlace(page);
       await fakeLocation(page, 'refused');
@@ -528,9 +540,7 @@ test.describe('quick view', () => {
       await expect(
         here.getByRole('status').filter({ hasText: 'Location access is blocked' }),
       ).toBeVisible();
-      await expect(
-        here.getByRole('button', { name: 'Show the weather where I am' }),
-      ).toBeVisible();
+      await expect(here.getByRole('button', { name: 'Show the weather where I am' })).toBeVisible();
     });
   });
 

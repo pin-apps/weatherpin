@@ -16,6 +16,7 @@ import {
   placeAction,
   test,
   visibleBoxes,
+  waitForMapStill,
 } from './helpers';
 
 const game = (page: Page) => page.getByRole('dialog', { name: 'Where is this weather?' });
@@ -246,6 +247,31 @@ test.describe('where is this weather', () => {
     for (const button of await game(page).getByRole('button').all()) {
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
+  });
+
+  test('on a phone or tablet, the far south can be dragged up above the card', async ({ page }) => {
+    // A user's report: the card along the bottom hid the southern hemisphere.
+    await openGame(page);
+    await game(page).getByRole('button', { name: "Play today's game" }).click();
+    await expect(game(page).locator('.where__sun')).toBeVisible();
+    const card = (await game(page).boundingBox())!;
+    const { width } = page.viewportSize()!;
+    test.skip(card.x > width / 2 || card.x + card.width <= width / 2, 'card along the bottom only');
+    // Pan the map up as far as it goes (the arrow keys keep to the same
+    // limits as a finger).
+    await page.locator('#map').focus();
+    // (One press at a time: the map ignores keys while it's still sliding.)
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('ArrowDown');
+      await waitForMapStill(page);
+    }
+    // Just above the map's credits (along the card's top): Antarctica.
+    // (On a tablet the credits can sit beside the card instead.)
+    const credits = (await page.locator('.leaflet-control-attribution').boundingBox())!;
+    await page.mouse.click(width * 0.15, Math.min(card.y, credits.y) - 20);
+    const pin = game(page).locator('.where__pin');
+    await expect(pin).toContainText('° S');
+    expect(coordinates((await pin.textContent())!).lat).toBeLessThan(-60);
   });
 
   test(

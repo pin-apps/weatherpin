@@ -140,8 +140,15 @@ const panel = createPanel(panelElement, {
   },
 });
 
-// The sheet's height is room to pan the south of the world above it.
-const sheet = setUpSheet(panelElement, (covered) => worldMap.setBottomRoom(covered));
+// The sheet's height is room to pan the south of the world above it, as is
+// the Where game's card: each keeps its own, the map gets the larger (the
+// sheet closing as the game opens mustn't take the game's room away).
+const bottomRooms = { sheet: 0, game: 0 };
+function setBottomRoom(from: keyof typeof bottomRooms, pixels: number) {
+  bottomRooms[from] = pixels;
+  worldMap.setBottomRoom(Math.max(bottomRooms.sheet, bottomRooms.game));
+}
+const sheet = setUpSheet(panelElement, (covered) => setBottomRoom('sheet', covered));
 
 const panelMenu = setUpPanelMenu(
   document.querySelector<HTMLButtonElement>('.panel__more')!,
@@ -471,6 +478,7 @@ function openWhere() {
             worldMap.goTo(point, panelCoveredArea(), RANDOM_PLACE_ZOOM);
           },
           placeName: (lat, lng) => placeNames().then((names) => names.placeNameAt(lat, lng)),
+          setBottomRoom: (pixels) => setBottomRoom('game', pixels),
           onClose: () => {
             whereGame = undefined;
             pauseWeatherLayer(false);

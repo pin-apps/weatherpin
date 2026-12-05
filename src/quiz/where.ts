@@ -67,6 +67,8 @@ export interface WhereHost {
   onClose(): void;
   /** A place's name, from main.ts's own place-name lookup. */
   placeName(lat: number, lng: number): Promise<string | undefined>;
+  /** Room to pan below the world's edge (map.ts), so the south can come up above the card. */
+  setBottomRoom(pixels: number): void;
 }
 
 export interface WhereGame {
@@ -118,16 +120,26 @@ export function openWhere(whereHost: WhereHost): WhereGame {
       onPick = undefined;
       layers?.remove();
       layers = undefined;
-      card!.publishCoveredArea();
+      coverChanged();
       host?.onClose();
     });
-    new ResizeObserver(() => card!.publishCoveredArea()).observe(dialog);
-    window.addEventListener('resize', () => card!.publishCoveredArea());
+    new ResizeObserver(coverChanged).observe(dialog);
+    window.addEventListener('resize', coverChanged);
   }
   // Not modal: the map behind it is where the guesses go.
   if (!dialog.open) dialog.show();
   showStart();
   return game;
+}
+
+/**
+ * The card grew, shrank or closed: the map's controls move clear of it, and
+ * on phones the map gets room to pan the south of the world (Australia,
+ * South America, Antarctica) up above it, as above the weather sheet.
+ */
+function coverChanged() {
+  card!.publishCoveredArea();
+  host?.setBottomRoom(card!.covered().bottom);
 }
 
 const miles = () => currentUnits().temperature === 'fahrenheit';
@@ -357,6 +369,8 @@ function padding(): Pick<L.FitBoundsOptions, 'paddingTopLeft' | 'paddingBottomRi
 
 /** The whole world, so the map doesn't hint where the place is. */
 function showWorld() {
+  // The room below the world first, or the fit stops short of the south.
+  coverChanged();
   host!.map.fitBounds(WORLD, padding());
 }
 

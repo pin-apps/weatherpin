@@ -28,7 +28,10 @@ only when working here. The root file's rules still apply.
   (longitude), sunrise/sunset/day length (latitude, hemisphere), height; the
   map shows the whole world each round and main.ts hands it the map taps
   (and Enter on the map) as the guess pin; the answer as 🎯 with a dashed
-  line, fitted clear of the search box, credits and card; the name only
+  line, fitted clear of the search box, credits and card; on phones the map gets
+  room to pan below the world's edge as tall as the card (`setBottomRoom`,
+  kept apart from the sheet's in main.ts), so the south comes up above it
+  (a user's report, 2026-12-05); the name only
   after the guess; `nordic-weather:where` like the quiz's record (in
   Export/sync); a daily counts for the level as the quiz does (once a
   day for either)), `where-texts.ts`, `where.css`. One forecast and one

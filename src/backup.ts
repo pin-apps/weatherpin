@@ -32,6 +32,7 @@ export const KEYS = [
   'journey',
   'squares',
   'quiz',
+  'where',
   'balloon',
   'drift',
   'advent',

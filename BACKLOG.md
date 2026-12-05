@@ -200,6 +200,7 @@ Built or thought through, then put aside. Revisit only with a clear reason.
 
 Newest first, one line each; the details are in the PRs and git history.
 
+- 🌍 "Where is this weather?" (⋯ → Games, `#where`): the quiz turned round, the weather now at 5 places (daily for everyone, free play), tap the map, points by distance; random land points (towns later if it feels too empty)
 - 🔄 Sync between your own devices (opt-in, Settings → Your other devices): no login, encrypted on the device, one copy per sync key in a Durable Object (worker/sync.ts); add a device with the link (no QR: owner, 2026-12-04, people use it on phones)
 - 🧹 Settings tidy-up: grouped by use, × stays at the top, messages by their buttons, Delete apart
 - ⚡ Quick view (`#homescreen`): the start place's weather on one screen, from the home screen icon (Settings → Opens to: Automatic, Quick view, Map); links always open the map

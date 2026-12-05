@@ -111,7 +111,7 @@ export const FINNISH: Record<string, string> = {
   'Elves: busy, {count} day to Christmas Eve': 'Tontut: kiireisiä, {count} päivä jouluaattoon',
   'Elves: busy, {count} days to Christmas Eve': 'Tontut: kiireisiä, {count} päivää jouluaattoon',
   Language: 'Kieli',
-  'Delete': 'Poista',
+  Delete: 'Poista',
   'Clear saved data': 'Poista tallennetut tiedot',
   Done: 'Valmis',
   'Tap a name to rename the place. ↑ and ↓ change the order.':
@@ -566,4 +566,5 @@ export const FINNISH: Record<string, string> = {
   'Estimate from published tests, not your car.':
     'Arvio julkaistujen testien perusteella, ei sinun autosi.',
   'Temperature quiz': 'Lämpötilavisa',
+  'Where is this weather?': 'Missä tämä sää on?',
 };

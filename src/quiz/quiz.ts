@@ -9,23 +9,24 @@
 // the device's copy of recent weather. Loaded on demand (main.ts).
 
 import '../fun.css';
-import { cardForControls } from '../card-cover';
 import { el, iconEl } from '../dom';
-import { funResult, funTile, funTiles } from '../fun';
-import {
-  formatClockTime,
-  formatCoordinates,
-  formatDuration,
-  formatElevation,
-  formatLocalNow,
-} from '../format';
+import { formatClockTime, formatDuration, formatElevation, formatLocalNow } from '../format';
 import type { CoveredArea, PickedPoint } from '../map';
-import { statusLine } from '../status-line';
 import { currentUnits } from '../units';
 import { fetchForecast, type Forecast } from '../weather/api';
 import { describeWeather } from '../weather/wmo';
 import { t } from '../i18n';
 import { q } from './texts';
+import {
+  QuizCard,
+  actions,
+  button,
+  emphasised,
+  placeLabel,
+  row,
+  scoreBox,
+  streakTiles,
+} from './card';
 import {
   MAX_POINTS,
   ROUNDS,
@@ -72,13 +73,12 @@ type Mode = 'daily' | 'free';
 const RANGE = { celsius: [-40, 45, 15], fahrenheit: [-40, 113, 59] } as const;
 
 let host: QuizHost | undefined;
-// Bumped on every new screen and on close: a slow answer for an old screen
-// is ignored.
-let screen = 0;
+let card: QuizCard | undefined;
 
 export function openQuiz(quizHost: QuizHost): void {
   host = quizHost;
   const { dialog } = quizHost;
+  card ??= new QuizCard(dialog);
   if (!dialog.dataset.ready) {
     dialog.dataset.ready = 'yes';
     dialog.querySelector('.quiz__close')!.addEventListener('click', closeQuiz);
@@ -88,14 +88,14 @@ export function openQuiz(quizHost: QuizHost): void {
     // However it's closed (×, Escape, or main.ts when a place's weather is
     // asked for): a round still loading must not move the map any more.
     dialog.addEventListener('close', () => {
-      screen++;
-      publishCoveredArea();
+      card!.screen++;
+      card!.publishCoveredArea();
       host?.onClose();
     });
     // The map's credits and round buttons move clear of the card, as they do
     // for the weather sheet.
-    new ResizeObserver(publishCoveredArea).observe(dialog);
-    window.addEventListener('resize', publishCoveredArea);
+    new ResizeObserver(() => card!.publishCoveredArea()).observe(dialog);
+    window.addEventListener('resize', () => card!.publishCoveredArea());
   }
   // Not modal: the map behind it shows where each place is.
   if (!dialog.open) dialog.show();
@@ -104,36 +104,6 @@ export function openQuiz(quizHost: QuizHost): void {
 
 function closeQuiz() {
   host?.dialog.close();
-}
-
-function body(): HTMLElement {
-  return host!.dialog.querySelector<HTMLElement>('.quiz__body')!;
-}
-
-/** Replaces the dialog's content; focus goes to `focus` (or the first button). */
-function show(nodes: Node[], focus?: HTMLElement) {
-  screen++;
-  body().style.minHeight = '';
-  body().replaceChildren(...nodes);
-  (focus ?? body().querySelector<HTMLElement>('button, input'))?.focus();
-}
-
-// About a question's height. During a game the card keeps one height (the
-// tallest round screen so far, at least this), so the map's single flight,
-// aimed above the card, lands where the pin stays: nothing moves afterwards.
-const QUESTION_HEIGHT_PX = 300;
-let roundHeight = QUESTION_HEIGHT_PX;
-
-/** Keeps the card at the game's height (grows only). */
-function keepRoundHeight() {
-  roundHeight = Math.max(roundHeight, body().offsetHeight);
-  body().style.minHeight = `${roundHeight}px`;
-}
-
-/** "Loading…" in a card of the game's height. */
-function showLoading() {
-  show([el('p', 'quiz__lead', t('Loading…'))]);
-  keepRoundHeight();
 }
 
 /**
@@ -158,36 +128,6 @@ function localLine(forecast: Forecast, isDay: boolean): HTMLElement {
   return line;
 }
 
-/** A paragraph with the text's *marked* words in bold (as text, not HTML). */
-function emphasised(className: string, text: string): HTMLElement {
-  const paragraph = el('p', className);
-  text.split(/\*([^*]+)\*/).forEach((part, index) => {
-    if (part) paragraph.append(index % 2 ? el('strong', undefined, part) : part);
-  });
-  return paragraph;
-}
-
-/** Share and play again, side by side (wrapping on narrow phones). */
-function actions(...children: HTMLElement[]): HTMLElement {
-  const element = row(...children);
-  element.classList.add('quiz__actions');
-  return element;
-}
-
-/** Side by side: the guess and its button (a compact card leaves more map). */
-function row(...children: HTMLElement[]): HTMLElement {
-  const element = el('div', 'quiz__row');
-  element.append(...children);
-  return element;
-}
-
-function button(text: string, onClick: () => void, extra = ''): HTMLButtonElement {
-  const element = el('button', `button quiz__button ${extra}`.trim(), text);
-  element.type = 'button';
-  element.addEventListener('click', onClick);
-  return element;
-}
-
 const fahrenheit = () => currentUnits().temperature === 'fahrenheit';
 
 /** °C into the unit shown, rounded: what the player compares with. */
@@ -200,7 +140,7 @@ function showStart() {
   const day = quizDay();
   const done = todaysResult(day);
   if (done) return showDone(day, done);
-  show([
+  card!.show([
     el('p', 'quiz__lead', q('intro', { number: quizNumber(day) })),
     button(q('playDaily'), () => void play('daily'), 'quiz__primary'),
     el('p', 'quiz__hint', q('freeIntro')),
@@ -210,48 +150,25 @@ function showStart() {
 
 /** Today's daily is done: its result, the streak, and the next quiz. */
 function showDone(day: string, record: QuizRecord) {
-  const lines = summaryLines(record);
-  show([
+  card!.show([
     el('p', 'quiz__lead', q('played', { number: quizNumber(day) })),
     scoreBox(`${record.score} / ${MAX_POINTS}`, record.boxes ?? ''),
     actions(
-      shareButton(shareText('daily', record.score ?? 0, record.boxes ?? '', day)),
+      card!.shareButton(shareText('daily', record.score ?? 0, record.boxes ?? '', day)),
       button(q('free'), () => void play('free')),
     ),
-    ...lines,
+    streakTiles(record),
     el('p', 'quiz__hint', q('nextQuiz', { time: formatDuration(untilNextQuiz() / 1000) })),
   ]);
-}
-
-/** The score big, the coloured boxes (kept large) and any lines under them. */
-function scoreBox(score: string, boxes: string, ...lines: HTMLElement[]): HTMLElement {
-  const box = funResult(el('p', 'quiz__score', score), ...lines);
-  box.firstElementChild!.after(el('p', 'quiz__boxes', boxes));
-  return box;
-}
-
-function summaryLines(record: QuizRecord): HTMLElement[] {
-  // As tiles, like the levels card: the number big, its words under it.
-  return [
-    funTiles(
-      funTile(
-        `🔥 ${q(record.streak === 1 ? 'streakOne' : 'streak', { days: record.streak })}`,
-        record.streak,
-        'quiz__streak',
-      ),
-      funTile(q('best', { score: record.best }), record.best ?? 0, 'quiz__best'),
-    ),
-  ];
 }
 
 // ── Rounds ─────────────────────────────────────────────────────────────────
 
 async function play(mode: Mode) {
   const day = quizDay();
-  roundHeight = QUESTION_HEIGHT_PX;
-  show([el('p', 'quiz__lead', t('Loading…'))]);
+  card!.startGame();
   const places = await import('../places/random-place').catch(() => undefined);
-  if (!places) return showProblem(() => void play(mode));
+  if (!places) return card!.showProblem(() => void play(mode));
   const random = mode === 'daily' ? seededRandom(`weatherpin-quiz-${day}`) : Math.random;
   const points = Array.from({ length: ROUNDS }, () => places.randomLandPoint(random));
   const rounds: Round[] = [];
@@ -269,10 +186,10 @@ async function playRound(
   rounds: Round[],
   next: (index: number) => void,
 ) {
-  showLoading();
-  const mine = screen;
+  card!.showLoading();
+  const mine = card!.screen;
   // Off at once, while the place loads: one smooth flight, never cut short.
-  host!.goTo(at, coveredByCard());
+  host!.goTo(at, card!.covered());
   let forecast: Forecast;
   let name: string | undefined;
   try {
@@ -282,10 +199,11 @@ async function playRound(
       host!.placeName(at.lat, at.lng).catch(() => undefined),
     ]);
   } catch {
-    if (mine === screen) showProblem(() => void playRound(mode, at, index, rounds, next));
+    if (mine === card!.screen)
+      card!.showProblem(() => void playRound(mode, at, index, rounds, next));
     return;
   }
-  if (mine !== screen) return;
+  if (mine !== card!.screen) return;
 
   const point: PickedPoint = { lat: at.lat, lng: at.lng, name };
   const isDay = forecast.current.is_day === 1;
@@ -316,7 +234,7 @@ async function playRound(
     'quiz__primary',
   );
 
-  show(
+  card!.show(
     [
       el('p', 'quiz__round', q('round', { number: index + 1, total: ROUNDS })),
       el('p', 'quiz__place', placeLabel(point)),
@@ -330,43 +248,7 @@ async function playRound(
     ],
     slider,
   );
-  keepRoundHeight();
-}
-
-/**
- * How much of the map the quiz card hides: along the bottom on phones; in
- * a corner on wide screens, clear of the map's middle.
- */
-function coveredByCard(): CoveredArea {
-  const rect = host!.dialog.getBoundingClientRect();
-  // Closed, or in the left corner of a wide screen: the map's middle is free.
-  if (rect.height === 0 || rect.right < window.innerWidth / 2) return { right: 0, bottom: 0 };
-  // On the right (a phone on its side): the map shows to its left.
-  if (rect.left > window.innerWidth / 2) return { right: window.innerWidth - rect.left, bottom: 0 };
-  // Along the bottom (phones): the map shows above it.
-  return { right: 0, bottom: window.innerHeight - rect.top };
-}
-
-/**
- * What the card covers, as CSS variables for the map's credits and round
- * buttons (style.css): 0 when closed or in a wide screen's free corner.
- */
-function publishCoveredArea() {
-  const { right, bottom, left } = cardForControls(host!.dialog, coveredByCard());
-  const root = document.documentElement.style;
-  // Through the style property, which the CSP allows (unlike style="").
-  root.setProperty('--quiz-right', `${right}px`);
-  root.setProperty('--quiz-bottom', `${bottom}px`);
-  root.setProperty('--quiz-left', `${left}px`);
-}
-
-/**
- * "Beijing, China", or "Somewhere in China" when only the country has a
- * readable name (places/reverse.ts), or the coordinates.
- */
-function placeLabel(point: PickedPoint): string {
-  if (!point.name) return formatCoordinates(point.lat, point.lng);
-  return point.name.includes(',') ? point.name : q('somewhereIn', { country: point.name });
+  card!.keepRoundHeight();
 }
 
 /** The answer in °C, and for the daily, when the high is expected. */
@@ -405,7 +287,7 @@ function showReveal(
   const last = index + 1 >= ROUNDS;
   const answer = el('p', 'quiz__answer');
   answer.append(iconEl(condition.icon, 'quiz__icon'), ` ${answerText}`);
-  show([
+  card!.show([
     el('p', 'quiz__round', q('round', { number: index + 1, total: ROUNDS })),
     el('p', 'quiz__place', placeLabel(round.point)),
     answer,
@@ -420,7 +302,7 @@ function showReveal(
     ),
     button(last ? q('seeResults') : q('nextPlace'), () => next(index + 1), 'quiz__primary'),
   ]);
-  keepRoundHeight();
+  card!.keepRoundHeight();
 }
 
 // ── Results ────────────────────────────────────────────────────────────────
@@ -450,15 +332,15 @@ function showResults(mode: Mode, day: string, rounds: Round[]) {
     list.append(item);
   }
 
-  show([
+  card!.show([
     scoreBox(`${total} / ${MAX_POINTS}`, boxes, el('p', 'quiz__lead', verdict(total))),
     // What people do next, right under the score: on a phone the places
     // below would push them out of sight.
     actions(
-      shareButton(shareText(mode, total, boxes, day)),
+      card!.shareButton(shareText(mode, total, boxes, day)),
       button(mode === 'daily' ? q('free') : q('playAgain'), () => void play('free')),
     ),
-    ...(record ? summaryLines(record) : []),
+    ...(record ? [streakTiles(record)] : []),
     list,
   ]);
 }
@@ -483,36 +365,4 @@ function shareText(mode: Mode, total: number, boxes: string, day: string): strin
         })
       : q('shareFree', { score: total, max: MAX_POINTS });
   return `${title} 🌡️\n${boxes}\n${window.location.origin}/#quiz`;
-}
-
-function shareButton(text: string): HTMLButtonElement {
-  return button(
-    t('Share'),
-    async () => {
-      const { say } = statusLine(host!.dialog.querySelector<HTMLElement>('.quiz__status')!);
-      if (typeof navigator.share === 'function') {
-        try {
-          await navigator.share({ text });
-          window.dispatchEvent(new Event('weatherpin:shared'));
-          return;
-        } catch (error) {
-          // Closing the share sheet is a choice, not a failure.
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(text);
-        say(t('Copied'));
-        window.dispatchEvent(new Event('weatherpin:shared'));
-      } catch {
-        say(t("Couldn't copy it: select the text to copy it."));
-      }
-      // The main thing to do with a result: solid, like the levels card's share.
-    },
-    'quiz__primary',
-  );
-}
-
-function showProblem(retry: () => void) {
-  show([el('p', 'quiz__lead', q('problem')), button(t('Try again'), retry, 'quiz__primary')]);
 }

@@ -468,6 +468,12 @@
                   <span class="panel__menu-icon" aria-hidden="true">🌡️</span>
                   <span data-i18n>Temperature quiz</span>
                 </button>
+                <!-- The quiz turned round: where is this weather? (quiz/where.ts;
+                     also opened by a link to #where). -->
+                <button type="button" class="panel__menu-item panel__where">
+                  <span class="panel__menu-icon" aria-hidden="true">🌍</span>
+                  <span data-i18n>Where is this weather?</span>
+                </button>
                 <!-- A balloon on the forecast winds from here (balloon/). -->
                 <button type="button" class="panel__menu-item panel__balloon">
                   <span class="panel__menu-icon" aria-hidden="true">🎈</span>
@@ -732,6 +738,21 @@
       <header class="quiz__header">
         <h2 id="quiz-title" class="quiz__title">
           <span aria-hidden="true">🌡️</span> <span data-i18n>Temperature quiz</span>
+        </h2>
+        <button type="button" class="quiz__close" aria-label="Close" data-i18n-attrs="aria-label">
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="quiz__body"></div>
+      <p class="quiz__status" role="status"></p>
+    </dialog>
+
+    <!-- "Where is this weather?" (src/quiz/where.ts fills the body): the quiz
+         card's look and place; not modal, the guesses go on the map. -->
+    <dialog id="where" class="quiz where" aria-labelledby="where-title">
+      <header class="quiz__header">
+        <h2 id="where-title" class="quiz__title">
+          <span aria-hidden="true">🌍</span> <span data-i18n>Where is this weather?</span>
         </h2>
         <button type="button" class="quiz__close" aria-label="Close" data-i18n-attrs="aria-label">
           <span aria-hidden="true">×</span>

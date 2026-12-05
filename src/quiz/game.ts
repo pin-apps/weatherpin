@@ -73,8 +73,9 @@ export function score(guess: number, answer: number, fahrenheit: boolean): Score
 }
 
 // Stored as nordic-weather:quiz = { version, day, score, boxes, lastDay,
-// streak, best }: today's daily result only, no history.
-const STORAGE_KEY = 'quiz';
+// streak, best }: today's daily result only, no history. "Where is this
+// weather?" keeps the same under nordic-weather:where.
+export type RecordKey = 'quiz' | 'where';
 const VERSION = 1;
 
 export interface QuizRecord {
@@ -88,9 +89,8 @@ export interface QuizRecord {
   best: number;
 }
 
-export function loadRecord(): QuizRecord {
-  const stored = readStored(STORAGE_KEY) as
-    (Partial<QuizRecord> & { version?: number }) | undefined;
+export function loadRecord(key: RecordKey = 'quiz'): QuizRecord {
+  const stored = readStored(key) as (Partial<QuizRecord> & { version?: number }) | undefined;
   if (stored?.version !== VERSION) return { streak: 0, best: 0 };
   const number = (value: unknown) => (typeof value === 'number' && value >= 0 ? value : 0);
   const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
@@ -105,14 +105,19 @@ export function loadRecord(): QuizRecord {
 }
 
 /** Today's daily result, if it was played today. */
-export function todaysResult(day = quizDay()): QuizRecord | undefined {
-  const record = loadRecord();
+export function todaysResult(day = quizDay(), key: RecordKey = 'quiz'): QuizRecord | undefined {
+  const record = loadRecord(key);
   return record.day === day && record.score != null ? record : undefined;
 }
 
 /** Keeps a finished daily: today's result, the streak and the best. */
-export function saveDaily(day: string, total: number, boxes: string): QuizRecord {
-  const before = loadRecord();
+export function saveDaily(
+  day: string,
+  total: number,
+  boxes: string,
+  key: RecordKey = 'quiz',
+): QuizRecord {
+  const before = loadRecord(key);
   const yesterday = quizDay(Date.parse(`${day}T00:00:00Z`) - DAY_MS);
   const streak =
     before.lastDay === day ? before.streak : before.lastDay === yesterday ? before.streak + 1 : 1;
@@ -124,6 +129,6 @@ export function saveDaily(day: string, total: number, boxes: string): QuizRecord
     streak,
     best: Math.max(before.best, total),
   };
-  writeStored(STORAGE_KEY, { version: VERSION, ...record });
+  writeStored(key, { version: VERSION, ...record });
   return record;
 }

@@ -110,7 +110,7 @@ export const SWEDISH: Record<string, string> = {
   'Elves: busy, {count} days to Christmas Eve':
     'Tomtenissarna: upptagna, {count} dagar till julafton',
   Language: 'Språk',
-  'Delete': 'Radera',
+  Delete: 'Radera',
   'Clear saved data': 'Radera sparade uppgifter',
   Done: 'Klar',
   'Tap a name to rename the place. ↑ and ↓ change the order.':
@@ -569,4 +569,5 @@ export const SWEDISH: Record<string, string> = {
   'Estimate from published tests, not your car.':
     'Uppskattning från publicerade tester, inte din bil.',
   'Temperature quiz': 'Temperaturquiz',
+  'Where is this weather?': 'Var är det här vädret?',
 };

@@ -254,6 +254,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
+- `src/quiz/where.ts` — "🌍 Where is this weather?" in ⋯ → Games (or
+  `#where`): the temperature quiz turned round (the weather now at a place,
+  you tap the map; points by distance). Map taps go to it while it's open
+  (main.ts): see `src/quiz/CLAUDE.md`
 - `src/frog-button.ts` + `src/frog/` — "🐸 Ask the frog" in the ⋯ menu: old
   weather lore (a frog in a jar, up its ladder for fair weather) from the
   pressure trend and the damp, held up against the forecast; a card like

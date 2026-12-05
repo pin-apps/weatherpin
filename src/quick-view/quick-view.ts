@@ -167,7 +167,7 @@ export function openQuickView(
   const settings = el('button', 'button quick-view__settings');
   settings.type = 'button';
   settings.setAttribute('aria-label', s('settings'));
-  settings.append(iconEl('⚙', 'quick-view__settings-icon'));
+  settings.append(mapIcon('settings-button', 'quick-view__settings-icon'));
   settings.addEventListener('click', onSettings);
   const nav = el('nav', 'quick-view__nav');
   nav.setAttribute('aria-label', s('places'));
@@ -405,36 +405,18 @@ export function openQuickView(
   return view;
 }
 
-const SVG = 'http://www.w3.org/2000/svg';
-
-/** The map screen's My location crosshair (index.html), in the text colour. */
-function locateIcon(): SVGSVGElement {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('class', 'quick-view__locate-icon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  const shape = (name: string, attributes: Record<string, string>) => {
-    const element = document.createElementNS(SVG, name);
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-    svg.append(element);
-  };
-  shape('circle', { cx: '12', cy: '12', r: '3.5', fill: 'currentColor' });
-  shape('circle', {
-    cx: '12',
-    cy: '12',
-    r: '7.5',
-    fill: 'none',
-    stroke: 'currentColor',
-    'stroke-width': '2',
-  });
-  shape('path', {
-    d: 'M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3',
-    stroke: 'currentColor',
-    'stroke-width': '2',
-    'stroke-linecap': 'round',
-  });
+/** The map screen's own icon (index.html's `#locate-button`, `#settings-button`),
+ * copied so the two screens always match. */
+function mapIcon(buttonId: string, className: string): SVGSVGElement {
+  const source = document.querySelector<SVGSVGElement>(`#${buttonId} svg`);
+  const svg = (source?.cloneNode(true) ??
+    document.createElementNS('http://www.w3.org/2000/svg', 'svg')) as SVGSVGElement;
+  svg.setAttribute('class', className);
   return svg;
+}
+
+function locateIcon(): SVGSVGElement {
+  return mapIcon('locate-button', 'quick-view__locate-icon');
 }
 
 function navButton(symbol: string, className: string): HTMLButtonElement {

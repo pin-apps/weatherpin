@@ -50,8 +50,10 @@ Notes for this folder. The root file's rules still apply.
   favourites; it still opens at the start place): until pressed it shows
   only "📍 Show the weather where I am" and that the location is asked
   for only then and not saved (the app's rule: never on load). The top row's
-  button (the map's My location crosshair, `locateIcon()`, not an emoji:
-  owner, 2026-12-04) does the same and slides there; it pulses while
+  button (the map's My location crosshair, not an emoji: owner,
+  2026-12-04; it and the ⚙ gear are copied from `index.html`'s own
+  buttons by `mapIcon()`, in their colours, so both screens match: owner,
+  2026-12-05) does the same and slides there; it pulses while
   looking. The position comes from
   `geolocation.ts` (handed over by main.ts, its friendly errors shown on
   the page), rounded to ~1 km; its name from Nominatim (`places/reverse`,

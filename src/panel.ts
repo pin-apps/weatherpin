@@ -68,6 +68,8 @@ function secretFound(id: string) {
 export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
   const title = root.querySelector<HTMLElement>('#panel-title')!;
   const body = root.querySelector<HTMLElement>('.panel__body')!;
+  // The credit and "More to explore": last in the weather, scrolling with it.
+  const end = root.querySelector<HTMLElement>('.panel__end')!;
   const closeButton = root.querySelector<HTMLButtonElement>('.panel__close')!;
   // One-line summary in the header; the only content a collapsed sheet shows.
   const summary = root.querySelector<HTMLElement>('.panel__summary')!;
@@ -220,6 +222,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
       renderAirQualitySection(),
       renderSkySection(forecast),
       renderMoreDetails(forecast, point),
+      end,
     );
     showEasterEgg(point, forecast);
     showRecord(point);

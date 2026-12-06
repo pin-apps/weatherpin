@@ -12,6 +12,7 @@ import { setUpFrogButton } from './frog-button';
 import { setUpSnailButton } from './snail-button';
 import type { PickedPoint } from './map';
 import { setUpMazeButton } from './maze-button';
+import { setUpExplore } from './panel-explore';
 import { setUpPastWeatherButton } from './past-weather-button';
 import { setUpPostcardButton } from './postcard-button';
 import { setUpQuipButtons } from './quip-buttons';
@@ -49,6 +50,7 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
   const checkin = setUpCheckinButton(button('.panel__checkin'), status);
   // These draw from the weather, so they show only once it's there.
   const withWeather = [checkin, postcard, quips, frog, snail, drift, maze, past];
+  setUpExplore();
 
   return {
     show(point, forecast) {

@@ -164,7 +164,10 @@ test.describe('weather on a day', () => {
       await page.goto('/#at=60.17,24.94&name=Helsinki,+Suomi');
       await expect(page.locator('.current__temp')).toBeVisible();
       await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
-      await page.getByRole('button', { name: 'Sää tiettynä päivänä…' }).click();
+      await page
+        .locator('#panel-menu')
+        .getByRole('button', { name: 'Sää tiettynä päivänä…' })
+        .click();
       const finnish = page.getByRole('dialog', { name: 'Sää tiettynä päivänä' });
       await finnish.getByRole('button', { name: 'Vuosi sitten' }).click();
       const result = finnish.locator('.past-weather__result');

@@ -892,17 +892,27 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
 
 /* ⋯: same 44px round button as ☆ and ×. */
 .panel__more {
-  width: 44px;
+  min-width: 44px;
   height: 44px;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 8px;
   border: none;
-  border-radius: 50%;
+  border-radius: 22px;
   background: transparent;
-  color: inherit;
+  color: var(--color-accent);
   font: inherit;
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* "⋯ More": the word says what the dots are. */
+.panel__more-label {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .panel__more:hover,
@@ -1049,12 +1059,86 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   color: var(--color-error);
 }
 
+/* The weather's end, last in .panel__body (scrolls with it). */
+.panel__end {
+  margin: 16px 0 0;
+  padding: 0 0 16px;
+}
+
 .panel__credit {
   margin: 0;
-  padding: 8px 16px 12px;
+  padding: 8px 0 0;
   border-top: 1px solid var(--color-border);
   font-size: 0.8125rem;
   color: var(--color-text-muted);
+}
+
+.panel__explore {
+  margin: 20px 0 0;
+}
+
+.panel__explore[hidden],
+.panel__explore-item[hidden] {
+  display: none;
+}
+
+.panel__explore-title {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.panel__explore-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 8px;
+}
+
+.panel__explore-item {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel__explore-item:hover {
+  background: var(--color-bg);
+}
+
+/* A soft fade at the bottom while there's more weather below
+   (panel-explore.ts): an edge that ends neatly reads as the end. */
+.panel__content {
+  position: relative;
+}
+
+.panel__content::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+  background: linear-gradient(transparent, var(--color-surface));
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.panel__content--more::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel__content::after {
+    transition: none;
+  }
 }
 
 .panel a {

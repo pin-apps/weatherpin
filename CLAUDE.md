@@ -250,7 +250,16 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift, weather maze; "‹ Back"
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
-  reach the games through `placeAction`
+  reach the games through `placeAction`. The button reads "⋯ More" (a
+  tester never found plain ⋯, 2026-12-06)
+- `src/panel-explore.ts` — the end of the weather (loaded with
+  `panel-actions.ts`): `.panel__end` (index.html) is put last in
+  `.panel__body` by `panel.ts`, so the Open-Meteo credit scrolls with the
+  weather instead of being pinned under it (the map credits always name
+  Open-Meteo), then "More to explore" (Games, Ask the frog, Weather on a
+  day, Share as a picture: each presses its ⋯ menu item and shows only
+  while that item does); and a soft fade at the panel's bottom while
+  there's more below (`.panel__content--more`)
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`

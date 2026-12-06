@@ -9,6 +9,7 @@ import {
   isMobileLayout,
   offScreen,
   openApp,
+  overlappingPairs,
   pickPoint,
   snapshot,
   test,
@@ -220,4 +221,72 @@ test.describe('⋯ menu', () => {
         .toEqual([]);
     },
   );
+});
+
+// A tester never found ⋯ and never scrolled the weather (2026-12-06): the
+// button says "More", the credit scrolls with the weather instead of being
+// pinned under it, "More to explore" ends the weather, and a fade shows
+// there's more below.
+test.describe('finding the rest: "⋯ More", the end of the weather, the fade', () => {
+  const explore = (page: Page) => page.locator('.panel__explore');
+
+  test(
+    '"⋯ More" fits the header; the credit and More to explore end the weather',
+    {
+      tag: '@layout',
+    },
+    async ({ page }) => {
+      await openApp(page);
+      await pickPoint(page);
+      await expect(moreButton(page)).toContainText('More');
+      expect(
+        overlappingPairs(
+          await visibleBoxes(page, {
+            title: '.panel__heading',
+            favourite: '.panel__favourite',
+            more: '.panel__more',
+            close: '.panel__close',
+          }),
+        ),
+      ).toEqual([]);
+      // Last in the scrolling weather, not pinned below it.
+      await expect(page.locator('.panel__body > :last-child')).toHaveClass('panel__end');
+      await expect(page.locator('.panel__body .panel__credit')).toContainText('Open-Meteo.com');
+      await expect(explore(page).getByRole('heading', { name: 'More to explore' })).toBeAttached();
+      await expect(explore(page).getByRole('button')).toHaveText([
+        /Games/,
+        /Ask the frog/,
+        /Weather on a day/,
+        /Share as a picture/,
+      ]);
+      await explore(page).scrollIntoViewIfNeeded();
+      expect(overlappingPairs(await visibleBoxes(page, { items: '.panel__explore-item' }))).toEqual(
+        [],
+      );
+    },
+  );
+
+  test('More to explore opens the same things as the ⋯ menu', async ({ page }) => {
+    await openApp(page);
+    await pickPoint(page);
+    await explore(page).getByRole('button', { name: 'Games' }).click();
+    await expect(menu(page).getByRole('button', { name: 'Temperature quiz' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).toBeHidden();
+
+    await explore(page).getByRole('button', { name: 'Ask the frog' }).click();
+    await expect(page.locator('.frog')).toBeVisible();
+
+    await explore(page).getByRole('button', { name: 'Weather on a day…' }).click();
+    await expect(page.getByRole('dialog', { name: 'Weather on a day' })).toBeVisible();
+  });
+
+  test('a fade at the bottom while there is more weather, gone at the end', async ({ page }) => {
+    await openApp(page);
+    await pickPoint(page);
+    const content = page.locator('#panel-content');
+    await expect(content).toHaveClass(/panel__content--more/);
+    await page.locator('.panel__body').evaluate((body) => (body.scrollTop = body.scrollHeight));
+    await expect(content).not.toHaveClass(/panel__content--more/);
+  });
 });

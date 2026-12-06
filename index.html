@@ -389,6 +389,8 @@
               aria-controls="panel-menu"
             >
               <span aria-hidden="true">⋯</span>
+              <!-- A word, not only ⋯: a tester never found the menu (2026-12-06). -->
+              <span class="panel__more-label" aria-hidden="true" data-i18n>More</span>
             </button>
             <div id="panel-menu" class="panel__menu" hidden>
               <div class="panel__menu-group panel__menu-main">
@@ -510,10 +512,39 @@
         </div>
         <div id="panel-content" class="panel__content">
           <div class="panel__body" aria-live="polite"></div>
-          <p class="panel__credit">
-            <a href="https://open-meteo.com/" data-i18n>Weather data by Open-Meteo.com</a>
-            (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
-          </p>
+          <!-- The end of the weather: panel.ts puts it last in .panel__body, so
+               it scrolls with the weather instead of being pinned under it
+               (the map credits always name Open-Meteo too). -->
+          <div class="panel__end">
+            <p class="panel__credit">
+              <a href="https://open-meteo.com/" data-i18n>Weather data by Open-Meteo.com</a>
+              (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+            </p>
+            <!-- A second way to the ⋯ menu's favourites, for those who read
+                 to the end (panel-explore.ts: each presses its menu item). -->
+            <div class="panel__explore" hidden>
+              <h3 class="panel__explore-title" data-i18n>More to explore</h3>
+              <div class="panel__explore-items">
+                <button type="button" class="panel__explore-item" data-press=".panel__games" hidden>
+                  <span aria-hidden="true">🎮</span> <span data-i18n>Games</span>
+                </button>
+                <button type="button" class="panel__explore-item" data-press=".panel__frog" hidden>
+                  <span aria-hidden="true">🐸</span> <span data-i18n>Ask the frog</span>
+                </button>
+                <button type="button" class="panel__explore-item" data-press=".panel__past" hidden>
+                  <span aria-hidden="true">🎂</span> <span data-i18n>Weather on a day…</span>
+                </button>
+                <button
+                  type="button"
+                  class="panel__explore-item"
+                  data-press=".panel__postcard"
+                  hidden
+                >
+                  <span aria-hidden="true">📸</span> <span data-i18n>Share as a picture</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </aside>
     </main>
@@ -641,11 +672,11 @@
             scores, drift car and sound choice and which advent calendar doors you've opened and its
             sound choice are saved only in this browser, on this device. So is your weather journey:
             points, badges, which roughly 50 km areas, countries and continents you've looked at,
-            and the last day you saw a polar night and a midnight sun.
-            So is the weather of the last three places you looked at (rounded to about 1 km), so it
-            can be shown without a connection, and for two hours the weather at the cities the
-            weather symbols showed. Export my data (Settings) copies them into a file on your
-            device, for moving to another device; nothing is sent anywhere.
+            and the last day you saw a polar night and a midnight sun. So is the weather of the last
+            three places you looked at (rounded to about 1 km), so it can be shown without a
+            connection, and for two hours the weather at the cities the weather symbols showed.
+            Export my data (Settings) copies them into a file on your device, for moving to another
+            device; nothing is sent anywhere.
           </li>
           <li data-i18n-html="privacy-sync">
             Sync (Settings, off unless you turn it on and confirm) keeps a copy of the same items on

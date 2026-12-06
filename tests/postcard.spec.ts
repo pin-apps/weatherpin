@@ -265,7 +265,7 @@ test.describe('weather postcard', () => {
       await expect(page.locator('.current__temp')).toBeVisible();
       const download = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
-      await page.getByRole('button', { name: 'Jaa kuvana' }).click();
+      await page.locator('#panel-menu').getByRole('button', { name: 'Jaa kuvana' }).click();
       const file = await download;
       expect(file.suggestedFilename()).toBe('weatherpin-helsinki.png');
       const path = testInfo.outputPath('fi.png');

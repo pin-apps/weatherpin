@@ -161,6 +161,17 @@ export function uvBadge(value: number, level: number, text: string): HTMLElement
 }
 
 /** "3.0 mm", or with snow falling "3.0 mm · 2.1 cm snow". */
+/**
+ * How the snow feels, from the air temperature: what a snowball, a ski
+ * track or a jug of snow depends on (a user's question, 2026-12-09). A
+ * rule of thumb, not a measurement: old snow can be crusty or icy.
+ */
+function snowKind(celsius: number): string {
+  if (celsius > 1) return t('snow|wet and heavy');
+  if (celsius > -3) return t('snow|packs well');
+  return t('snow|dry, won’t pack');
+}
+
 function renderPrecipitation(mm: number, snowCm?: number | null): string {
   const water = formatPrecipitation(mm);
   return snowCm != null && snowCm >= 0.1
@@ -252,7 +263,7 @@ function renderGlance(forecast: Forecast): HTMLElement {
       ? [
           [
             t('Snow on the ground'),
-            t('about {depth}', { depth: formatSnowDepth(now.snow_depth) }),
+            `${t('about {depth}', { depth: formatSnowDepth(now.snow_depth) })} · ${snowKind(now.temperature_2m)}`,
           ] as [string, string],
         ]
       : []),

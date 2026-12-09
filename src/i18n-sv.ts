@@ -326,6 +326,9 @@ export const SWEDISH: Record<string, string> = {
   'Your level': 'Din nivå',
   'Snow on the ground': 'Snö på marken',
   'about {depth}': 'cirka {depth}',
+  'snow|wet and heavy': 'blöt och tung',
+  'snow|packs well': 'packar sig bra',
+  'snow|dry, won’t pack': 'torr, packar sig inte',
 
   // Warnings
   'Weather warnings': 'Vädervarningar',

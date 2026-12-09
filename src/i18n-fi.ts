@@ -326,6 +326,9 @@ export const FINNISH: Record<string, string> = {
   'Your level': 'Tasosi',
   'Snow on the ground': 'Lunta maassa',
   'about {depth}': 'noin {depth}',
+  'snow|wet and heavy': 'märkää ja raskasta',
+  'snow|packs well': 'pakkautuu hyvin',
+  'snow|dry, won’t pack': 'kuivaa, ei pakkaudu',
 
   // Warnings
   'Weather warnings': 'Säävaroitukset',

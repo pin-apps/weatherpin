@@ -280,7 +280,13 @@ test.describe('quick view', () => {
         view.locator('.quick-view__previous'),
         view.locator('.quick-view__next'),
       ]) {
-        expect((await arrow.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        const button = (await arrow.boundingBox())!;
+        expect(button.height).toBeGreaterThanOrEqual(44);
+        // The ‹ › sit in the middle of their circles (a typed character
+        // sat low and to one side on iPhone).
+        const icon = (await arrow.locator('svg').boundingBox())!;
+        expect(Math.abs(icon.x + icon.width / 2 - (button.x + button.width / 2))).toBeLessThan(1);
+        expect(Math.abs(icon.y + icon.height / 2 - (button.y + button.height / 2))).toBeLessThan(1);
       }
       expect(offScreen(page, top)).toEqual([]);
       // One screen, like an app: the view itself never scrolls; the place

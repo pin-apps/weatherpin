@@ -160,8 +160,8 @@ export function openQuickView(
   const controller = new AbortController();
 
   // ‹ · · · › and ⚙: arrows and dots only with more than one place.
-  const previous = navButton('‹', 'quick-view__previous');
-  const next = navButton('›', 'quick-view__next');
+  const previous = navButton('previous', 'quick-view__previous');
+  const next = navButton('next', 'quick-view__next');
   const dots = el('p', 'quick-view__dots');
   dots.setAttribute('aria-hidden', 'true');
   const settings = el('button', 'button quick-view__settings');
@@ -419,11 +419,30 @@ function locateIcon(): SVGSVGElement {
   return mapIcon('locate-button', 'quick-view__locate-icon');
 }
 
-function navButton(symbol: string, className: string): HTMLButtonElement {
+function navButton(direction: 'previous' | 'next', className: string): HTMLButtonElement {
   const button = el('button', `button quick-view__arrow ${className}`);
   button.type = 'button';
-  button.append(iconEl(symbol, 'quick-view__arrow-icon'));
+  button.append(chevron(direction));
   return button;
+}
+
+/** ‹ or › drawn, not typed: a character sits where its font puts it (low and
+ * to one side on iPhone), a drawing sits in the middle of the circle. */
+function chevron(direction: 'previous' | 'next'): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'quick-view__arrow-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', direction === 'previous' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6');
+  svg.append(path);
+  return svg;
 }
 
 /** One place's page: its name, the weather now, air and UV, warnings, hours, days. */

@@ -15,11 +15,12 @@ const snow = (page: Page, label = 'Snow on the ground') =>
     .locator('dd');
 
 /** The forecast with this much snow on the ground (wins over the fake network). */
-async function snowDepth(page: Page, metres: number) {
+async function snowDepth(page: Page, metres: number, celsius = 4.6) {
   await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
     if (!new URL(route.request().url()).searchParams.has('hourly')) return route.fallback();
     const forecast = forecastFixture();
     forecast.current.snow_depth = metres;
+    forecast.current.temperature_2m = celsius;
     return route.fulfill({ json: forecast });
   });
 }
@@ -33,7 +34,7 @@ test.describe('snow on the ground', () => {
   test('in cm, after precipitation', async ({ page }) => {
     await snowDepth(page, 0.234);
     await openOslo(page);
-    await expect(snow(page)).toHaveText('about 23 cm');
+    await expect(snow(page)).toHaveText('about 23 cm · wet and heavy');
     await expect(page.locator('.current dt')).toHaveText([
       'Wind',
       'Precipitation',
@@ -42,6 +43,22 @@ test.describe('snow on the ground', () => {
       'Air quality',
     ]);
   });
+
+  // How the snow feels, by the air temperature (a user asked about a jug
+  // of snow, 2026-12-09).
+  for (const [celsius, kind] of [
+    [2, 'wet and heavy'],
+    [1, 'packs well'],
+    [-2.9, 'packs well'],
+    [-3, 'dry, won’t pack'],
+    [-15, 'dry, won’t pack'],
+  ] as const) {
+    test(`${kind} at ${celsius} °C`, async ({ page }) => {
+      await snowDepth(page, 0.1, celsius);
+      await openOslo(page);
+      await expect(snow(page)).toHaveText(`about 10 cm · ${kind}`);
+    });
+  }
 
   test('none under 1 cm', async ({ page }) => {
     await snowDepth(page, 0.004);
@@ -54,23 +71,23 @@ test.describe('snow on the ground', () => {
     await snowDepth(page, 0.234);
     await openOslo(page);
     await chooseUnit(page, '°F');
-    await expect(snow(page)).toHaveText('about 9.2 in');
+    await expect(snow(page)).toHaveText('about 9.2 in · wet and heavy');
   });
 
   test('deep snow in whole inches', async ({ page }) => {
     await snowDepth(page, 0.8);
     await openOslo(page);
     await chooseUnit(page, '°F');
-    await expect(snow(page)).toHaveText('about 31 in');
+    await expect(snow(page)).toHaveText('about 31 in · wet and heavy');
   });
 
   test.describe('in Finnish', () => {
     test.use({ locale: 'fi-FI' });
 
     test('Lunta maassa', async ({ page }) => {
-      await snowDepth(page, 0.234);
+      await snowDepth(page, 0.234, -1);
       await openOslo(page);
-      await expect(snow(page, 'Lunta maassa')).toHaveText('noin 23 cm');
+      await expect(snow(page, 'Lunta maassa')).toHaveText('noin 23 cm · pakkautuu hyvin');
     });
   });
 });

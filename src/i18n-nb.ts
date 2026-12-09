@@ -323,6 +323,9 @@ export const NORWEGIAN: Record<string, string> = {
   'Your level': 'Ditt nivå',
   'Snow on the ground': 'Snø på bakken',
   'about {depth}': 'omtrent {depth}',
+  'snow|wet and heavy': 'våt og tung',
+  'snow|packs well': 'pakker seg godt',
+  'snow|dry, won’t pack': 'tørr, pakker seg ikke',
 
   // Warnings
   'Weather warnings': 'Farevarsler',

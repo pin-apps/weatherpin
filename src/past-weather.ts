@@ -9,6 +9,7 @@ import {
   formatCoordinates,
   formatPrecipitation,
   formatSnow,
+  formatSnowDepth,
   formatTemperature,
   formatWindSpeed,
 } from './format';
@@ -26,6 +27,7 @@ import {
   yearsBefore,
   type PastDay,
 } from './weather/archive';
+import { snowKind } from './weather/snow';
 import { describeWeather } from './weather/wmo';
 
 interface Shown {
@@ -49,6 +51,8 @@ interface DayTexts {
   title: string;
   summary: string;
   details: string;
+  /** The lines under the title on the postcard (the details split on snowy days). */
+  cardLines: string[];
   today: string | null;
 }
 
@@ -84,7 +88,7 @@ shareButton.addEventListener('click', async () => {
       weatherCode: texts.day.weatherCode,
       stamp: formatTemperature(texts.day.high!),
       title: texts.title,
-      lines: [texts.summary, texts.details],
+      lines: texts.cardLines,
       today: texts.today,
     });
   } catch {
@@ -160,19 +164,27 @@ function describeDay(day: PastDay, forecast: Forecast): DayTexts {
   const condition = describeWeather(day.weatherCode ?? -1);
   const high = t('high {temperature}', { temperature: formatTemperature(day.high!) });
   const low = t('low {temperature}', { temperature: formatTemperature(day.low!) });
-  const details = [precipitationText(day)];
+  const summaryText = `${condition.description} · ${high} · ${low}`;
+  const water = [precipitationText(day), ...snowOnGround(day)];
+  const details: string[] = [];
   if (day.windMax !== null) {
     details.push(t('wind up to {speed}', { speed: formatWindSpeed(day.windMax) }));
   }
   if (day.sunshine !== null) {
     details.push(t('{hours} h of sunshine', { hours: Math.round(day.sunshine / 3600) }));
   }
+  // Snow on the ground makes the line too long for the postcard: two lines.
+  const cardLines =
+    water.length > 1
+      ? [summaryText, water.join(' · '), details.join(' · ')].filter(Boolean)
+      : [summaryText, [...water, ...details].join(' · ')];
   return {
     day,
     icon: condition.icon,
     title: formatFullDate(day.date),
-    summary: `${condition.description} · ${high} · ${low}`,
-    details: details.join(' · '),
+    summary: summaryText,
+    details: [...water, ...details].join(' · '),
+    cardLines,
     today: todayLine(day, forecast),
   };
 }
@@ -191,12 +203,32 @@ function renderDay(texts: DayTexts): HTMLElement[] {
 
 function precipitationText(day: PastDay): string {
   if (day.snowfall !== null && day.snowfall >= 0.1) {
-    return t('Snow {amount}', { amount: formatSnow(day.snowfall) });
+    const snow = t('Snow {amount}', { amount: formatSnow(day.snowfall) });
+    const kind = dayKind(day);
+    return kind ? `${snow} · ${kind}` : snow;
   }
   if (day.precipitation !== null && day.precipitation >= 0.1) {
     return t('Rain {amount}', { amount: formatPrecipitation(day.precipitation) });
   }
   return t('No rain or snow');
+}
+
+/** "about 23 cm of snow on the ground · packs well", from 1 cm (a model value). */
+function snowOnGround(day: PastDay): string[] {
+  if (day.snowDepth === null || day.snowDepth < 0.01) return [];
+  const depth = t('about {depth} of snow on the ground', {
+    depth: formatSnowDepth(day.snowDepth),
+  });
+  // Said once: after the snowfall when snow fell that day.
+  const kind = day.snowfall !== null && day.snowfall >= 0.1 ? null : dayKind(day);
+  return [kind ? `${depth} · ${kind}` : depth];
+}
+
+/** How the snow felt, by the day's mean (else the middle of high and low). */
+function dayKind(day: PastDay): string | null {
+  const mean =
+    day.mean ?? (day.high !== null && day.low !== null ? (day.high + day.low) / 2 : null);
+  return mean === null ? null : snowKind(mean);
 }
 
 /** "Today: 3 °C / −1 °C, 11° warmer": today's high against that day's. */

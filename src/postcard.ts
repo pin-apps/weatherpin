@@ -91,9 +91,11 @@ export function drawPastDayPostcard(point: PickedPoint, day: PastDayCard): Promi
     // Below the postmark, so the long date line stays clear of it.
     const top = POSTMARK.y + POSTMARK.radius + 64;
     text(ctx, day.title, PAD, top, fittingSize(ctx, day.title, width, 56, 32, 700), 700);
-    day.lines.forEach((line, i) =>
-      text(ctx, line, PAD, top + 62 + i * 54, fittingSize(ctx, line, width, 42, 26, 400)),
-    );
+    // Three lines on snowy days (snow on the ground), closer together; all
+    // at one size, the size the longest fits at, so they read as one block.
+    const gap = day.lines.length > 2 ? 50 : 54;
+    const size = Math.min(...day.lines.map((line) => fittingSize(ctx, line, width, 42, 26, 400)));
+    day.lines.forEach((line, i) => text(ctx, line, PAD, top + 62 + i * gap, size));
     ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
     ctx.fillRect(0, BAND_TOP, SIZE, SIZE - BAND_TOP);
     if (day.today) {

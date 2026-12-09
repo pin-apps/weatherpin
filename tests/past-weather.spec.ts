@@ -6,6 +6,7 @@
 // which depends on the browser's language data.
 
 import type { Page, Request } from '@playwright/test';
+import { archiveFixture } from './fixtures/archive';
 import {
   chooseUnit,
   expect,
@@ -93,6 +94,55 @@ test.describe('weather on a day', () => {
     await expect(result).toContainText('Today: 43 °F / 30 °F, 26° warmer');
   });
 
+  /** The archive's day with these values in place of the fixture's. */
+  async function pastDay(page: Page, daily: Record<string, (number | null)[]>) {
+    await page.route('https://archive-api.open-meteo.com/**', (route) =>
+      route.fulfill({
+        json: archiveFixture(new URL(route.request().url()).searchParams.get('start_date')!, daily),
+      }),
+    );
+  }
+
+  // How the snow felt and the snow on the ground (weather/snow.ts), asked in
+  // the same one request.
+  test('snow: how it felt, and the snow on the ground', async ({ page }) => {
+    await pastDay(page, { snowfall_sum: [4.2], snow_depth_mean: [0.234] });
+    const requests = await openDialog(page);
+    await dialog(page).getByRole('button', { name: '10 years ago' }).click();
+    const details = dialog(page).locator('.past-weather__details');
+    await expect(details).toContainText(
+      'Snow 4.2 cm · dry, won’t pack · about 23 cm of snow on the ground · wind',
+    );
+    await expect(
+      dialog(page).getByText(/the snow and how it felt are rough estimates/),
+    ).toBeVisible();
+    expect(requests).toHaveLength(1);
+    expect(requests[0].searchParams.get('daily')).toContain('temperature_2m_mean,snow_depth_mean');
+  });
+
+  test('snow on the ground only: wet at +2 °C', async ({ page }) => {
+    await pastDay(page, { temperature_2m_mean: [2], snow_depth_mean: [0.1] });
+    await openDialog(page);
+    await dialog(page).getByRole('button', { name: '10 years ago' }).click();
+    await expect(dialog(page).locator('.past-weather__details')).toContainText(
+      'No rain or snow · about 10 cm of snow on the ground · wet and heavy',
+    );
+  });
+
+  test('no snow line under 1 cm; no mean: the middle of high and low', async ({ page }) => {
+    // High −8.2, low −15.4: −11.8, dry.
+    await pastDay(page, {
+      temperature_2m_mean: [null],
+      snowfall_sum: [1],
+      snow_depth_mean: [0.004],
+    });
+    await openDialog(page);
+    await dialog(page).getByRole('button', { name: '10 years ago' }).click();
+    const details = dialog(page).locator('.past-weather__details');
+    await expect(details).toContainText('Snow 1.0 cm · dry, won’t pack');
+    await expect(details).not.toContainText('on the ground');
+  });
+
   test('says so when the archive sends nothing usable', async ({ page }) => {
     await page.route('https://archive-api.open-meteo.com/**', (route) =>
       route.fulfill({ json: { error: true } }),
@@ -159,6 +209,26 @@ test.describe('weather on a day', () => {
 
   test.describe('in Finnish', () => {
     test.use({ locale: 'fi-FI' });
+
+    test('lumen laatu ja lunta maassa', async ({ page }) => {
+      await pastDay(page, {
+        temperature_2m_mean: [-1],
+        snowfall_sum: [2.5],
+        snow_depth_mean: [0.3],
+      });
+      await page.goto('/#at=60.17,24.94&name=Helsinki,+Suomi');
+      await expect(page.locator('.current__temp')).toBeVisible();
+      await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
+      await page
+        .locator('#panel-menu')
+        .getByRole('button', { name: 'Sää tiettynä päivänä…' })
+        .click();
+      const finnish = page.getByRole('dialog', { name: 'Sää tiettynä päivänä' });
+      await finnish.getByRole('button', { name: '10 vuotta sitten' }).click();
+      await expect(finnish.locator('.past-weather__details')).toContainText(
+        'Lunta 2,5 cm · pakkautuu hyvin · noin 30 cm lunta maassa',
+      );
+    });
 
     test('menu, buttons and the day in Finnish', async ({ page }) => {
       await page.goto('/#at=60.17,24.94&name=Helsinki,+Suomi');

@@ -38,7 +38,9 @@ Notes for this folder. The root file's rules still apply.
 - Pages (owner, 2026-12-04): the start place first (it always opens
   there), then the favourites in their order (the start place left out),
   side by side in a strip that snaps (`scroll-snap`): a swipe, ‹ ›
-  (44 px, labelled "Next place: Oslo") or ← → change the page; dots
+  (44 px, labelled "Next place: Oslo"; drawn chevrons, not typed
+  characters, so they sit in the middle of their circles on iPhone too:
+  owner, 2026-12-09) or ← → change the page; dots
   (`aria-hidden`), "3 / 15" past 10 places. Only the page shown is
   readable (`inert` on the others); the dialog is named after it. A
   favourite's forecast, air quality and warnings load only when its page

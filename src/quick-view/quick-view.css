@@ -53,8 +53,15 @@
   border-color: var(--color-border);
   border-radius: 22px;
   background: var(--color-surface);
-  font-size: 1.5rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+.quick-view__arrow-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 
 .quick-view__arrow:disabled {

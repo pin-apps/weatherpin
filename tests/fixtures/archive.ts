@@ -1,7 +1,8 @@
 // Open-Meteo's archive answer for one day (src/weather/archive.ts): a clear,
-// cold, dry day with 7 hours of sunshine, whatever the date.
+// cold, dry day with 7 hours of sunshine and no snow on the ground,
+// whatever the date. `daily` replaces some of the day's values.
 
-export function archiveFixture(date: string) {
+export function archiveFixture(date: string, daily: Record<string, (number | null)[]> = {}) {
   return {
     latitude: 59.9,
     longitude: 10.75,
@@ -16,6 +17,9 @@ export function archiveFixture(date: string) {
       snowfall_sum: [0],
       wind_speed_10m_max: [6.1],
       sunshine_duration: [25_200],
+      temperature_2m_mean: [-11.8],
+      snow_depth_mean: [0],
+      ...daily,
     },
   };
 }

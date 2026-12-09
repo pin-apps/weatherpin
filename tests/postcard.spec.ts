@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import type { Page, TestInfo } from '@playwright/test';
+import { archiveFixture } from './fixtures/archive';
 import { forecastFixture } from './fixtures/forecast';
 import { expect, placeAction, test } from './helpers';
 
@@ -202,6 +203,31 @@ test.describe('weather postcard', () => {
       expect(drawn).toContain('Today: 6 °C / -1 °C, 14° warmer');
       // No forecast on it.
       expect(drawn).not.toContain('Tomorrow');
+    });
+
+    test('a snowy day: the snow on a line of its own', async ({ page }, testInfo) => {
+      await page.route('https://archive-api.open-meteo.com/**', (route) =>
+        route.fulfill({
+          json: archiveFixture(new URL(route.request().url()).searchParams.get('start_date')!, {
+            snowfall_sum: [4.2],
+            snow_depth_mean: [0.234],
+          }),
+        }),
+      );
+      await recordTexts(page);
+      const dialog = await showPastDay(page, OSLO, 'Weather on a day…', '10 years ago');
+      const download = page.waitForEvent('download');
+      await dialog.getByRole('button', { name: 'Share as a picture' }).click();
+      const file = await download;
+      const path = testInfo.outputPath(file.suggestedFilename());
+      await file.saveAs(path);
+      await testInfo.attach('postcard, a snowy past day', {
+        body: readFileSync(path),
+        contentType: 'image/png',
+      });
+      const drawn = await drawnTexts(page);
+      expect(drawn).toContain('Snow 4.2 cm · dry, won’t pack · about 23 cm of snow on the ground');
+      expect(drawn.some((value) => /^wind up to .+ · 7 h of sunshine$/.test(value))).toBe(true);
     });
 
     test('goes to the share sheet with the date in its title', async ({ page }) => {

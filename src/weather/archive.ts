@@ -20,6 +20,10 @@ const DAILY_VARIABLES = [
   'snowfall_sum',
   'wind_speed_10m_max',
   'sunshine_duration',
+  // For how the snow felt (weather/snow.ts) and the snow on the ground: one
+  // call still (Open-Meteo counts a call as more only past 10 variables).
+  'temperature_2m_mean',
+  'snow_depth_mean',
 ] as const;
 
 /** One day's weather; a value is null where the archive has none. */
@@ -29,6 +33,8 @@ export interface PastDay {
   /** °C */
   high: number | null;
   low: number | null;
+  /** °C, the day's mean */
+  mean: number | null;
   /** mm (rain and melted snow) */
   precipitation: number | null;
   /** cm */
@@ -37,6 +43,8 @@ export interface PastDay {
   windMax: number | null;
   /** seconds */
   sunshine: number | null;
+  /** m, snow on the ground (a model value) */
+  snowDepth: number | null;
 }
 
 type DailyAnswer = Record<(typeof DAILY_VARIABLES)[number], (number | null)[]> & {
@@ -86,10 +94,12 @@ export async function fetchPastDay(lat: number, lng: number, date: string): Prom
     weatherCode: value('weather_code'),
     high: value('temperature_2m_max'),
     low: value('temperature_2m_min'),
+    mean: value('temperature_2m_mean'),
     precipitation: value('precipitation_sum'),
     snowfall: value('snowfall_sum'),
     windMax: value('wind_speed_10m_max'),
     sunshine: value('sunshine_duration'),
+    snowDepth: value('snow_depth_mean'),
   };
   // A day with no temperatures isn't in the archive yet: not kept.
   if (day.high !== null) cache.set(key, day);

@@ -170,7 +170,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   a day…" in the ⋯ menu: a dialog (`#past-weather` in `index.html`, apart
   from the forecast so an old day can't pass for today) with 1/10/50
   years ago or any date; that day's weather, a "Today: …, 14° warmer"
-  line and an ERA5 note; "📸 Share as a picture" under a day makes its
+  line and an ERA5 note; on snowy days how the snow felt and the snow on
+  the ground (`snow_depth_mean`, same one request; the rule in
+  `src/weather/snow.ts`, shared with the panel's Snow on the ground); "📸 Share as a picture" under a day makes its
   postcard ("Greetings from 2016", that date in the postmark, the day and
   "Today: …", no forecast). The dialog code loads when first opened
 - `src/search.ts` — search box with suggestions (ARIA combobox); an empty

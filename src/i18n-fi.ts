@@ -450,8 +450,8 @@ export const FINNISH: Record<string, string> = {
   'Any day': 'Mikä tahansa päivä',
   Show: 'Näytä',
   'From 1 January 1940 to about a week ago.': '1.1.1940 alkaen noin viikon päähän tästä päivästä.',
-  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
-    'Arvio säähavainnoista (ERA5, noin 25 km:n hila): paikan päällä lämpömittari on voinut näyttää muutaman asteen eri lukemaa. Historiallinen sää: Open-Meteo.com, ERA5, Copernicus.',
+  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different, and the snow and how it felt are rough estimates. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
+    'Arvio säähavainnoista (ERA5, noin 25 km:n hila): paikan päällä lämpömittari on voinut näyttää muutaman asteen eri lukemaa, ja lumi ja sen laatu ovat karkeita arvioita. Historiallinen sää: Open-Meteo.com, ERA5, Copernicus.',
   'Pick a day between 1 January 1940 and a week ago.':
     'Valitse päivä 1.1.1940 ja viikko sitten väliltä.',
   "Couldn't get the weather for that day. Try again.":
@@ -462,6 +462,7 @@ export const FINNISH: Record<string, string> = {
   'wind up to {speed}': 'tuuli enintään {speed}',
   '{hours} h of sunshine': 'aurinkoa {hours} h',
   'Snow {amount}': 'Lunta {amount}',
+  'about {depth} of snow on the ground': 'noin {depth} lunta maassa',
   'Rain {amount}': 'Sadetta {amount}',
   'No rain or snow': 'Ei sadetta',
   '{degrees}° warmer': '{degrees}° lämpimämpää',

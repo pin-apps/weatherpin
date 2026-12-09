@@ -448,8 +448,8 @@ export const NORWEGIAN: Record<string, string> = {
   'Any day': 'Valgfri dag',
   Show: 'Vis',
   'From 1 January 1940 to about a week ago.': 'Fra 1. januar 1940 til for omtrent en uke siden.',
-  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
-    'Anslått fra værdata (ERA5, rutenett på omtrent 25 km): et termometer på stedet kan ha vist noen grader annerledes. Historisk vær: Open-Meteo.com, ERA5 fra Copernicus.',
+  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different, and the snow and how it felt are rough estimates. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
+    'Anslått fra værdata (ERA5, rutenett på omtrent 25 km): et termometer på stedet kan ha vist noen grader annerledes, og snøen og hvordan den var, er grove anslag. Historisk vær: Open-Meteo.com, ERA5 fra Copernicus.',
   'Pick a day between 1 January 1940 and a week ago.':
     'Velg en dag mellom 1. januar 1940 og for en uke siden.',
   "Couldn't get the weather for that day. Try again.":
@@ -460,6 +460,7 @@ export const NORWEGIAN: Record<string, string> = {
   'wind up to {speed}': 'vind opptil {speed}',
   '{hours} h of sunshine': '{hours} t sol',
   'Snow {amount}': 'Snø {amount}',
+  'about {depth} of snow on the ground': 'omtrent {depth} snø på bakken',
   'Rain {amount}': 'Nedbør {amount}',
   'No rain or snow': 'Ingen nedbør',
   '{degrees}° warmer': '{degrees}° varmere',

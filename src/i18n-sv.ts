@@ -452,8 +452,8 @@ export const SWEDISH: Record<string, string> = {
   Show: 'Visa',
   'From 1 January 1940 to about a week ago.':
     'Från 1 januari 1940 till för ungefär en vecka sedan.',
-  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
-    'Uppskattat från väderdata (ERA5, rutnät på cirka 25 km): en termometer på platsen kan ha visat några grader annorlunda. Historiskt väder: Open-Meteo.com, ERA5 från Copernicus.',
+  'Estimated from weather records (ERA5, about 25 km grid): a thermometer there may have shown a few degrees different, and the snow and how it felt are rough estimates. Historical weather: Open-Meteo.com, ERA5 by Copernicus.':
+    'Uppskattat från väderdata (ERA5, rutnät på cirka 25 km): en termometer på platsen kan ha visat några grader annorlunda, och snön och hur den var är grova uppskattningar. Historiskt väder: Open-Meteo.com, ERA5 från Copernicus.',
   'Pick a day between 1 January 1940 and a week ago.':
     'Välj en dag mellan 1 januari 1940 och för en vecka sedan.',
   "Couldn't get the weather for that day. Try again.":
@@ -464,6 +464,7 @@ export const SWEDISH: Record<string, string> = {
   'wind up to {speed}': 'vind upp till {speed}',
   '{hours} h of sunshine': '{hours} h sol',
   'Snow {amount}': 'Snö {amount}',
+  'about {depth} of snow on the ground': 'cirka {depth} snö på marken',
   'Rain {amount}': 'Nederbörd {amount}',
   'No rain or snow': 'Ingen nederbörd',
   '{degrees}° warmer': '{degrees}° varmare',

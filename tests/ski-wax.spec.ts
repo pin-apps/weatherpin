@@ -1,12 +1,12 @@
-// "⛷️ Ski wax today" (src/ski-wax/): a rule of thumb from the forecast's
-// daytime temperature (10–16), shown only with ≥ 5 cm of snow on the
-// ground: classic (grip and glide, a line each) and skate (glide) on rows
-// of their own,
-// the next 3 days folded. Today in the tests is Sun 15 Nov 2026, 14:00.
+// "⛷️ Ski wax" in the ⋯ menu and More to explore (src/ski-wax/), only with
+// ≥ 5 cm of snow on the ground: a card with today's wax, classic (grip and
+// glide, a line each) and skate (glide) on rows of their own, the next 3
+// days folded. A rule of thumb from the daytime temperature (10–16). Today
+// in the tests is Sun 15 Nov 2026, 14:00.
 
 import type { Page } from '@playwright/test';
 import { forecastFixture } from './fixtures/forecast';
-import { chooseUnit, expect, overlappingPairs, test, visibleBoxes } from './helpers';
+import { chooseUnit, expect, overlappingPairs, placeAction, test, visibleBoxes } from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo,+Norway';
 
@@ -32,25 +32,31 @@ async function openOslo(page: Page) {
   await expect(page.locator('.current__temp')).toBeVisible();
 }
 
-const skiWax = (page: Page) => page.getByRole('region', { name: '⛷️ Ski wax today' });
+const card = (page: Page, name = 'Ski wax') => page.getByRole('region', { name });
 
 /** "Classic …", "Skate …" of one day's list. */
 async function rows(list: ReturnType<Page['locator']>) {
+  await expect(list.locator('.ski-wax__row').first()).toBeVisible();
   return (await list.locator('.ski-wax__row').allInnerTexts()).map((row) =>
     row.replace(/\s+/g, ' '),
   );
 }
 
 test.describe('ski wax', () => {
-  test('today: classic and skate apart; the next 3 days folded', async ({ page }) => {
+  test('a card from the ⋯ menu: today, classic and skate apart; the next 3 days folded', async ({
+    page,
+  }) => {
     await snowyForecast(page);
     await openOslo(page);
-    const section = skiWax(page);
+    // Not in the weather itself (owner, 2026-12-10).
+    await expect(page.locator('.ski-wax')).toHaveCount(0);
+    await placeAction(page, 'Ski wax');
+    const section = card(page);
     await expect(section).toBeVisible();
-    // Under the glance list, before the rest of the weather.
-    expect(
-      await section.evaluate((node) => node.previousElementSibling?.matches('.current > .details')),
-    ).toBe(true);
+    await expect(section.getByRole('button', { name: 'Close' })).toBeFocused();
+    await expect(section.locator('.ski-wax__day').first()).toHaveText(
+      'Today · daytime about -5 °C',
+    );
     expect(await rows(section.locator('.ski-wax__styles').first())).toEqual([
       'Classic grip wax -2…-10 °C (often blue) glide wax for medium cold',
       'Skate glide wax for medium cold',
@@ -79,67 +85,97 @@ test.describe('ski wax', () => {
       'Skate glide wax for warm snow',
     ]);
     await expect(section.locator('.ski-wax__note')).toContainText('not a measurement');
+
+    // × closes it, back to ⋯.
+    await section.getByRole('button', { name: 'Close' }).click();
+    await expect(section).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'More actions' })).toBeFocused();
   });
 
-  test('none without snow to ski on (under 5 cm)', async ({ page }) => {
-    await snowyForecast(page, 0.04);
-    await openOslo(page);
-    await expect(page.locator('.current .details')).toBeVisible();
-    await expect(page.locator('.ski-wax')).toHaveCount(0);
-  });
-
-  test('ranges in °F; still there after the panel redraws', async ({ page }) => {
+  test('also in More to explore', async ({ page }) => {
     await snowyForecast(page);
     await openOslo(page);
-    await expect(skiWax(page)).toBeVisible();
+    await page.locator('.panel__explore').getByRole('button', { name: 'Ski wax' }).click();
+    await expect(card(page)).toBeVisible();
+  });
+
+  test('not offered without snow to ski on (under 5 cm)', async ({ page }) => {
+    await snowyForecast(page, 0.04);
+    await openOslo(page);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await expect(
+      page.locator('#panel-menu').getByRole('button', { name: 'Ask the snail' }),
+    ).toBeVisible();
+    await expect(page.locator('.panel__ski-wax')).toBeHidden();
+    await expect(
+      page.locator('.panel__explore').getByRole('button', { name: 'Ski wax' }),
+    ).toBeHidden();
+  });
+
+  test('ranges in °F', async ({ page }) => {
+    await snowyForecast(page);
+    await openOslo(page);
     await chooseUnit(page, '°F');
     await expect(page.locator('.current__temp')).toContainText('°F');
-    expect(await rows(skiWax(page).locator('.ski-wax__styles').first())).toEqual([
+    await placeAction(page, 'Ski wax');
+    expect(await rows(card(page).locator('.ski-wax__styles').first())).toEqual([
       'Classic grip wax 28…14 °F (often blue) glide wax for medium cold',
       'Skate glide wax for medium cold',
     ]);
-    await expect(page.locator('.ski-wax')).toHaveCount(1);
   });
 
   test('no extra requests', async ({ page }) => {
     await snowyForecast(page);
     const forecasts: string[] = [];
     page.on('request', (request) => {
-      if (request.url().startsWith('https://api.open-meteo.com/v1/forecast'))
+      if (request.url().startsWith('https://api.open-meteo.com/v1/forecast')) {
         forecasts.push(request.url());
+      }
     });
     await openOslo(page);
-    await expect(skiWax(page)).toBeVisible();
+    await placeAction(page, 'Ski wax');
+    await expect(card(page)).toBeVisible();
     expect(forecasts).toHaveLength(1);
   });
 
   test('nothing overlaps', { tag: '@layout' }, async ({ page }) => {
     await snowyForecast(page);
     await openOslo(page);
-    await skiWax(page).getByText('Next 3 days').click();
-    await skiWax(page).scrollIntoViewIfNeeded();
+    await placeAction(page, 'Ski wax');
+    await card(page).getByText('Next 3 days').click();
     expect(
       overlappingPairs(
         await visibleBoxes(page, {
-          title: '.ski-wax__title',
-          summary: '.ski-wax__summary',
-          note: '.ski-wax__note',
-          glance: '.current > .details',
+          title: '.ski-wax .quip__title',
+          close: '.ski-wax .quip__close',
         }),
       ),
     ).toEqual([]);
-    const summary = (await skiWax(page).locator('.ski-wax__summary').boundingBox())!;
+    expect(
+      overlappingPairs(
+        await visibleBoxes(page, {
+          day: '.ski-wax__day >> nth=0',
+          today: '.ski-wax__styles >> nth=0',
+          summary: '.ski-wax__summary',
+        }),
+      ),
+    ).toEqual([]);
+    const summary = (await card(page).locator('.ski-wax__summary').boundingBox())!;
     expect(summary.height).toBeGreaterThanOrEqual(44);
   });
 
   test.describe('in Finnish', () => {
     test.use({ locale: 'fi-FI' });
 
-    test('Suksivoide tänään: perinteinen ja luistelu', async ({ page }) => {
+    test('Suksivoide: perinteinen ja luistelu', async ({ page }) => {
       await snowyForecast(page);
       await openOslo(page);
-      const section = page.getByRole('region', { name: '⛷️ Suksivoide tänään' });
-      await expect(section).toBeVisible();
+      await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
+      await page.locator('#panel-menu').getByRole('button', { name: 'Suksivoide' }).click();
+      const section = card(page, 'Suksivoide');
+      await expect(section.locator('.ski-wax__day').first()).toHaveText(
+        'Tänään · päivällä noin -5 °C',
+      );
       expect(await rows(section.locator('.ski-wax__styles').first())).toEqual([
         'Perinteinen pitovoide -2…-10 °C (usein sininen) luistovoide välikelille',
         'Luistelu luistovoide välikelille',

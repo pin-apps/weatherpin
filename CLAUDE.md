@@ -262,10 +262,12 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   day, Share as a picture: each presses its ⋯ menu item and shows only
   while that item does); and a soft fade at the panel's bottom while
   there's more below (`.panel__content--more`)
-- `src/ski-wax/` — "⛷️ Ski wax today" under the glance list with ≥ 5 cm
-  of snow: classic (grip + glide) and skate (glide) apart, the next 3 days
-  folded; the app's own rule of thumb from the daytime temperature (no open
-  data exists); loaded with `panel-actions.ts`: see `src/ski-wax/CLAUDE.md`
+- `src/ski-wax-button.ts` + `src/ski-wax/` — "⛷️ Ski wax" in the ⋯ menu
+  (after the snail) and More to explore, only with ≥ 5 cm of snow: a card
+  with today's wax, classic (grip + glide) and skate (glide) apart, the
+  next 3 days folded; the app's own rule of thumb from the daytime
+  temperature (no open data exists). Not in the weather itself (owner,
+  2026-12-10): see `src/ski-wax/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`

@@ -1,17 +1,5 @@
-/* "⛷️ Ski wax today": calm, like the glance list above it (thin rows, small
-   grey labels, one accent). */
-.ski-wax {
-  margin: 0 0 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border);
-}
-
-.ski-wax__title {
-  margin: 0 0 4px;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
+/* "⛷️ Ski wax": the card (.quip, style.css) with calm rows inside: thin
+   rows, small grey labels, one accent. */
 .ski-wax__styles {
   margin: 0;
 }

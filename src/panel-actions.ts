@@ -1,8 +1,8 @@
 // The weather panel's ⋯ menu actions (Start here and the ⌂ mark, Share
 // this place, Share as a picture, the weather excuse, small talk and haiku,
 // Ask the frog, Ask the snail,
-// Drift here, Weather maze, Weather on a day, the advent calendar in December) and
-// the ski wax row (ski-wax/), set up together. Loaded right after start-up, not
+// Ski wax (with snow), Drift here, Weather maze, Weather on a day, the advent
+// calendar in December), set up together. Loaded right after start-up, not
 // with it (main.ts; start-up size budget): main.ts keeps the place and
 // weather shown until then and hands them over.
 
@@ -18,7 +18,7 @@ import { setUpPastWeatherButton } from './past-weather-button';
 import { setUpPostcardButton } from './postcard-button';
 import { setUpQuipButtons } from './quip-buttons';
 import { setUpShareButton } from './share-button';
-import { setUpSkiWax } from './ski-wax/ski-wax';
+import { setUpSkiWaxButton } from './ski-wax-button';
 import { setUpStartPlaceButton } from './start-place-button';
 import type { Forecast } from './weather/api';
 
@@ -46,15 +46,14 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
   );
   const frog = setUpFrogButton(button('.panel__frog'));
   const snail = setUpSnailButton(button('.panel__snail'));
+  const skiWax = setUpSkiWaxButton(button('.panel__ski-wax'));
   const drift = setUpDriftButton(button('.panel__drift'), status);
   const maze = setUpMazeButton(button('.panel__maze'), status);
   const past = setUpPastWeatherButton(button('.panel__past'), status);
   const checkin = setUpCheckinButton(button('.panel__checkin'), status);
   // These draw from the weather, so they show only once it's there.
-  const withWeather = [checkin, postcard, quips, frog, snail, drift, maze, past];
+  const withWeather = [checkin, postcard, quips, frog, snail, skiWax, drift, maze, past];
   setUpExplore();
-  // "⛷️ Ski wax today" under the glance list, with snow on the ground.
-  const skiWax = setUpSkiWax(document.querySelector<HTMLElement>('.panel__body')!);
 
   return {
     show(point, forecast) {
@@ -65,12 +64,9 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
         if (forecast) action.showFor(point, forecast);
         else action.hide();
       }
-      if (forecast) skiWax.showFor(forecast);
-      else skiWax.hide();
     },
     hide() {
       for (const action of [startPlace, share, advent, ...withWeather]) action.hide();
-      skiWax.hide();
     },
   };
 }

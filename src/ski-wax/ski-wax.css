@@ -1,0 +1,60 @@
+/* "⛷️ Ski wax today": calm, like the glance list above it (thin rows, small
+   grey labels, one accent). */
+.ski-wax {
+  margin: 0 0 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ski-wax__title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ski-wax__styles {
+  margin: 0;
+}
+
+.ski-wax__row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.ski-wax__row dt {
+  color: var(--color-text-muted);
+}
+
+.ski-wax__row dd {
+  margin: 0;
+}
+
+.ski-wax__wax {
+  display: block;
+}
+
+.ski-wax__more {
+  margin-top: 4px;
+}
+
+.ski-wax__summary {
+  /* A 44 px tap target; still a list item, so it keeps its ▸ marker. */
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 12px 0;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.ski-wax__day {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+
+.ski-wax__note {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

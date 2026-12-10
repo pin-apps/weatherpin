@@ -4,6 +4,7 @@
 // an action; on a collapsed phone sheet it opens the sheet first.
 
 import type { Page } from '@playwright/test';
+import { forecastFixture } from './fixtures/forecast';
 import {
   expect,
   isMobileLayout,
@@ -197,6 +198,28 @@ test.describe('⋯ menu', () => {
       await moreButton(page).click();
       const items = { ...MAIN_ITEMS, advent: '.panel__advent' };
       await expect(page.locator('.panel__advent')).toBeVisible();
+      await expect.poll(async () => offScreen(page, await visibleBoxes(page, items))).toEqual([]);
+      expect(await visibleBoxes(page, items)).toHaveLength(Object.keys(items).length);
+    },
+  );
+
+  test(
+    'the longest menu (December and snow: advent and ski wax too) fits on screen',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await page.clock.setSystemTime(new Date(2026, 11, 3, 12, 0));
+      await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+        if (!new URL(route.request().url()).searchParams.has('hourly')) return route.fallback();
+        const forecast = forecastFixture();
+        forecast.current.snow_depth = 0.2;
+        return route.fulfill({ json: forecast });
+      });
+      await openApp(page);
+      await pickPoint(page);
+      await expect(page.locator('.current__temp')).toBeVisible();
+      await moreButton(page).click();
+      const items = { ...MAIN_ITEMS, advent: '.panel__advent', 'ski wax': '.panel__ski-wax' };
+      await expect(page.locator('.panel__ski-wax')).toBeVisible();
       await expect.poll(async () => offScreen(page, await visibleBoxes(page, items))).toEqual([]);
       expect(await visibleBoxes(page, items)).toHaveLength(Object.keys(items).length);
     },

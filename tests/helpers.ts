@@ -403,6 +403,7 @@ export async function placeAction(
     | 'Weather haiku'
     | 'Ask the frog'
     | 'Ask the snail'
+    | 'Ski wax'
     | 'Temperature quiz'
     | 'Where is this weather?'
     | 'Launch a balloon'

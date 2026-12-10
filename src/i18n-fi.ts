@@ -545,6 +545,7 @@ export const FINNISH: Record<string, string> = {
   'Weather haiku': 'Säähaiku',
   'Ask the frog': 'Kysy sammakolta',
   'Ask the snail': 'Kysy etanalta',
+  'Ski wax': 'Suksivoide',
   'Launch a balloon': 'Lähetä pallo matkaan',
   'Drift here': 'Driftaa täällä',
   'Advent calendar': 'Joulukalenteri',

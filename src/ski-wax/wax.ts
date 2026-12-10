@@ -19,9 +19,6 @@ export interface WaxDay {
   glide: Glide;
 }
 
-/** From this much snow on the ground (m) there's skiing to wax for. */
-export const SKIING_SNOW_M = 0.05;
-
 /** Daytime: when people ski. */
 const DAY_START_HOUR = 10;
 const DAY_END_HOUR = 16;

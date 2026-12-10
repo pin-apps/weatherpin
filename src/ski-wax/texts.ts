@@ -1,17 +1,12 @@
-// The ski wax row's texts, in every language the app speaks, side by side
-// (a missing one won't compile). Loaded with the row, after start-up.
+// The ski wax card's texts, in every language the app speaks, side by side
+// (a missing one won't compile). Loaded with the card.
 
 import { currentLanguage, type Language } from '../i18n';
 
 type Texts = Record<Language, string>;
 
 const TEXTS = {
-  title: {
-    en: 'Ski wax today',
-    fi: 'Suksivoide tänään',
-    sv: 'Skidvalla i dag',
-    nb: 'Skismøring i dag',
-  },
+  today: { en: 'Today', fi: 'Tänään', sv: 'I dag', nb: 'I dag' },
   classic: { en: 'Classic', fi: 'Perinteinen', sv: 'Klassiskt', nb: 'Klassisk' },
   skate: { en: 'Skate', fi: 'Luistelu', sv: 'Fristil', nb: 'Skøyting' },
   gripCold: {

@@ -262,6 +262,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   day, Share as a picture: each presses its ⋯ menu item and shows only
   while that item does); and a soft fade at the panel's bottom while
   there's more below (`.panel__content--more`)
+- `src/ski-wax/` — "⛷️ Ski wax today" under the glance list with ≥ 5 cm
+  of snow: classic (grip + glide) and skate (glide) apart, the next 3 days
+  folded; the app's own rule of thumb from the daytime temperature (no open
+  data exists); loaded with `panel-actions.ts`: see `src/ski-wax/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
@@ -389,7 +393,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/ski-wax/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

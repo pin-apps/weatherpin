@@ -35,7 +35,7 @@ test.describe('snow on the ground', () => {
     await snowDepth(page, 0.234);
     await openOslo(page);
     await expect(snow(page)).toHaveText('about 23 cm · wet and heavy');
-    await expect(page.locator('.current dt')).toHaveText([
+    await expect(page.locator('.current > .details dt')).toHaveText([
       'Wind',
       'Precipitation',
       'Snow on the ground',

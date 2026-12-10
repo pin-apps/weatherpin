@@ -84,6 +84,21 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     });
   });
 
+  test('the ski wax row, open', async ({ page }) => {
+    await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
+      if (!new URL(route.request().url()).searchParams.has('hourly')) return route.fallback();
+      const forecast = forecastFixture();
+      forecast.current.snow_depth = 0.2;
+      return route.fulfill({ json: forecast });
+    });
+    await page.goto('/#at=59.91,10.75&name=Oslo');
+    const skiWax = page.locator('.ski-wax');
+    await expect(skiWax).toBeVisible();
+    await skiWax.locator('.ski-wax__summary').click();
+    await expect(skiWax.locator('.ski-wax__day').first()).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
   test('the weather excuse card', async ({ page }) => {
     await page.goto('/#at=59.91,10.75&name=Oslo');
     await expect(page.locator('.current__temp')).toBeVisible();

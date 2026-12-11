@@ -182,13 +182,11 @@ test.describe('balloon', () => {
     const sounds = () =>
       page.evaluate(() => (window as Window & { sounds?: number[] }).sounds ?? []);
     await openLaunch(page);
-    const sound = card(page).locator('.balloon__sound');
-    await expect(sound).toHaveAccessibleName('Sound off');
+    const sound = card(page).locator('header').getByRole('button', { name: 'Sound' });
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     expect(await page.evaluate(() => (window as Window & { contexts?: number }).contexts)).toBe(0);
 
     await sound.click();
-    await expect(sound).toHaveAccessibleName('Sound on');
     await expect(sound).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(sounds).toEqual([3, 2, 0.6]);
     const saved = await page.evaluate(() =>
@@ -204,7 +202,7 @@ test.describe('balloon', () => {
 
     // Off again: kept off, and nothing more plays.
     await sound.click();
-    await expect(sound).toHaveAccessibleName('Sound off');
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await card(page).getByRole('button', { name: 'Fly again' }).click();
     await launch(page, 'Low');
     await card(page).getByRole('button', { name: 'Skip to the end' }).click();

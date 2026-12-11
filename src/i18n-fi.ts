@@ -558,6 +558,8 @@ export const FINNISH: Record<string, string> = {
   Back: 'Takaisin',
   Beta: 'Beta',
   Copied: 'Kopioitu',
+  'Share result': 'Jaa tulos',
+  Sound: 'Äänet',
   // ── Add to home screen (settings.ts) ──
   App: 'Sovellus',
   'Add to home screen': 'Lisää aloitusnäytölle',

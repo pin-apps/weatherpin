@@ -320,8 +320,15 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `.fun-result`, numbers as `.fun-tiles`, one `.fun-heading` style, a solid
   main button `.fun-primary`/`quiz__primary`, badges as a `.fun-badges`
   grid, a `.fun-pill` "New best!"; the games show the score in their
-  "again" box over the view, `funOverlay`). Check every new or changed
-  screen against the rule and reuse these. Loaded with those screens
+  "again" box over the view, `funOverlay`). **One way for every game**
+  (owner, 2026-12-11: "all games … should better match"): the title
+  "<menu emoji> <Game>: <place>" with Beta; 🔇/🔊 in the title bar beside ×
+  (`funSound`: "Sound", pressed when on); a result's Share is a solid
+  "Share result": in the "again" box over the view for the canvas games
+  (on a phone the view fills the screen and swiping steers, so a button
+  under it is out of reach), on the result screen for the quizzes and the
+  balloon; one sending path (`shareResult`: share sheet, else copied).
+  Check every new or changed screen against the rule and reuse these. Loaded with those screens
   (each feature's CSS `@import`s fun.css), never at start-up
 - `src/game-steps.ts` — what the games' pure worlds share: seeded random
   numbers (the day's course or maze) and `stepsDue` (60 steps a second)

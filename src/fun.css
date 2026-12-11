@@ -9,7 +9,9 @@
    - .fun-heading: the one heading style inside a fun card (also a <summary>);
    - .fun-primary: the main action, a solid button;
    - .fun-badges / .fun-badge: badges as a compact grid, greyed until earned;
-   - .fun-pill: a small solid tag ("New best!"). */
+   - .fun-pill: a small solid tag ("New best!");
+   - .fun-overlay__share: Share in a game's "again" box over its view;
+   - .fun-sound: a game's 🔇/🔊 switch in the title bar, beside ×. */
 
 .fun-result {
   /* Full width even in a column that doesn't stretch (the quiz card). */
@@ -61,6 +63,53 @@
 .fun-overlay__next {
   display: block;
   margin-top: 4px;
+}
+
+/* Share in the "again" box: tappable though the box lets taps through to
+   the view (they start the next run). With it the box sits low and
+   compact, clear of what's above the view on a small or sideways phone. */
+.fun-overlay__share {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  pointer-events: auto;
+}
+
+/* (Element and class: beats each game's own placement of its box.) */
+:is(p, div):has(> .fun-overlay__share) {
+  inset: auto 8px 8px 8px;
+  padding: 6px 10px;
+}
+
+:is(p, div):has(> .fun-overlay__share) .fun-result__value {
+  font-size: 1.75rem;
+}
+
+/* The sound switch: like × beside it (same size, no frame), so every
+   game's title bar looks the same. */
+.fun-sound {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.fun-sound:hover {
+  background: var(--color-border);
+}
+
+.fun-sound:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .fun-pill {

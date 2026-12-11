@@ -123,10 +123,12 @@ test.describe('temperature quiz', () => {
     await expect(quiz(page).locator('.quiz__streak')).toHaveText('1 🔥 day in a row');
     await expect(quiz(page).locator('.quiz__best')).toHaveText('370 Your best');
     // Share is the main (solid) button under a result.
-    await expect(quiz(page).getByRole('button', { name: 'Share' })).toHaveClass(/quiz__primary/);
+    await expect(quiz(page).getByRole('button', { name: 'Share result' })).toHaveClass(
+      /quiz__primary/,
+    );
     await expect(quiz(page).locator('.quiz__places-item')).toHaveCount(5);
 
-    await quiz(page).getByRole('button', { name: 'Share' }).click();
+    await quiz(page).getByRole('button', { name: 'Share result' }).click();
     const shared = () => page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
     await expect.poll(async () => (await shared()).length).toBe(1);
     const origin = new URL(page.url()).origin;
@@ -202,7 +204,7 @@ test.describe('temperature quiz', () => {
     async ({ page }) => {
       await openQuiz(page);
       await playDaily(page);
-      const share = quiz(page).getByRole('button', { name: 'Share' });
+      const share = quiz(page).getByRole('button', { name: 'Share result' });
       const again = quiz(page).getByRole('button', { name: 'Free play', exact: true });
       // In view at once, before the list of places.
       await expect(share).toBeInViewport();

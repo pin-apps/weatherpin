@@ -9,7 +9,7 @@
 
 import './maze.css';
 import { el } from '../dom';
-import { funOverlay } from '../fun';
+import { funOverlay, funSound, onButton, shareResult } from '../fun';
 import {
   formatCoordinates,
   formatDuration,
@@ -151,8 +151,7 @@ class Game {
   private readonly overlay = el('p', 'maze__overlay');
   private readonly announce = el('p', 'maze__status');
   private readonly slowButton = el('button', 'button maze__slow', `🐢 ${m('slowTurning')}`);
-  private readonly shareButton = el('button', 'button maze__share', m('shareResult'));
-  private readonly soundButton = el('button', 'button maze__sound');
+  private readonly soundButton = funSound(false);
   /** Tiles walked since the last footstep, and where from. */
   private stride = 0;
   private walkedFrom = { x: 0, y: 0 };
@@ -181,11 +180,8 @@ class Game {
     this.slowButton.type = 'button';
     this.slowButton.setAttribute('aria-pressed', String(slowTurning));
     this.slowButton.title = m('slowTurningHint');
-    this.shareButton.type = 'button';
-    this.soundButton.type = 'button';
     this.showSound();
     weatherSound(weather);
-    this.shareButton.disabled = true;
 
     const stats = el('p', 'maze__stats');
     stats.append(
@@ -219,10 +215,10 @@ class Game {
     play.append(stage, this.cross, this.fireButton);
 
     const actions = el('div', 'maze__actions');
-    actions.append(this.slowButton, this.shareButton);
-    // 🔇 in the title bar beside ×: the row under the view is full on a
-    // small phone.
-    dialog.querySelector('.maze__sound')?.remove();
+    // Share is in the "again" box over the view (funOverlay).
+    actions.append(this.slowButton);
+    // 🔇 in the title bar beside ×, as in every game (the last game's goes).
+    dialog.querySelector('.fun-sound')?.remove();
     dialog.querySelector('.maze__close')!.before(this.soundButton);
     const wind = this.windText();
     // An old day's maze from a link: no "new maze in" (it's not today's).
@@ -273,6 +269,8 @@ class Game {
     stage.addEventListener(
       'pointerdown',
       (event) => {
+        // Share in the "again" box is a button, not the view.
+        if (onButton(event)) return;
         event.preventDefault();
         this.begin();
       },
@@ -343,7 +341,7 @@ class Game {
       // Sound left on, but the iPhone put it to sleep: only a finished tap
       // may wake it.
       area.addEventListener('touchend', () => this.wakeSound(), { signal });
-      area.addEventListener('touchstart', (event) => event.preventDefault(), {
+      area.addEventListener('touchstart', (event) => onButton(event) || event.preventDefault(), {
         signal,
         passive: false,
       });
@@ -390,7 +388,6 @@ class Game {
       },
       { signal },
     );
-    this.shareButton.addEventListener('click', () => void this.share(), { signal });
     this.soundButton.addEventListener(
       'click',
       () => {
@@ -408,10 +405,7 @@ class Game {
   }
 
   private showSound() {
-    const on = soundOn();
-    this.soundButton.textContent = on ? '🔊' : '🔇';
-    this.soundButton.setAttribute('aria-pressed', String(on));
-    this.soundButton.setAttribute('aria-label', m('sound'));
+    funSound(soundOn(), this.soundButton);
   }
 
   /** The cross's ways held now (none: lifted), shown pressed. */
@@ -453,8 +447,6 @@ class Game {
       if (performance.now() - this.overAt < RESTART_DELAY_MS) return true;
       this.world = this.newRun();
       this.announce.textContent = '';
-      this.shareButton.disabled = true;
-      this.shareButton.classList.remove('fun-primary');
     }
     this.phase = 'running';
     this.overlay.hidden = true;
@@ -545,15 +537,13 @@ class Game {
     this.announce.textContent = challenge
       ? `${result} ${m(this.world.score > challenge.score ? 'beaten' : 'notBeaten', { score: number(challenge.score) })}`
       : result;
-    this.shareButton.disabled = false;
-    // A result to send: Share becomes the main button.
-    this.shareButton.classList.add('fun-primary');
     funOverlay(
       this.overlay,
       m('score'),
       number(this.world.score),
       m('again'),
       challenge && this.world.score > challenge.score ? m('beatPill') : undefined,
+      () => void this.share(),
     );
     this.overlay.hidden = false;
     this.render();
@@ -583,23 +573,9 @@ class Game {
       name: this.point.name,
     });
     const url = `${window.location.origin}${window.location.pathname}${link}`;
-    const message = `${text}\n${m('beatMine')}\n${url}`;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ text: message });
-        window.dispatchEvent(new Event('weatherpin:shared'));
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(message);
-      this.announce.textContent = m('copied');
-      window.dispatchEvent(new Event('weatherpin:shared'));
-    } catch {
-      this.announce.textContent = m('copyFailed');
-    }
+    await shareResult(`${text}\n${m('beatMine')}\n${url}`, (said) => {
+      this.announce.textContent = said;
+    });
   }
 
   private render() {

@@ -9,10 +9,10 @@ type Texts = Record<Language, string>;
 
 const TEXTS = {
   title: {
-    en: 'Drift in {place}',
-    fi: 'Driftaa: {place}',
-    sv: 'Drifta i {place}',
-    nb: 'Drift i {place}',
+    en: 'Drift: {place}',
+    fi: 'Drifti: {place}',
+    sv: 'Drift: {place}',
+    nb: 'Drift: {place}',
   },
   dry: {
     en: 'Dry asphalt',
@@ -242,18 +242,6 @@ const TEXTS = {
     sv: 'Tävla mot mitt spöke på samma bana:',
     nb: 'Kjør mot spøkelset mitt på samme bane:',
   },
-  soundOn: {
-    en: 'Sound on',
-    fi: 'Äänet päällä',
-    sv: 'Ljud på',
-    nb: 'Lyd på',
-  },
-  soundOff: {
-    en: 'Sound off',
-    fi: 'Äänet pois',
-    sv: 'Ljud av',
-    nb: 'Lyd av',
-  },
   best: {
     en: 'Best {on}: {score}',
     fi: 'Paras {on}: {score}',
@@ -284,29 +272,11 @@ const TEXTS = {
     sv: 'Driftspel: en bil på en bana, {surface}.',
     nb: 'Driftspill: en bil på en bane, {surface}.',
   },
-  shareResult: {
-    en: 'Share result',
-    fi: 'Jaa tulos',
-    sv: 'Dela resultatet',
-    nb: 'Del resultatet',
-  },
   shareText: {
     en: 'I drifted {score} pts {on} in {place}, {temperature}, on weatherpin.app',
     fi: 'Driftasin {score} pistettä {on} ({place}, {temperature}) weatherpin.appissa',
     sv: 'Jag driftade {score} poäng {on} i {place}, {temperature}, på weatherpin.app',
     nb: 'Jeg driftet {score} poeng {on} i {place}, {temperature}, på weatherpin.app',
-  },
-  copied: {
-    en: 'Copied',
-    fi: 'Kopioitu',
-    sv: 'Kopierat',
-    nb: 'Kopiert',
-  },
-  copyFailed: {
-    en: "Couldn't copy it",
-    fi: 'Kopiointi ei onnistunut',
-    sv: 'Det gick inte att kopiera',
-    nb: 'Kunne ikke kopiere',
   },
   game: {
     en: 'Just a game: the grip and the wind come from the weather there now.',

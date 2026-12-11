@@ -98,7 +98,7 @@ test.describe('weather maze', () => {
       /^(Time! [\d,]+ points, \d clouds cleared\. The exit is the glowing sun\.|Out! [\d,]+ points, \d clouds cleared\.)$/,
     );
     // The result in the "again" box over the view: the score big, then what to do.
-    await expect(overlay(page)).toHaveText(/^Score [\d,]+Tap to play again$/);
+    await expect(overlay(page)).toHaveText(/^Score [\d,]+Tap to play againShare result$/);
     // Again: a fresh run.
     await page.clock.runFor(800);
     await page.keyboard.press('ArrowUp');
@@ -107,7 +107,8 @@ test.describe('weather maze', () => {
   });
 
   test("a friend's link: their maze and weather, the score to beat, share", async ({ page }) => {
-    test.setTimeout(150_000);
+    // 185 s of maze time: slow in WebKit (~2.5 min on a laptop).
+    test.setTimeout(240_000);
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'share', {
         configurable: true,
@@ -142,8 +143,9 @@ test.describe('weather maze', () => {
     await expect(overlay(page)).toHaveText('Beat 9,999,999: tap to start');
     // An old day's maze: no "new maze in".
     await expect(friend).not.toContainText('New maze in');
-    const share = friend.getByRole('button', { name: 'Share result' });
-    await expect(share).toBeDisabled();
+    // Share comes with a result, in the "again" box over the view.
+    const share = overlay(page).getByRole('button', { name: 'Share result' });
+    await expect(share).toHaveCount(0);
 
     await page.keyboard.down('ArrowUp');
     await page.keyboard.down('ArrowRight');
@@ -298,8 +300,7 @@ test.describe('weather maze', () => {
       view: '.maze__canvas',
       'close button': '.maze__close',
       'slow turning': '.maze__slow',
-      'share result': '.maze__share',
-      sound: '.maze__sound',
+      sound: '#maze .fun-sound',
       cross: '.maze__cross',
       shoot: '.maze__fire',
     });
@@ -308,7 +309,6 @@ test.describe('weather maze', () => {
       'view',
       'close button',
       'slow turning',
-      'share result',
       'sound',
       // The touch controls only with a touch screen.
       ...(hasTouch ? ['cross', 'shoot'] : []),
@@ -319,7 +319,7 @@ test.describe('weather maze', () => {
     expect(view.width).toBeGreaterThanOrEqual(200);
     const slow = boxes.find((b) => b.name === 'slow turning')!;
     expect(slow.height).toBeGreaterThanOrEqual(44);
-    expect(boxes.find((b) => b.name === 'share result')!.height).toBeGreaterThanOrEqual(44);
+    expect(boxes.find((b) => b.name === 'sound')!.height).toBeGreaterThanOrEqual(44);
     if (hasTouch) {
       // Big enough for a thumb, and apart from the view and each other.
       const cross = boxes.find((b) => b.name === 'cross')!;

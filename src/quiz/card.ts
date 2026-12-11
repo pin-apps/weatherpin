@@ -6,7 +6,7 @@
 import { cardForControls } from '../card-cover';
 import { el } from '../dom';
 import { formatCoordinates } from '../format';
-import { funResult, funTile, funTiles } from '../fun';
+import { funResult, funTile, funTiles, shareResult } from '../fun';
 import { t } from '../i18n';
 import type { CoveredArea, PickedPoint } from '../map';
 import { statusLine } from '../status-line';
@@ -97,29 +97,13 @@ export class QuizCard {
     root.setProperty('--quiz-left', `${left}px`);
   }
 
-  /** "Share" (the share sheet, else copied), solid: a result's main action. */
+  /** "Share result" (the share sheet, else copied), solid: a result's main action. */
   shareButton(text: string): HTMLButtonElement {
     return button(
-      t('Share'),
-      async () => {
+      t('Share result'),
+      () => {
         const { say } = statusLine(this.dialog.querySelector<HTMLElement>('.quiz__status')!);
-        if (typeof navigator.share === 'function') {
-          try {
-            await navigator.share({ text });
-            window.dispatchEvent(new Event('weatherpin:shared'));
-            return;
-          } catch (error) {
-            // Closing the share sheet is a choice, not a failure.
-            if (error instanceof DOMException && error.name === 'AbortError') return;
-          }
-        }
-        try {
-          await navigator.clipboard.writeText(text);
-          say(t('Copied'));
-          window.dispatchEvent(new Event('weatherpin:shared'));
-        } catch {
-          say(t("Couldn't copy it: select the text to copy it."));
-        }
+        void shareResult(text, say);
       },
       'quiz__primary',
     );

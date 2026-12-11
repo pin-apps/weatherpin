@@ -170,9 +170,9 @@ test.describe('where is this weather', () => {
     expect([...boxes]).toHaveLength(5);
     await expect(game(page).locator('.quiz__places-item')).toHaveCount(5);
     await expect(game(page).locator('.quiz__streak')).toHaveText('1 🔥 day in a row');
-    await expect(game(page).getByRole('button', { name: 'Share' })).toBeFocused();
+    await expect(game(page).getByRole('button', { name: 'Share result' })).toBeFocused();
 
-    await game(page).getByRole('button', { name: 'Share' }).click();
+    await game(page).getByRole('button', { name: 'Share result' }).click();
     const shared = () => page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
     await expect.poll(async () => (await shared()).length).toBe(1);
     const origin = new URL(page.url()).origin;

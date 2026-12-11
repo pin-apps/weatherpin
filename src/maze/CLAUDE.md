@@ -40,7 +40,7 @@ still apply.
   `texts.ts` (`m()`). Nothing saved yet.
 - At the end the score shows big in the "again" box over the view ("You
   won!" when a friend's score is beaten; the fun screens' look,
-  `../fun.css`), and Share result turns solid.
+  `../fun.css`), with a solid Share result in that box (`funOverlay`).
 - "Share result" (after a run) sends a text and a `#maze=` link
   (`link.ts`: the day, the place in centidegrees, the ground, temperature,
   wind, the sky (night, fog, thunder, rain or snow) of the run, the score,

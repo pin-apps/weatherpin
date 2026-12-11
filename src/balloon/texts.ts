@@ -207,18 +207,6 @@ const TEXTS = {
   },
   shareResult: { en: 'Share result', fi: 'Jaa tulos', sv: 'Dela resultatet', nb: 'Del resultatet' },
   flyAgain: { en: 'Fly again', fi: 'Uusi lento', sv: 'Flyg igen', nb: 'Fly igjen' },
-  copied: {
-    en: 'Link copied',
-    fi: 'Linkki kopioitu',
-    sv: 'Länken kopierad',
-    nb: 'Lenken er kopiert',
-  },
-  copyFailed: {
-    en: "Couldn't copy the link.",
-    fi: 'Linkkiä ei voitu kopioida.',
-    sv: 'Kunde inte kopiera länken.',
-    nb: 'Kunne ikke kopiere lenken.',
-  },
   shareText: {
     en: '🎈 {name} flew {distance} from {from} to {to} in {duration}. Beat that:',
     fi: '🎈 {name} lensi {distance}: {from} → {to}, {duration}. Pystytkö parempaan?',
@@ -237,8 +225,6 @@ const TEXTS = {
     sv: 'Skicka en egen från {place}',
     nb: 'Send en egen fra {place}',
   },
-  soundOn: { en: 'Sound on', fi: 'Äänet päällä', sv: 'Ljud på', nb: 'Lyd på' },
-  soundOff: { en: 'Sound off', fi: 'Äänet pois', sv: 'Ljud av', nb: 'Lyd av' },
 } satisfies Record<string, Texts>;
 
 export type TextName = keyof typeof TEXTS;

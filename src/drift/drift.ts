@@ -5,7 +5,7 @@
 
 import './drift.css';
 import { el, estimateNote } from '../dom';
-import { funOverlay } from '../fun';
+import { funOverlay, funSound, onButton, shareResult } from '../fun';
 import {
   formatCoordinates,
   formatDuration,
@@ -183,13 +183,12 @@ class Game {
   private readonly context: CanvasRenderingContext2D;
   private readonly scoreValue = el('span', 'drift__score');
   private readonly lapValue = el('span', 'drift__lap');
-  private readonly soundButton = el('button', 'button drift__sound');
+  private readonly soundButton = funSound(false);
   private pops: Pop[] = [];
   private readonly timeValue = el('span', 'drift__time');
   private readonly overlay = el('p', 'drift__overlay');
   private readonly bestLine = el('p', 'drift__best');
   private readonly announce = el('p', 'drift__status');
-  private readonly shareButton = el('button', 'button drift__share', d('shareResult'));
   private readonly garageButton = el('button', 'button drift__garage', d('garageButton'));
   private readonly cleanUp = new AbortController();
   private car: Car = loadSaved().car;
@@ -215,8 +214,6 @@ class Game {
     this.canvas.width = WIDTH;
     this.canvas.height = HEIGHT;
     this.announce.setAttribute('role', 'status');
-    this.shareButton.type = 'button';
-    this.shareButton.disabled = true;
 
     const stats = el('p', 'drift__stats');
     stats.append(
@@ -229,12 +226,11 @@ class Game {
     );
     const stage = el('div', 'drift__stage');
     stage.append(this.canvas, this.overlay);
-    // The best score and the sound switch, then the actions side by side.
-    const footer = el('div', 'drift__footer');
-    footer.append(this.bestLine, this.soundButton);
+    // Share is in the "again" box over the track (funOverlay); here the
+    // garage, and on a friend's run your own race.
     const actions = el('div', 'drift__actions');
     this.garageButton.type = 'button';
-    actions.append(this.garageButton, this.shareButton);
+    actions.append(this.garageButton);
     if (challenge) {
       // A friend's run keeps their weather (fair); this is your own race,
       // in the weather there today: the place opens, then the game.
@@ -247,7 +243,9 @@ class Game {
       });
       actions.append(today);
     }
-    this.soundButton.type = 'button';
+    // In the title bar beside ×, as in every game (the last game's goes).
+    dialog.querySelector('.fun-sound')?.remove();
+    dialog.querySelector('.drift__close')!.before(this.soundButton);
     this.showSound();
 
     // The hints last: on small screens the buttons stay in view first.
@@ -256,7 +254,7 @@ class Game {
       ...(this.windText() ? [el('p', 'drift__wind', this.windText())] : []),
       stats,
       stage,
-      footer,
+      this.bestLine,
       actions,
       this.announce,
       el('p', 'drift__hint', d('hint')),
@@ -317,6 +315,8 @@ class Game {
     stage.addEventListener(
       'pointerdown',
       (event) => {
+        // Share in the "again" box is a button, not the track.
+        if (onButton(event)) return;
         event.preventDefault();
         if (this.begin()) return;
         stage.setPointerCapture?.(event.pointerId);
@@ -332,7 +332,7 @@ class Game {
       { signal },
     );
     // iPhone Safari: a held touch would select text or open a callout.
-    stage.addEventListener('touchstart', (event) => event.preventDefault(), {
+    stage.addEventListener('touchstart', (event) => onButton(event) || event.preventDefault(), {
       signal,
       passive: false,
     });
@@ -371,7 +371,6 @@ class Game {
       { signal },
     );
     window.addEventListener('resize', () => this.fitCanvas(), { signal });
-    this.shareButton.addEventListener('click', () => void this.share(), { signal });
     this.garageButton.addEventListener('click', () => this.openGarage(), { signal });
     this.soundButton.addEventListener(
       'click',
@@ -499,13 +498,7 @@ class Game {
   }
 
   private showSound() {
-    const on = loadSaved().sound === true;
-    // The icon is only a picture: the button's name says it in words.
-    const icon = el('span', 'drift__sound-icon', on ? '🔊' : '🔇');
-    icon.setAttribute('aria-hidden', 'true');
-    this.soundButton.replaceChildren(icon);
-    this.soundButton.setAttribute('aria-pressed', String(on));
-    this.soundButton.setAttribute('aria-label', d(on ? 'soundOn' : 'soundOff'));
+    funSound(loadSaved().sound === true, this.soundButton);
   }
 
   private end() {
@@ -536,11 +529,9 @@ class Game {
       number(score),
       d('tapAgain'),
       newBest && score > 0 ? d('bestPill') : undefined,
+      () => void this.share(),
     );
     this.overlay.hidden = false;
-    this.shareButton.disabled = false;
-    // A result to send: Share becomes the main button.
-    this.shareButton.classList.add('fun-primary');
   }
 
   private render() {
@@ -769,8 +760,6 @@ class Game {
     this.phase = 'ready';
     this.overlay.textContent = d('tapToStart');
     this.overlay.hidden = false;
-    this.shareButton.disabled = true;
-    this.shareButton.classList.remove('fun-primary');
     this.announce.textContent = '';
     body.replaceChildren(...this.elements);
     this.updateStats();
@@ -854,23 +843,9 @@ class Game {
       name: this.point.name,
     });
     const url = `${window.location.origin}${window.location.pathname}${link}`;
-    const message = `${text}\n${d('beatMine')}\n${url}`;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ text: message });
-        window.dispatchEvent(new Event('weatherpin:shared'));
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(message);
-      this.announce.textContent = d('copied');
-      window.dispatchEvent(new Event('weatherpin:shared'));
-    } catch {
-      this.announce.textContent = d('copyFailed');
-    }
+    await shareResult(`${text}\n${d('beatMine')}\n${url}`, (said) => {
+      this.announce.textContent = said;
+    });
   }
 }
 

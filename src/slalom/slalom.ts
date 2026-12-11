@@ -10,7 +10,7 @@
 
 import './slalom.css';
 import { el } from '../dom';
-import { funOverlay } from '../fun';
+import { funOverlay, funSound, onButton, shareResult } from '../fun';
 import {
   formatCoordinates,
   formatDuration,
@@ -191,8 +191,7 @@ class Game {
   private readonly waxResult = el('p', 'slalom__wax-result');
   private readonly bestLine = el('p', 'slalom__best');
   private readonly ghostLine = el('p', 'slalom__ghost');
-  private readonly shareButton = el('button', 'button slalom__share', l('share'));
-  private readonly soundButton = el('button', 'button slalom__sound');
+  private readonly soundButton = funSound(false);
   private fenceSoundAt = 0;
   private readonly waxButtons = new Map<Wax, HTMLButtonElement>();
   private readonly cleanUp = new AbortController();
@@ -226,9 +225,6 @@ class Game {
     const stage = el('div', 'slalom__stage');
     stage.append(this.canvas, this.overlay);
 
-    const actions = el('div', 'slalom__actions');
-    actions.append(this.shareButton, this.soundButton);
-
     const wind = this.windText();
     this.elements = [
       el('p', 'slalom__weather', this.weatherText()),
@@ -240,7 +236,6 @@ class Game {
       this.waxResult,
       this.bestLine,
       this.ghostLine,
-      actions,
       el('p', 'slalom__hint', l('hint')),
       // Under the slope: the picker above stays one short row on a small phone.
       el(
@@ -254,9 +249,9 @@ class Game {
     this.waxResult.hidden = true;
     this.showBest();
     this.showGhost();
-    this.shareButton.type = 'button';
-    this.shareButton.disabled = true;
-    this.soundButton.type = 'button';
+    // In the title bar beside ×, as in every game (the last game's goes).
+    dialog.querySelector('.fun-sound')?.remove();
+    dialog.querySelector('.slalom__close')!.before(this.soundButton);
     this.showSound();
     this.updateStats();
     this.overlay.textContent = challenge
@@ -388,7 +383,6 @@ class Game {
       { signal },
     );
     window.addEventListener('resize', () => this.fitCanvas(), { signal });
-    this.shareButton.addEventListener('click', () => void this.share(), { signal });
     this.soundButton.addEventListener(
       'click',
       () => {
@@ -418,13 +412,7 @@ class Game {
   }
 
   private showSound() {
-    const on = this.saved.sound === true;
-    // The icon is only a picture: the button's name says it in words.
-    const icon = el('span', 'slalom__sound-icon', on ? '🔊' : '🔇');
-    icon.setAttribute('aria-hidden', 'true');
-    this.soundButton.replaceChildren(icon);
-    this.soundButton.setAttribute('aria-pressed', String(on));
-    this.soundButton.setAttribute('aria-label', l(on ? 'soundOn' : 'soundOff'));
+    funSound(this.saved.sound === true, this.soundButton);
   }
 
   /** Starts, resumes or restarts a run on a tap or key; true if it did. */
@@ -437,11 +425,9 @@ class Game {
       this.scene.trail = [];
       this.announce.textContent = '';
       this.waxResult.hidden = true;
-      this.shareButton.classList.remove('fun-primary');
     }
     this.phase = 'running';
     this.overlay.hidden = true;
-    this.overlay.classList.remove('slalom__overlay--result');
     for (const button of this.waxButtons.values()) button.disabled = true;
     this.keys.clear();
     this.fingers.clear();
@@ -536,9 +522,6 @@ class Game {
       this.announce.textContent = [result, versus].filter(Boolean).join(' ');
       playFinish(newBest || beatGhost);
       this.lastRun = { time, path: this.world.path };
-      this.shareButton.disabled = false;
-      // A result to send: Share becomes the main button.
-      this.shareButton.classList.add('fun-primary');
     } else {
       this.announce.textContent = l('outOfTime');
     }
@@ -550,16 +533,8 @@ class Game {
       finished(this.world) ? seconds(time) : '–',
       l('again'),
       newBest && finished(this.world) ? l('newBest') : undefined,
+      finished(this.world) ? () => void this.share() : undefined,
     );
-    // On a phone the slope fills the screen and Share is below it: one in
-    // the result box too, where the thumb already is.
-    this.overlay.classList.toggle('slalom__overlay--result', finished(this.world));
-    if (finished(this.world)) {
-      const share = el('button', 'button fun-primary slalom__overlay-share', l('share'));
-      share.type = 'button';
-      share.addEventListener('click', () => void this.share());
-      this.overlay.append(share);
-    }
     this.overlay.hidden = false;
     this.render();
   }
@@ -660,23 +635,9 @@ class Game {
       name: this.point.name,
     });
     const url = `${window.location.origin}${window.location.pathname}${link}`;
-    const message = `${text}\n${l('beatMine')}\n${url}`;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ text: message });
-        window.dispatchEvent(new Event('weatherpin:shared'));
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(message);
-      this.announce.textContent = l('copied');
-      window.dispatchEvent(new Event('weatherpin:shared'));
-    } catch {
-      this.announce.textContent = l('copyFailed');
-    }
+    await shareResult(`${text}\n${l('beatMine')}\n${url}`, (said) => {
+      this.announce.textContent = said;
+    });
   }
 
   private updateStats() {
@@ -718,10 +679,6 @@ class Game {
       from: windFrom(this.weather.windFrom),
     });
   }
-}
-
-function onButton(event: Event): boolean {
-  return event.target instanceof Element && !!event.target.closest('button');
 }
 
 /** The keys the slalom listens to. */

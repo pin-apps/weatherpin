@@ -11,8 +11,9 @@ Notes for this folder. The root file's rules still apply.
   everyone): 18 gates, red and blue in turns, 64 px wide, 150–195 px
   apart on a 320 px slope with fences; trees by the fences between the
   gates (never in a gate's way). A missed gate +2 s; a tree takes 75 % of
-  the speed (once each); the fence turns you back down and slows you; out
-  of time at 120 s. Score: the time, lower is better.
+  the speed (once each); the fence turns you and your skis a little away
+  from it and slows you once per touch (it never holds you: fixed
+  2026-12-11); out of time at 120 s. Score: the time, lower is better.
 - **Skiing** (`world.ts`, pure, 60 steps a second): the skis point one way
   (`angle`, ±80°), the skier moves another (`heading`), which follows the
   skis as fast as the snow grips (icy 0.045 … new snow 0.13): on ice you

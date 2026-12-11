@@ -143,6 +143,28 @@ test.describe('slalom engine', () => {
     expect(fence.x).toBeLessThanOrEqual(WIDTH - FENCE);
   });
 
+  test('the fence never holds you: let go and you ski on; steer into it and you still go down', () => {
+    const course: Course = { gates: [], trees: [], start: 120, finish: 5000 };
+    const touches = (world: SlalomWorld) =>
+      world.events.filter((event) => event.type === 'fence').length;
+
+    // Hit it, then let go: away from the fence and back up to speed.
+    const free = newWorld(course, PACKED);
+    while (touches(free) === 0) step(free, { turn: 1 });
+    for (let i = 0; i < 180; i++) step(free, { turn: 0 });
+    expect(free.x).toBeLessThan(WIDTH - FENCE - 20);
+    expect(free.speed).toBeGreaterThan(1);
+
+    // Keep steering into it, with the wind pushing that way too: it bumps
+    // you off, and you still move down the slope.
+    const pressed = newWorld(course, { ...PACKED, wind: 0.3 });
+    while (touches(pressed) === 0) step(pressed, { turn: 1 });
+    const y = pressed.y;
+    for (let i = 0; i < 180; i++) step(pressed, { turn: 1 });
+    expect(pressed.speed).toBeGreaterThan(0.5);
+    expect(pressed.y - y).toBeGreaterThan(100);
+  });
+
   test('a run as a link and back: the ghost to race; odd links ignored', () => {
     const world = ski(makeCourse(DAY), PACKED);
     // A point every ⅓ s from the start.

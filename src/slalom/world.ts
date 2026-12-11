@@ -27,6 +27,8 @@ const GRAVITY = 0.04;
 const DRAG = 0.0028;
 const TURN_RATE = 0.05;
 const MAX_ANGLE = 1.4;
+/** How far (radians) the fence turns you away from it. */
+const FENCE_BOUNCE = 0.15;
 const SKID_LOSS = 0.02;
 /** The run's path keeps a point every this many steps (⅓ s): the ghost. */
 export const PATH_EVERY = 20;
@@ -155,6 +157,8 @@ export interface SlalomWorld {
   done: boolean;
   /** Trees already hit (one hit each). */
   hit: Set<number>;
+  /** Against a fence now: it slows you once per touch, not every step. */
+  atFence: boolean;
   events: SlalomEvent[];
   /** x, y every PATH_EVERY steps from the start: the run as a ghost. */
   path: number[];
@@ -175,6 +179,7 @@ export function newWorld(course: Course, conditions: Conditions): SlalomWorld {
     missed: 0,
     done: false,
     hit: new Set(),
+    atFence: false,
     events: [],
     path: [WIDTH / 2, course.start],
   };
@@ -211,13 +216,22 @@ export function step(world: SlalomWorld, input: Input): void {
   world.x += world.speed * Math.sin(world.heading) + conditions.wind;
   world.y += world.speed * Math.cos(world.heading);
 
-  if (world.x < FENCE + SKIER_RADIUS || world.x > WIDTH - FENCE - SKIER_RADIUS) {
+  const left = world.x < FENCE + SKIER_RADIUS;
+  if (left || world.x > WIDTH - FENCE - SKIER_RADIUS) {
     world.x = clamp(world.x, FENCE + SKIER_RADIUS, WIDTH - FENCE - SKIER_RADIUS);
-    // The fence turns you back down the slope and slows you.
-    world.angle *= 0.3;
-    world.heading *= 0.3;
-    world.speed *= 0.6;
-    world.events.push({ type: 'fence' });
+    // The fence turns you and your skis back down the slope, a little away
+    // from it (else they still point at it and you stick there), and slows
+    // you once per touch. Steering on into it slides you along it.
+    const away = left ? 1 : -1;
+    if (world.heading * away < FENCE_BOUNCE) world.heading = away * FENCE_BOUNCE;
+    if (world.angle * away < FENCE_BOUNCE) world.angle = away * FENCE_BOUNCE;
+    if (!world.atFence) {
+      world.speed *= 0.6;
+      world.events.push({ type: 'fence' });
+    }
+    world.atFence = true;
+  } else {
+    world.atFence = false;
   }
 
   world.course.trees.forEach((tree, i) => {

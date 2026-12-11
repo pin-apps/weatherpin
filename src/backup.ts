@@ -35,6 +35,7 @@ export const KEYS = [
   'where',
   'balloon',
   'drift',
+  'slalom',
   'advent',
 ];
 

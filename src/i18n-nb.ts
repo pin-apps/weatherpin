@@ -547,6 +547,7 @@ export const NORWEGIAN: Record<string, string> = {
   'Drift here': 'Drift her',
   'Advent calendar': 'Julekalender',
   'Weather maze': 'Værlabyrint',
+  Slalom: 'Slalåm',
   'Games…': 'Spill…',
   Games: 'Spill',
   More: 'Mer',

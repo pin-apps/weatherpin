@@ -228,7 +228,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/backup.ts` + `src/storage-more.ts` — "Move to another device" in
   Settings (loaded on the first press): "📤 Export my data" puts the app's
   own items (favourites, start place, units, language, theme, skin, layer
-  choices, folded sections, levels, squares, quiz, balloon, drift, advent; no
+  choices, folded sections, levels, squares, quiz, balloon, drift, slalom, advent; no
   caches) in `weatherpin-backup-<date>.json` (`{ app, version: 1, saved }`;
   the share sheet, else a download); "📥 Import data" reads one (≤ 2 MB,
   only known keys, each checked again when read), asks, replaces those
@@ -249,7 +249,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   clicks, after an action and on another place; opens a collapsed sheet;
   opens above ⋯ where there's no room below (a phone on its side), and
   raises the sheet to tall where neither fits (a small phone).
-  "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift, weather maze; "‹ Back"
+  "🎮 Games…" swaps its contents to the games (temperature quiz, balloon, drift, weather maze, slalom; "‹ Back"
   first), so the menu stays short enough for a phone's sheet; the excuse,
   small talk and haiku stay on the main level (decided 2026-11-28); tests
   reach the games through `placeAction`. The button reads "⋯ More" (a
@@ -269,6 +269,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   structure) apart and a tip, the next 3 days folded; the app's own rule
   of thumb from the forecast (no open data exists). Not in the weather itself (owner,
   2026-12-10): see `src/ski-wax/CLAUDE.md`
+- `src/slalom-button.ts` + `src/slalom/` — "⛷️ Slalom" (Beta) in ⋯ →
+  Games: the day's slalom course from above, in the snow and weather at
+  the place shown (no requests); pick a glide wax first (the right one
+  for the temperature glides best). Best time per kind of snow saved: see
+  `src/slalom/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`
@@ -396,7 +401,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/ski-wax/`, `src/sky-view/`, `src/snail/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/ski-wax/`, `src/sky-view/`, `src/slalom/`, `src/snail/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

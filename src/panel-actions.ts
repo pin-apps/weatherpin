@@ -1,7 +1,7 @@
 // The weather panel's ⋯ menu actions (Start here and the ⌂ mark, Share
 // this place, Share as a picture, the weather excuse, small talk and haiku,
 // Ask the frog, Ask the snail,
-// Ski wax (with snow), Drift here, Weather maze, Weather on a day, the advent
+// Ski wax (with snow), Drift here, Weather maze, Slalom, Weather on a day, the advent
 // calendar in December), set up together. Loaded right after start-up, not
 // with it (main.ts; start-up size budget): main.ts keeps the place and
 // weather shown until then and hands them over.
@@ -19,6 +19,7 @@ import { setUpPostcardButton } from './postcard-button';
 import { setUpQuipButtons } from './quip-buttons';
 import { setUpShareButton } from './share-button';
 import { setUpSkiWaxButton } from './ski-wax-button';
+import { setUpSlalomButton } from './slalom-button';
 import { setUpStartPlaceButton } from './start-place-button';
 import type { Forecast } from './weather/api';
 
@@ -49,10 +50,11 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
   const skiWax = setUpSkiWaxButton(button('.panel__ski-wax'));
   const drift = setUpDriftButton(button('.panel__drift'), status);
   const maze = setUpMazeButton(button('.panel__maze'), status);
+  const slalom = setUpSlalomButton(button('.panel__slalom'), status);
   const past = setUpPastWeatherButton(button('.panel__past'), status);
   const checkin = setUpCheckinButton(button('.panel__checkin'), status);
   // These draw from the weather, so they show only once it's there.
-  const withWeather = [checkin, postcard, quips, frog, snail, skiWax, drift, maze, past];
+  const withWeather = [checkin, postcard, quips, frog, snail, skiWax, drift, maze, slalom, past];
   setUpExplore();
 
   return {

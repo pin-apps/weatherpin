@@ -390,6 +390,7 @@ const GAMES: string[] = [
   'Launch a balloon',
   'Drift here',
   'Weather maze',
+  'Slalom',
 ];
 
 export async function placeAction(
@@ -409,6 +410,7 @@ export async function placeAction(
     | 'Launch a balloon'
     | 'Drift here'
     | 'Weather maze'
+    | 'Slalom'
     | 'Weather on a day…'
     | 'Advent calendar'
     | 'Start here',

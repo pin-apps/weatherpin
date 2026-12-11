@@ -550,6 +550,7 @@ export const FINNISH: Record<string, string> = {
   'Drift here': 'Driftaa täällä',
   'Advent calendar': 'Joulukalenteri',
   'Weather maze': 'Säälabyrintti',
+  Slalom: 'Pujottelu',
   'Games…': 'Pelit…',
   Games: 'Pelit',
   More: 'Lisää',

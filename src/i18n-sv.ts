@@ -552,6 +552,7 @@ export const SWEDISH: Record<string, string> = {
   'Drift here': 'Drifta här',
   'Advent calendar': 'Julkalender',
   'Weather maze': 'Väderlabyrint',
+  Slalom: 'Slalom',
   'Games…': 'Spel…',
   Games: 'Spel',
   More: 'Mer',

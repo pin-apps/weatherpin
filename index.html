@@ -499,6 +499,12 @@
                   <span data-i18n>Weather maze</span>
                   <span class="beta-tag" data-i18n>Beta</span>
                 </button>
+                <!-- The day's slalom course in the snow here (slalom/). -->
+                <button type="button" class="panel__menu-item panel__slalom" hidden>
+                  <span class="panel__menu-icon" aria-hidden="true">⛷️</span>
+                  <span data-i18n>Slalom</span>
+                  <span class="beta-tag" data-i18n>Beta</span>
+                </button>
               </div>
             </div>
             <button
@@ -682,14 +688,14 @@
             view), unit choices, light or dark appearance and colours, language, rain radar and
             weather symbols settings, which sections you've folded away, your quiz results (today's
             score, streak and best) and your balloon's name and best flight and your best drift
-            scores, drift car and sound choice and which advent calendar doors you've opened and its
-            sound choice are saved only in this browser, on this device. So is your weather journey:
-            points, badges, which roughly 50 km areas, countries and continents you've looked at,
-            and the last day you saw a polar night and a midnight sun. So is the weather of the last
-            three places you looked at (rounded to about 1 km), so it can be shown without a
-            connection, and for two hours the weather at the cities the weather symbols showed.
-            Export my data (Settings) copies them into a file on your device, for moving to another
-            device; nothing is sent anywhere.
+            scores, drift car and sound choice, your best slalom times and glide wax and which
+            advent calendar doors you've opened and its sound choice are saved only in this browser,
+            on this device. So is your weather journey: points, badges, which roughly 50 km areas,
+            countries and continents you've looked at, and the last day you saw a polar night and a
+            midnight sun. So is the weather of the last three places you looked at (rounded to about
+            1 km), so it can be shown without a connection, and for two hours the weather at the
+            cities the weather symbols showed. Export my data (Settings) copies them into a file on
+            your device, for moving to another device; nothing is sent anywhere.
           </li>
           <li data-i18n-html="privacy-sync">
             Sync (Settings, off unless you turn it on and confirm) keeps a copy of the same items on
@@ -901,6 +907,27 @@
           </button>
         </header>
         <div class="maze__body"></div>
+      </div>
+    </dialog>
+    <!-- The slalom (src/slalom/, loaded on demand with its CSS): a modal card
+         for the place shown. Filled by the code. -->
+    <dialog id="slalom" class="slalom" aria-labelledby="slalom-title">
+      <div class="slalom__content">
+        <header class="about__header">
+          <h2 id="slalom-title" class="about__title">
+            <span class="slalom__title-text"></span>
+            <span class="beta-tag" data-i18n>Beta</span>
+          </h2>
+          <button
+            type="button"
+            class="about__close slalom__close"
+            aria-label="Close"
+            data-i18n-attrs="aria-label"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="slalom__body"></div>
       </div>
     </dialog>
 

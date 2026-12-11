@@ -1,0 +1,158 @@
+@import '../fun.css';
+
+/* The slalom's card (slalom/slalom.ts; loaded with it): a modal card like
+   the maze's, sized so the whole slope fits on the screen, a phone held
+   sideways too. */
+.slalom {
+  width: min(30rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  /* A held finger turns: no text selection, magnifier or callout. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.slalom::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.slalom__content {
+  padding: 4px 16px 12px;
+}
+
+.slalom__body p {
+  margin: 4px 0;
+}
+
+.slalom__weather {
+  font-weight: 600;
+}
+
+.slalom__wind,
+.slalom__wax-hint,
+.slalom__hint,
+.slalom__note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.slalom__wax {
+  margin: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.slalom__wax-heading {
+  font-weight: 600;
+}
+
+.slalom__wax-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* Four in one row, even on a 320 px phone. */
+.slalom__wax-button {
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+}
+
+.slalom__wax-button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  font-weight: 700;
+}
+
+.slalom__stats {
+  font-variant-numeric: tabular-nums;
+}
+
+.slalom__time {
+  font-weight: 700;
+}
+
+.slalom__wax-result,
+.slalom__status {
+  font-weight: 600;
+}
+
+/* The slope: 320 × 400, no wider than the card and no taller than the
+   screen leaves room for (the title, weather, wax and time take ~21rem;
+   the lines below may scroll). */
+.slalom__stage {
+  position: relative;
+  width: min(100%, calc((100dvh - 24px - 21rem) * 320 / 400));
+  min-width: 180px;
+  margin: 8px auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.slalom__canvas {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 320 / 400;
+  border-radius: 8px;
+}
+
+.slalom__canvas:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.slalom__overlay {
+  position: absolute;
+  inset: auto 12px 30% 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.slalom__overlay[hidden],
+.slalom__body [hidden] {
+  display: none;
+}
+
+/* A phone held sideways: the slope on the left, the rest beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .slalom {
+    width: min(52rem, calc(100% - 24px));
+  }
+
+  .slalom__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .slalom__stage {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    width: calc((100dvh - 24px - 5rem) * 320 / 400);
+    margin: 0;
+  }
+
+  .slalom__body > :not(.slalom__stage) {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,115 @@
+/* The 1980s skin, made to look like an 80s home computer's screen (owner,
+   2026-12-11: an exact look matters more than readability here; the other
+   skins keep the contrast rules). Its colours are in src/style.css (no
+   flash at start-up); this file is added by public/theme.js and
+   src/settings.ts only while the skin is on, with its 8 × 8 pixel font
+   (Press Start 2P, SIL Open Font License: OFL.txt). Everything is scoped
+   to the skin, so it does nothing once another skin is chosen. */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('press-start-2p.woff2') format('woff2');
+  font-display: block;
+}
+
+/* 8 px letters, the screen's own size; everything in capitals; square. */
+:root[data-skin='eighties'] {
+  font-size: 50%;
+}
+
+:root[data-skin='eighties'] *,
+:root[data-skin='eighties'] *::before,
+:root[data-skin='eighties'] *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Press Start 2P', monospace !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+:root[data-skin='eighties'] body {
+  line-height: 1.5;
+  -webkit-font-smoothing: none;
+}
+
+/* The light-blue frame round the blue screen, on every window. */
+:root[data-skin='eighties']
+  :is(.panel, .search__input, .toolbar__button, .locate, .leaflet-bar, dialog) {
+  border: 4px solid #6c5eb5 !important;
+}
+
+:root[data-skin='eighties'] .panel {
+  outline: 8px solid #6c5eb5;
+}
+
+/* 16 px or more, or iOS Safari zooms the page when the box is tapped. */
+:root[data-skin='eighties'] .search__input {
+  font-size: 16px;
+  caret-color: #6c5eb5;
+}
+
+:root[data-skin='eighties'] .search__input::placeholder {
+  color: #6c5eb5;
+  font-size: 8px;
+  opacity: 1;
+}
+
+/* Sized in rem for 16 px letters: keep their usual size with 8 px ones. */
+:root[data-skin='eighties'] :is(.about, .settings, .past-weather, .favourites-editor) {
+  width: min(544px, calc(100% - 32px));
+  max-height: min(85dvh, 704px);
+}
+
+/* The graph's times and temperatures fit their places in the wide letters. */
+:root[data-skin='eighties'] :is(.hours-graph__temp, .hours-graph__hour) {
+  font-size: 8px;
+}
+
+/* Buttons: light blue on blue; chosen ones in reverse, as the screen did. */
+:root[data-skin='eighties'] .button {
+  border-width: 2px;
+}
+
+/* The map's own controls and credits. */
+:root[data-skin='eighties'] .leaflet-container {
+  background: #352879;
+}
+
+:root[data-skin='eighties'] .leaflet-bar a,
+:root[data-skin='eighties'] .leaflet-bar a:hover,
+:root[data-skin='eighties'] .leaflet-container .leaflet-control-attribution {
+  background: #352879;
+  color: #6c5eb5;
+}
+
+:root[data-skin='eighties'] .leaflet-container .leaflet-control-attribution {
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+:root[data-skin='eighties'] .leaflet-container a {
+  color: #6c5eb5;
+}
+
+/* The place picked: a blinking block cursor. */
+:root[data-skin='eighties'] .pick-marker__dot {
+  width: 16px;
+  height: 16px;
+  margin-top: 13px;
+  border: none;
+  background: #6c5eb5;
+  transform: none;
+  animation: eighties-cursor 1.07s steps(1) infinite;
+}
+
+@keyframes eighties-cursor {
+  50% {
+    background: #352879;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='eighties'] .pick-marker__dot {
+    animation: none;
+  }
+}

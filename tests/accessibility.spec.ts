@@ -445,8 +445,10 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
   });
 
   // The colour sets (Settings → Colours): each on this device's light or
-  // dark, with the weather and the air quality badges.
-  for (const skin of ['nordic', 'sauna', 'retro', 'contrast', 'nineties', 'eighties']) {
+  // dark, with the weather and the air quality badges. Not the 1980s one:
+  // it copies an old computer's screen exactly, faint light blue on blue
+  // (the owner's choice, 2026-12-11: its look over its readability).
+  for (const skin of ['nordic', 'sauna', 'retro', 'contrast', 'nineties']) {
     test(`the "${skin}" colours`, async ({ page }) => {
       await page.addInitScript((chosen) => {
         localStorage.setItem('nordic-weather:skin', JSON.stringify(chosen));

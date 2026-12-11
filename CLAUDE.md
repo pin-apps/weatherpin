@@ -209,11 +209,25 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/theme.ts` + `public/theme.js` — light or dark on
   `<html data-theme>`: the user's choice, else the device's; the colour
   set on `<html data-skin>` (none for Classic; saved as `skin`), each
-  skin's light and dark variables in `style.css` (all text 4.5:1 or more);
-  `theme.js`
+  skin's light and dark variables in `style.css` (all text 4.5:1 or more,
+  except 1980s); `theme.js`
   (a plain blocking script in `<head>`) sets it before the first paint
   so there's no white flash, `theme.ts` follows changes. Keep the two in
   step
+- The 1980s skin (`eighties`) copies an 80s home computer's screen
+  exactly (owner, 2026-12-11: its look over readability, so no contrast
+  rule and not in the accessibility skin loop): the real 16-colour
+  palette, light blue on blue in a light-blue frame, the same in light
+  and dark. Its colours are in `style.css`; its 8 px pixel font (Press
+  Start 2P, OFL, licence beside it), capitals, square corners and
+  blinking-block marker are in `public/skins/1980s/1980s.css`, added by
+  `theme.js` and `settings.ts` only while it's on (start-up budgets).
+  The map turns into a game map with it: `src/retro-map/` (loaded right
+  after start-up by `main.ts`) swaps the OSM layer for the same tiles
+  shrunk to 32 × 64 wide pixels and repainted by what each colour means
+  (sea, land, wood, roads, towns); same tiles and positions, so taps hit
+  the same place and there are no extra requests. Never ship the old
+  computer's own character font (copyright) or its trademarked names
 - `src/i18n.ts` — the language (saved choice, else the browser's), `t()`,
   `msg()`, `plural()`, translating `index.html`'s texts;
   `loadTranslations()` fetches the language's texts (a separate file per

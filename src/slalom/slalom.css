@@ -150,6 +150,29 @@
   pointer-events: none;
 }
 
+/* After a finished run the box holds Share too: low on the slope and
+   compact, so it covers neither the wax above nor the title on a small
+   or sideways phone. */
+.slalom__overlay--result {
+  inset: auto 8px 8px 8px;
+  padding: 6px 10px;
+}
+
+.slalom__overlay--result .fun-result__value {
+  font-size: 1.75rem;
+}
+
+/* Share in the result box: tappable though the box itself lets taps
+   through to the slope (they start the next run). */
+.slalom__overlay-share {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  pointer-events: auto;
+}
+
 .slalom__overlay[hidden],
 .slalom__body [hidden] {
   display: none;

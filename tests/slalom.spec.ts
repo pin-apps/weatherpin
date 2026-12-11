@@ -16,7 +16,8 @@ const card = (page: Page, name = /Slalom: Oslo/) => page.getByRole('dialog', { n
 const time = (page: Page) => page.locator('.slalom__time');
 const overlay = (page: Page) => page.locator('.slalom__overlay');
 const status = (page: Page) => page.locator('.slalom__status');
-const share = (page: Page) => page.getByRole('button', { name: 'Share this run' });
+const share = (page: Page) => page.locator('.slalom__share');
+const overlayShare = (page: Page) => overlay(page).getByRole('button', { name: 'Share this run' });
 const ghost = (page: Page) => page.locator('.slalom__ghost');
 const wax = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Glide wax' }).getByRole('button', { name });
@@ -145,7 +146,9 @@ test.describe('slalom', () => {
       /^Finished in \d+\.\d s(, through every gate!|: \d+ missed, \+\d+ s\.)$/,
     );
     // The result in the "again" box over the slope.
-    await expect(overlay(page)).toHaveText(/^Time \d+\.\d sNew best!Tap to ski again$/);
+    await expect(overlay(page)).toHaveText(
+      /^Time \d+\.\d sNew best!Tap to ski againShare this run$/,
+    );
     // +4.6 °C: the warm wax was the right one.
     await expect(page.locator('.slalom__wax-result')).toHaveText(
       'Right wax for 5 °C: Warm. Yours: Medium.',
@@ -157,7 +160,14 @@ test.describe('slalom', () => {
 
     // A result to send: Share is the main button, the link carries the run.
     await expect(share(page)).toHaveClass(/fun-primary/);
-    await share(page).click();
+    // Shared from the result box over the slope, where a phone's thumb is
+    // (the slope fills the screen; the other Share is below it).
+    await expect(overlayShare(page)).toBeInViewport({ ratio: 1 });
+    // A real tap on phones: the slope's touch handling mustn't eat it.
+    if (test.info().project.use.hasTouch) await overlayShare(page).tap();
+    else await overlayShare(page).click();
+    // Sharing doesn't start the next run.
+    await expect(overlay(page)).toBeVisible();
     const sharedData = () =>
       page.evaluate(() => (window as unknown as { shared?: ShareData }).shared);
     await expect.poll(sharedData).toBeTruthy();

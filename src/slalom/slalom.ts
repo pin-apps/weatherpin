@@ -331,6 +331,8 @@ class Game {
     stage.addEventListener(
       'pointerdown',
       (event) => {
+        // The Share button in the result box is a button, not the slope.
+        if (onButton(event)) return;
         event.preventDefault();
         if (this.begin()) return;
         stage.setPointerCapture?.(event.pointerId);
@@ -349,7 +351,7 @@ class Game {
       stage.addEventListener(type, (event) => this.fingers.delete(event.pointerId), { signal });
     }
     // iPhone Safari: a held finger would select text, zoom or open a callout.
-    stage.addEventListener('touchstart', (event) => event.preventDefault(), {
+    stage.addEventListener('touchstart', (event) => onButton(event) || event.preventDefault(), {
       signal,
       passive: false,
     });
@@ -439,6 +441,7 @@ class Game {
     }
     this.phase = 'running';
     this.overlay.hidden = true;
+    this.overlay.classList.remove('slalom__overlay--result');
     for (const button of this.waxButtons.values()) button.disabled = true;
     this.keys.clear();
     this.fingers.clear();
@@ -548,6 +551,15 @@ class Game {
       l('again'),
       newBest && finished(this.world) ? l('newBest') : undefined,
     );
+    // On a phone the slope fills the screen and Share is below it: one in
+    // the result box too, where the thumb already is.
+    this.overlay.classList.toggle('slalom__overlay--result', finished(this.world));
+    if (finished(this.world)) {
+      const share = el('button', 'button fun-primary slalom__overlay-share', l('share'));
+      share.type = 'button';
+      share.addEventListener('click', () => void this.share());
+      this.overlay.append(share);
+    }
     this.overlay.hidden = false;
     this.render();
   }
@@ -706,6 +718,10 @@ class Game {
       from: windFrom(this.weather.windFrom),
     });
   }
+}
+
+function onButton(event: Event): boolean {
+  return event.target instanceof Element && !!event.target.closest('button');
 }
 
 /** The keys the slalom listens to. */

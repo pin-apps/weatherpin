@@ -39,7 +39,9 @@ Notes for this folder. The root file's rules still apply.
   snow is your ghost ("Ghost: your best run today"); after a run, "You
   beat the ghost by …" or "… behind the ghost", compared before the new
   run may replace it.
-- **Share this run** (after a finished run; the main button then): a
+- **Share this run** (after a finished run; the main button then; also in
+  the result box over the slope: on a phone the slope fills the screen
+  and can't scroll the card, owner 2026-12-11): a
   `#slalom=` link (`link.ts`: version, day, place, snow, temperature,
   wind, sky n/f/s/r, time in tenths, the path as zigzag varints in
   base64url (x 1 px, y 2 px), the name; path cut to 420 characters, ~50 s,

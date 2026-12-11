@@ -60,3 +60,35 @@ test.describe('the 1980s game map', () => {
     expect(new URL(page.url()).hash).toBe(real);
   });
 });
+
+test.describe('the 1980s skin fits', () => {
+  test(
+    'its wide letters: no sideways scrolling, the 7 days in their columns',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"eighties"'));
+      await openApp(page);
+      await pickPoint(page);
+      await expect(page.locator('.daily__row').first()).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.fonts.check('8px "Press Start 2P"')))
+        .toBe(true);
+      const fit = await page.evaluate(() => {
+        const body = document.querySelector('.panel__body')!;
+        const clashes = [...document.querySelectorAll('.daily__row')].flatMap((row) => {
+          const cells = [...row.children]
+            .filter((cell) => !cell.classList.contains('visually-hidden'))
+            .map((cell) => cell.getBoundingClientRect());
+          return cells.slice(1).flatMap((cell, i) => {
+            const before = cells[i];
+            return cell.width && before.width && before.right > cell.left + 1
+              ? [`${row.textContent}: column ${i}`]
+              : [];
+          });
+        });
+        return { sideways: body.scrollWidth - body.clientWidth, clashes };
+      });
+      expect(fit).toEqual({ sideways: 0, clashes: [] });
+    },
+  );
+});

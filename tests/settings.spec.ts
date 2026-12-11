@@ -266,27 +266,38 @@ test.describe('Settings', () => {
       await expect(page.locator('html')).not.toHaveAttribute('data-skin', /./);
     });
 
-    test('the 1980s colours: a blue screen in a light-blue frame, monospaced', async ({ page }) => {
+    test('the 1980s colours: the blue screen, its frame, pixel letters in capitals', async ({
+      page,
+    }) => {
       await openApp(page);
+      // Its font and extras load only with it.
+      await expect(page.locator('link[href="/skins/1980s/1980s.css"]')).toHaveCount(0);
       const settings = await openSettings(page);
-      await settings.getByRole('button', { name: 'Dark' }).click();
       await settings.getByRole('button', { name: '1980s' }).click();
       await expect(page.locator('html')).toHaveAttribute('data-skin', 'eighties');
-      const look = await page.evaluate(() => {
-        const style = getComputedStyle(document.documentElement);
-        return {
-          surface: style.getPropertyValue('--color-surface').trim(),
-          frame: style.getPropertyValue('--color-border').trim(),
-          font: getComputedStyle(document.body).fontFamily,
-          heading: getComputedStyle(document.querySelector('.settings h3')!).textTransform,
-        };
+      await expect(page.locator('link[href="/skins/1980s/1980s.css"]')).toHaveCount(1);
+      const look = () =>
+        page.evaluate(() => {
+          const style = getComputedStyle(document.documentElement);
+          return {
+            surface: style.getPropertyValue('--color-surface').trim(),
+            text: style.getPropertyValue('--color-text').trim(),
+            font: getComputedStyle(document.body).fontFamily,
+            letters: getComputedStyle(document.querySelector('.settings__hint')!).textTransform,
+          };
+        });
+      await expect.poll(look).toEqual({
+        surface: '#352879',
+        text: '#6c5eb5',
+        font: expect.stringContaining('Press Start 2P'),
+        letters: 'uppercase',
       });
-      expect(look).toEqual({
-        surface: '#40318d',
-        frame: '#7869c4',
-        font: expect.stringContaining('monospace'),
-        heading: 'uppercase',
-      });
+      await expect
+        .poll(() => page.evaluate(() => document.fonts.check('8px "Press Start 2P"')))
+        .toBe(true);
+      // The same in light and dark: there was only the one screen.
+      await settings.getByRole('button', { name: 'Light' }).click();
+      expect((await look()).surface).toBe('#352879');
     });
 
     test('a damaged saved value gives the classic colours', async ({ page }) => {

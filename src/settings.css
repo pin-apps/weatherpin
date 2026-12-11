@@ -40,8 +40,8 @@
   --swatch-accent: #000080;
 }
 .settings [data-value='eighties'] {
-  --swatch-bg: #40318d;
-  --swatch-accent: #7869c4;
+  --swatch-bg: #352879;
+  --swatch-accent: #6c5eb5;
 }
 [data-theme='dark'] .settings [data-value='classic'] {
   --swatch-bg: #111a24;

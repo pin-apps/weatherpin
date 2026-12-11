@@ -26,6 +26,16 @@ import {
 } from './units';
 
 /** Sets up the dialog; returns the function that opens it. */
+/** The 1980s skin's font and look (as public/theme.js adds them at start). */
+function addEightiesStyles() {
+  const href = '/skins/1980s/1980s.css';
+  if (document.querySelector(`link[href="${href}"]`)) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  document.head.append(link);
+}
+
 export function setUpSettings(dialog: HTMLDialogElement): () => void {
   // Each message shows next to the buttons it's about (a phone wouldn't
   // show one at the bottom).
@@ -190,6 +200,7 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   buttons('skin').forEach((button) =>
     button.addEventListener('click', () => {
       setSkin(button.dataset.value as Skin);
+      if (currentSkin() === 'eighties') addEightiesStyles();
       press('skin', currentSkin());
     }),
   );

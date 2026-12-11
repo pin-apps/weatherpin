@@ -34,6 +34,13 @@
     (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   if (skin !== 'classic') document.documentElement.dataset.skin = skin;
+  // The 1980s skin's font and look, only while it's on (as src/settings.ts).
+  if (skin === 'eighties') {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/skins/1980s/1980s.css';
+    document.head.appendChild(link);
+  }
   var bar = document.querySelector('meta[name="theme-color"]');
   if (bar) bar.setAttribute('content', bars[skin][dark ? 1 : 0]);
 })();

@@ -236,6 +236,9 @@ void import('./radar/radar').then(
   () => undefined,
 );
 
+// The 1980s skin's game map (retro-map/): follows the skin from now on.
+void import('./retro-map/layer').then(({ followSkin }) => followSkin(worldMap.map));
+
 setUpLocateButton(
   document.querySelector<HTMLButtonElement>('#locate-button')!,
   document.querySelector<HTMLElement>('#locate-message')!,

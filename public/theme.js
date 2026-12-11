@@ -23,6 +23,7 @@
     retro: ['#a8430c', '#3a2a1d'],
     contrast: ['#000000', '#000000'],
     nineties: ['#000080', '#000000'],
+    eighties: ['#40318d', '#40318d'],
   };
   // Only a name from the list (not e.g. "__proto__" from damaged storage).
   if (typeof skin !== 'string' || !Object.prototype.hasOwnProperty.call(bars, skin)) {

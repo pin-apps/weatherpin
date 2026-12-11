@@ -10,8 +10,8 @@ import { onStoredChange, readStored, writeStored } from './storage';
 
 export type Theme = 'auto' | 'light' | 'dark';
 /** Colour sets (style.css), each with a light and a dark version. */
-export type Skin = 'classic' | 'nordic' | 'sauna' | 'retro' | 'contrast' | 'nineties';
-const SKINS: readonly Skin[] = ['classic', 'nordic', 'sauna', 'retro', 'contrast', 'nineties'];
+export type Skin = 'classic' | 'nordic' | 'sauna' | 'retro' | 'contrast' | 'nineties' | 'eighties';
+const SKINS: readonly Skin[] = ['classic', 'nordic', 'sauna', 'retro', 'contrast', 'nineties', 'eighties'];
 
 // Stored as nordic-weather:theme = "auto" | "light" | "dark", and
 // nordic-weather:skin = a Skin (none: classic).
@@ -26,6 +26,7 @@ const BAR_COLOURS: Record<Skin, { light: string; dark: string }> = {
   retro: { light: '#a8430c', dark: '#3a2a1d' },
   contrast: { light: '#000000', dark: '#000000' },
   nineties: { light: '#000080', dark: '#000000' },
+  eighties: { light: '#40318d', dark: '#40318d' },
 };
 
 const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');

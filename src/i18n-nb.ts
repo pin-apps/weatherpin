@@ -69,6 +69,7 @@ export const NORWEGIAN: Record<string, string> = {
   Retro: 'Retro',
   'High contrast': 'Høy kontrast',
   '1990s': '1990-tall',
+  '1980s': '1980-tall',
   'Each in light and dark.': 'Hver i lyst og mørkt.',
   'More units': 'Flere enheter',
   Automatic: 'Automatisk',

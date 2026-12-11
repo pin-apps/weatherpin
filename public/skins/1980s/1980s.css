@@ -12,11 +12,9 @@
   font-display: block;
 }
 
-/* 8 px letters, the screen's own size; everything in capitals; square. */
-:root[data-skin='eighties'] {
-  font-size: 50%;
-}
-
+/* Everything in capitals and square. The letters keep the app's 16 px
+   (each of the font's 8 × 8 pixels drawn 2 × 2: crisp, and big enough on
+   a phone; owner, 2026-12-11). */
 :root[data-skin='eighties'] *,
 :root[data-skin='eighties'] *::before,
 :root[data-skin='eighties'] *::after {
@@ -54,10 +52,12 @@
   opacity: 1;
 }
 
-/* Sized in rem for 16 px letters: keep their usual size with 8 px ones. */
-:root[data-skin='eighties'] :is(.about, .settings, .past-weather, .favourites-editor) {
-  width: min(544px, calc(100% - 32px));
-  max-height: min(85dvh, 704px);
+/* The panel's header shares its row with ☆, ⋯ and ×: the place's name and
+   its one-line summary in the small letters, or a narrow phone breaks the
+   name a few letters a line. */
+:root[data-skin='eighties'] :is(.panel__title, .panel__summary) {
+  font-size: 8px;
+  line-height: 1.5;
 }
 
 /* The graph's times and temperatures fit their places in the wide letters. */

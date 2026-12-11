@@ -88,11 +88,24 @@ test.describe('slalom', () => {
     await page.keyboard.up('ArrowLeft');
     expect(seen.weather).toBe(weatherBefore);
 
+    // Sound: off until turned on, then kept for next time.
+    const sound = page.locator('.slalom__sound');
+    await expect(sound).toHaveAccessibleName('Sound off');
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await sound.click();
+    await expect(sound).toHaveAccessibleName('Sound on');
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nordic-weather:slalom') ?? 'null'),
+    );
+    expect(saved.sound).toBe(true);
+
     // Closing stops it; opening again starts a fresh run.
     await card(page).getByRole('button', { name: 'Close' }).click();
     await expect(card(page)).toBeHidden();
     await placeAction(page, 'Slalom');
     await expect(time(page)).toHaveText('0.0 s');
+    await expect(sound).toHaveAccessibleName('Sound on');
   });
 
   test('a run to the finish: the time, the wax verdict, the best kept, shared', async ({
@@ -116,6 +129,9 @@ test.describe('slalom', () => {
     await expect(wax(page, 'Medium')).toHaveAttribute('aria-pressed', 'true');
     await expect(wax(page, 'All-round')).toHaveAttribute('aria-pressed', 'false');
 
+    // With sound on: a whole run's swish, gates, thuds and finish play without errors.
+    await page.locator('.slalom__sound').click();
+    await expect(page.locator('.slalom__sound')).toHaveAttribute('aria-pressed', 'true');
     // Nothing to share yet, and no ghost.
     await expect(share(page)).toBeDisabled();
     await expect(ghost(page)).toBeHidden();
@@ -244,6 +260,10 @@ test.describe('slalom', () => {
     expect(shareBox.height).toBeGreaterThanOrEqual(44);
     expect(shareBox.x).toBeGreaterThanOrEqual(0);
     expect(shareBox.x + shareBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    const soundBox = (await page.locator('.slalom__sound').boundingBox())!;
+    expect(soundBox.height).toBeGreaterThanOrEqual(44);
+    expect(soundBox.x).toBeGreaterThanOrEqual(shareBox.x + shareBox.width);
+    expect(soundBox.x + soundBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(offScreen(page, boxes)).toEqual([]);
     const slope = boxes.find((b) => b.name === 'slope')!;
     expect(slope.width / slope.height).toBeCloseTo(320 / 400, 1);

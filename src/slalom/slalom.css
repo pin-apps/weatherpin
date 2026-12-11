@@ -85,13 +85,27 @@
   font-weight: 600;
 }
 
-/* Sharing a run: the main button once there's a time to send. */
-.slalom__share {
-  display: block;
-  width: 100%;
-  min-height: 44px;
+/* Sharing a run (the main button once there's a time to send) and the
+   sound switch beside it. */
+.slalom__actions {
+  display: flex;
+  gap: 8px;
   margin: 8px 0;
+}
+
+.slalom__share {
+  flex: 1;
+  min-height: 44px;
   padding: 6px 10px;
+}
+
+.slalom__sound {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.2rem;
 }
 
 /* The slope: 320 × 400, no wider than the card and no taller than the

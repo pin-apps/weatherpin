@@ -50,13 +50,20 @@ Notes for this folder. The root file's rules still apply.
   clears the address. Positions, not inputs: links stay right when the
   physics are tuned.
 - Saved as `nordic-weather:slalom` (`{ version: 1, best: { snow: seconds },
-wax, ghost: { day, snow, time, path } }`: the best time per kind of
-  snow, the wax last chosen and today's best run; in About's privacy
+wax, ghost: { day, snow, time, path }, sound }`: the best time per kind of
+  snow, the wax last chosen, today's best run and the sound choice; in About's privacy
   text, Export/Import and sync).
 - Numbers are starting points: tune from the owner's iPhone feedback.
   Faster on 2026-12-11 (owner: "it could move a bit faster"): gravity
   0.03 → 0.04, drag 0.0033 → 0.0028, turning 0.04 → 0.05; the bot's runs
   went from ~37 s to ~30 s.
-- Not yet: sound.
+- **Sound** (`sound.ts`, Web Audio, no files; shares `../game-audio.ts`
+  with drift and balloon): the swish rising with speed, a scrape while
+  skidding (higher and louder on ice), a click per gate (higher each
+  gate), a low two-note for a missed one, a thud for a tree (softer for
+  the fence, at most one per 0.4 s), a fanfare at the finish for a new
+  best or a beaten ghost (else two notes). Off until 🔇/🔊 beside Share
+  turns it on (saved as `sound: true`); then it plays despite the
+  iPhone's silent switch (the player chose it); a tap or key wakes it.
 - Tests: `tests/slalom-engine.spec.ts` (the rules, a bot skier that aims
   at each gate finishes every course) and `tests/slalom.spec.ts` (the card).

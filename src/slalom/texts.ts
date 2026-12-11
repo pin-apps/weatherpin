@@ -208,6 +208,8 @@ const TEXTS = {
     sv: 'Åk mot mitt spöke på samma bana:',
     nb: 'Kjør mot spøkelset mitt i samme løype:',
   },
+  soundOn: { en: 'Sound on', fi: 'Äänet päällä', sv: 'Ljud på', nb: 'Lyd på' },
+  soundOff: { en: 'Sound off', fi: 'Äänet pois', sv: 'Ljud av', nb: 'Lyd av' },
   copied: { en: 'Copied', fi: 'Kopioitu', sv: 'Kopierat', nb: 'Kopiert' },
   copyFailed: {
     en: "Couldn't copy it",

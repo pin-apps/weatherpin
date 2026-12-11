@@ -274,7 +274,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   the place shown (no requests); pick a glide wax first (the right one
   for the temperature glides best). Best time per kind of snow saved;
   today's best run skis along as a ghost; "Share this run" sends a
-  `#slalom=` link with the run as a ghost to beat: see
+  `#slalom=` link with the run as a ghost to beat; sound when turned on: see
   `src/slalom/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
@@ -325,7 +325,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   (each feature's CSS `@import`s fun.css), never at start-up
 - `src/game-steps.ts` — what the games' pure worlds share: seeded random
   numbers (the day's course or maze) and `stepsDue` (60 steps a second)
-- `src/game-audio.ts` — what the drift and balloon sounds share (noise,
+- `src/game-audio.ts` — what the drift, balloon and slalom sounds share (noise,
   the iPhone unlock and playing despite the silent switch); loaded with a
   game
 - `src/style.css` — all styles; side panel on desktop, bottom sheet below

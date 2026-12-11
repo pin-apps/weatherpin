@@ -272,7 +272,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/slalom-button.ts` + `src/slalom/` — "⛷️ Slalom" (Beta) in ⋯ →
   Games: the day's slalom course from above, in the snow and weather at
   the place shown (no requests); pick a glide wax first (the right one
-  for the temperature glides best). Best time per kind of snow saved: see
+  for the temperature glides best). Best time per kind of snow saved;
+  today's best run skis along as a ghost; "Share this run" sends a
+  `#slalom=` link with the run as a ghost to beat: see
   `src/slalom/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose

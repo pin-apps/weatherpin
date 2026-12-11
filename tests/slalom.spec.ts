@@ -7,6 +7,7 @@
 
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { slalomHash } from '../src/slalom/link';
 import { forecastFixture } from './fixtures/forecast';
 import { expect, offScreen, placeAction, test, visibleBoxes } from './helpers';
 
@@ -15,6 +16,8 @@ const card = (page: Page, name = /Slalom: Oslo/) => page.getByRole('dialog', { n
 const time = (page: Page) => page.locator('.slalom__time');
 const overlay = (page: Page) => page.locator('.slalom__overlay');
 const status = (page: Page) => page.locator('.slalom__status');
+const share = (page: Page) => page.getByRole('button', { name: 'Share this run' });
+const ghost = (page: Page) => page.locator('.slalom__ghost');
 const wax = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Glide wax' }).getByRole('button', { name });
 
@@ -92,8 +95,19 @@ test.describe('slalom', () => {
     await expect(time(page)).toHaveText('0.0 s');
   });
 
-  test('a run to the finish: the time, the wax verdict, the best kept', async ({ page }) => {
+  test('a run to the finish: the time, the wax verdict, the best kept, shared', async ({
+    page,
+  }) => {
     test.setTimeout(120_000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: (data: ShareData) => {
+          (window as unknown as { shared?: ShareData }).shared = data;
+          return Promise.resolve();
+        },
+      });
+    });
     // The page's clock under the test's hand: a run passes in seconds.
     await page.clock.install();
     await openSlalom(page);
@@ -101,6 +115,10 @@ test.describe('slalom', () => {
     await wax(page, 'Medium').click();
     await expect(wax(page, 'Medium')).toHaveAttribute('aria-pressed', 'true');
     await expect(wax(page, 'All-round')).toHaveAttribute('aria-pressed', 'false');
+
+    // Nothing to share yet, and no ghost.
+    await expect(share(page)).toBeDisabled();
+    await expect(ghost(page)).toBeHidden();
 
     // Straight down: through some gates, past others.
     await page.locator('.slalom__canvas').focus();
@@ -118,12 +136,26 @@ test.describe('slalom', () => {
     );
     await expect(page.locator('.slalom__best')).toHaveText(/^Your best in this snow: \d+\.\d s$/);
     await expect(wax(page, 'Warm')).toBeEnabled();
+    // The run is today's ghost to beat.
+    await expect(ghost(page)).toHaveText(/^Ghost: your best run today, \d+\.\d s$/);
+
+    // A result to send: Share is the main button, the link carries the run.
+    await expect(share(page)).toHaveClass(/fun-primary/);
+    await share(page).click();
+    const sharedData = () =>
+      page.evaluate(() => (window as unknown as { shared?: ShareData }).shared);
+    await expect.poll(sharedData).toBeTruthy();
+    expect((await sharedData())!.text).toMatch(
+      /^I skied the day's slalom in \d+\.\d s in Oslo \(Machine-made snow, .?5 °C\) on weatherpin\.app\nRace my ghost on the same course:\nhttps:\/\/.+\/#slalom=1\.\d{8}\.5991,1075\.machine\.46\.57\.225\.r\.\d{3}\.[A-Za-z0-9_-]+\.Oslo$/,
+    );
 
     // Again, after a moment: a fresh run.
     await page.clock.runFor(800);
+    await page.locator('.slalom__canvas').focus();
     await page.keyboard.press(' ');
     await expect(overlay(page)).toBeHidden();
     await expect(status(page)).toHaveText('');
+    await expect(share(page)).not.toHaveClass(/fun-primary/);
 
     // Opened again later: the wax and the best are still there.
     await card(page).getByRole('button', { name: 'Close' }).click();
@@ -131,6 +163,56 @@ test.describe('slalom', () => {
     await openSlalom(page);
     await expect(wax(page, 'Medium')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.slalom__best')).toBeVisible();
+    await expect(ghost(page)).toBeVisible();
+  });
+
+  test("a friend's link: their snow and course, their ghost to beat", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.clock.install();
+    const hash = slalomHash({
+      day: '2026-11-15',
+      lat: 69.65,
+      lng: 18.96,
+      snow: 'icy',
+      temperature: -6,
+      windSpeed: 1,
+      windFrom: 270,
+      night: true,
+      fog: false,
+      falling: 'none',
+      time: 31.2,
+      path: [160, 120, 160, 160, 165, 200, 170, 240],
+      name: 'Tromsø',
+    });
+    await page.goto('/' + hash);
+    const friend = card(page, /Slalom: Tromsø/);
+    await expect(friend).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.slalom__weather')).toHaveText(
+      /^Icy slope: fast, you slide wide in the turns, .6 °C · Night/,
+    );
+    await expect(overlay(page)).toHaveText('Beat 31.2 s: tap to start');
+    await expect(ghost(page)).toHaveText('Ghost: the run to beat, 31.2 s');
+
+    await page.locator('.slalom__canvas').focus();
+    await page.keyboard.press(' ');
+    await page.clock.runFor(125_000);
+    await expect(status(page)).toHaveText(
+      /^Finished in .+ (You beat the ghost by \d+\.\d s!|\d+\.\d s behind the ghost\.)$/,
+    );
+    // Not your own ghost: a friend's course stays theirs.
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nordic-weather:slalom') ?? 'null'),
+    );
+    expect(saved.ghost).toBeUndefined();
+
+    // Closing: the link is used up.
+    await friend.getByRole('button', { name: 'Close' }).click();
+    await expect(friend).toBeHidden();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    // An odd link: nothing opens.
+    await page.goto('/#slalom=1.nonsense');
+    await page.waitForTimeout(800);
+    await expect(page.locator('#slalom')).toBeHidden();
   });
 
   test('snow on the ground: the kind of snow from the ski wax rules', async ({ page }) => {
@@ -157,6 +239,11 @@ test.describe('slalom', () => {
       'all-round wax',
       'warm wax',
     ]);
+    // Share, under the slope: may scroll into view, never off the side.
+    const shareBox = (await share(page).boundingBox())!;
+    expect(shareBox.height).toBeGreaterThanOrEqual(44);
+    expect(shareBox.x).toBeGreaterThanOrEqual(0);
+    expect(shareBox.x + shareBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(offScreen(page, boxes)).toEqual([]);
     const slope = boxes.find((b) => b.name === 'slope')!;
     expect(slope.width / slope.height).toBeCloseTo(320 / 400, 1);

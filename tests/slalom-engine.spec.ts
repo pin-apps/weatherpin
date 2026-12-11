@@ -19,6 +19,14 @@ import {
   type Course,
   type SlalomWorld,
 } from '../src/slalom/world';
+import {
+  decodePath,
+  encodePath,
+  ghostAt,
+  readSlalomHash,
+  slalomHash,
+  type SharedRun,
+} from '../src/slalom/link';
 
 const DAY = '2026-12-11';
 const PACKED: Conditions = { snow: 'noNew', temperature: -5, wax: 'medium', wind: 0 };
@@ -133,6 +141,74 @@ test.describe('slalom engine', () => {
     }
     expect(fence.events.some((event) => event.type === 'fence')).toBe(true);
     expect(fence.x).toBeLessThanOrEqual(WIDTH - FENCE);
+  });
+
+  test('a run as a link and back: the ghost to race; odd links ignored', () => {
+    const world = ski(makeCourse(DAY), PACKED);
+    // A point every ⅓ s from the start.
+    expect(world.path.length / 2).toBe(Math.floor(world.steps / 20) + 1);
+    const run: SharedRun = {
+      day: DAY,
+      lat: 69.65,
+      lng: 18.96,
+      snow: 'icy',
+      temperature: -6,
+      windSpeed: 4.2,
+      windFrom: 270,
+      night: true,
+      fog: false,
+      falling: 'snow',
+      time: runTime(world),
+      path: world.path,
+      name: 'Tromsø',
+    };
+    const hash = slalomHash(run);
+    expect(hash).toMatch(/^#slalom=1\.20261211\.6965,1896\.icy\.-60\.42\.270\.ns\.\d{3}\./);
+    // Short enough for chat apps to keep it a link.
+    expect(hash.length).toBeLessThan(600);
+    const back = readSlalomHash(hash)!;
+    expect(back).toMatchObject({
+      ...run,
+      path: expect.any(Array),
+      time: Math.round(run.time * 10) / 10,
+    });
+    // x to 1 px, y to 2 px.
+    back.path.forEach((value, i) => expect(Math.abs(value - world.path[i])).toBeLessThanOrEqual(1));
+
+    // A long run loses the end of its ghost, never the link.
+    const long = Array.from({ length: 360 }, (_, i) => [i % 2 ? 40 : 280, 120 + i * 10]).flat();
+    expect(encodePath(long, 420).length).toBeLessThanOrEqual(420);
+    expect(decodePath(encodePath(long))).toEqual(long);
+
+    // The ghost between two points, gone once its run is over.
+    const ghost = ghostAt([100, 100, 120, 140], 10)!;
+    expect(ghost.x).toBeCloseTo(110);
+    expect(ghost.y).toBeCloseTo(120);
+    expect(ghost.heading).toBeCloseTo(Math.atan2(20, 40));
+    expect(ghostAt([100, 100, 120, 140], 20)).toBeUndefined();
+
+    const path = encodePath([160, 120, 170, 160]);
+    for (const odd of [
+      '#slalom=1.nonsense',
+      `#slalom=2.20261211.6965,1896.icy.-60.42.270.n.312.${path}`,
+      `#slalom=1.2026121.6965,1896.icy.-60.42.270.n.312.${path}`,
+      `#slalom=1.20261211.9965,1896.icy.-60.42.270.n.312.${path}`,
+      `#slalom=1.20261211.6965,1896.lava.-60.42.270.n.312.${path}`,
+      `#slalom=1.20261211.6965,1896.icy.-60.42.400.n.312.${path}`,
+      `#slalom=1.20261211.6965,1896.icy.-60.42.270.x.312.${path}`,
+      `#slalom=1.20261211.6965,1896.icy.-60.42.270.sr.312.${path}`,
+      `#slalom=1.20261211.6965,1896.icy.-60.42.270.n.0.${path}`,
+      '#slalom=1.20261211.6965,1896.icy.-60.42.270.n.312.!!',
+      // Off the slope.
+      `#slalom=1.20261211.6965,1896.icy.-60.42.270.n.312.${encodePath([400, 120])}`,
+    ]) {
+      expect(readSlalomHash(odd), odd).toBeUndefined();
+    }
+    expect(readSlalomHash(`#slalom=1.20261211.6965,1896.icy.n.0.0.-.312.${path}`)).toMatchObject({
+      temperature: undefined,
+      night: false,
+      falling: 'none',
+    });
   });
 
   test('wind pushes you sideways', () => {

@@ -2,7 +2,8 @@
 // slope scrolls up as you ski down it, the skier near the top so the next
 // gates show below. Snow looks like snow in light and dark mode alike; the
 // skier wears the app's accent colour. Night leaves a headlamp's light,
-// fog a small circle; falling snow or rain drifts over it all.
+// fog a small circle; falling snow or rain drifts over it all. A ghost (a
+// friend's run, or your best today) skis along, see-through.
 
 import { FENCE, GATE_WIDTH, TREE_RADIUS, WIDTH, type SlalomWorld } from './world';
 import type { SlalomWeather } from './weather';
@@ -17,6 +18,7 @@ const GROOVE = '#e1e8f0';
 const FENCE_COLOUR = '#ef7d1a';
 const TREE = '#2f6b45';
 const TREE_DARK = '#1f4a30';
+const GHOST = '#5b6b7d';
 const POLE = { red: '#d7263d', blue: '#1f5fbf' };
 
 interface Flake {
@@ -64,6 +66,7 @@ export function drawSlalom(
   world: SlalomWorld,
   weather: SlalomWeather,
   scene: Scene,
+  ghost?: { x: number; y: number; heading: number },
 ): void {
   const top = world.y - SKIER_Y;
   const y = (worldY: number) => worldY - top;
@@ -137,6 +140,7 @@ export function drawSlalom(
 
   if (weather.fog) shade(context, world.x, SKIER_Y, 70, 'rgba(225, 231, 238, 0.96)');
   if (weather.night) headlamp(context, world, SKIER_Y);
+  if (ghost) drawGhost(context, ghost, y(ghost.y));
   // Over the dark and the fog: you always see yourself.
   drawSkier(context, world, SKIER_Y, scene.accent);
 
@@ -167,16 +171,51 @@ function drawFences(context: CanvasRenderingContext2D, top: number) {
   }
 }
 
+/** The ghost: a see-through skier, or a mark at the edge while it's out of sight. */
+function drawGhost(
+  context: CanvasRenderingContext2D,
+  ghost: { x: number; heading: number },
+  at: number,
+) {
+  context.save();
+  context.globalAlpha = 0.5;
+  if (at < -12 || at > HEIGHT + 12) {
+    // Ahead (below) or behind (above): a small arrow at that edge.
+    const edge = at > HEIGHT ? HEIGHT - 4 : 4;
+    const point = at > HEIGHT ? 1 : -1;
+    context.fillStyle = GHOST;
+    context.beginPath();
+    context.moveTo(ghost.x - 8, edge - point * 8);
+    context.lineTo(ghost.x + 8, edge - point * 8);
+    context.lineTo(ghost.x, edge);
+    context.closePath();
+    context.fill();
+  } else {
+    drawSkierShape(context, ghost.x, at, ghost.heading, GHOST);
+  }
+  context.restore();
+}
+
 function drawSkier(
   context: CanvasRenderingContext2D,
   world: SlalomWorld,
   at: number,
   accent: string,
 ) {
+  drawSkierShape(context, world.x, at, world.angle, accent);
+}
+
+function drawSkierShape(
+  context: CanvasRenderingContext2D,
+  x: number,
+  at: number,
+  angle: number,
+  accent: string,
+) {
   context.save();
-  context.translate(world.x, at);
+  context.translate(x, at);
   // Skis: along `angle` (0 = down the slope, the screen's down).
-  context.rotate(-world.angle);
+  context.rotate(-angle);
   context.strokeStyle = '#1b2633';
   context.lineWidth = 2;
   context.lineCap = 'round';

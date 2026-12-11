@@ -218,8 +218,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   exactly (owner, 2026-12-11: its look over readability, so no contrast
   rule and not in the accessibility skin loop): the real 16-colour
   palette, light blue on blue in a light-blue frame, the same in light
-  and dark. Its colours are in `style.css`; its pixel font at 16 px (8 px where space is tight: the panel header, credits, chart labels) (Press
-  Start 2P, OFL, licence beside it), capitals, square corners and
+  and dark. Its colours are in `style.css`; its pixel font (Press Start
+  2P, OFL, licence beside it; 16 px, 8 px where space is tight: the
+  panel header, credits, chart labels), capitals, square corners and
   blinking-block marker are in `public/skins/1980s/1980s.css`, added by
   `theme.js` and `settings.ts` only while it's on (start-up budgets).
   The map turns into a game map with it: `src/retro-map/` (loaded right

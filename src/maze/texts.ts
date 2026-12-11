@@ -206,12 +206,6 @@ const TEXTS = {
     sv: 'Väderlabyrint: en labyrint sedd i förstaperson, {ground}.',
     nb: 'Værlabyrint: en labyrint sett i førsteperson, {ground}.',
   },
-  shareResult: {
-    en: 'Share result',
-    fi: 'Jaa tulos',
-    sv: 'Dela resultatet',
-    nb: 'Del resultatet',
-  },
   shareText: {
     en: 'I scored {score} points in the weather maze in {place}, {temperature}, on weatherpin.app',
     fi: 'Sain {score} pistettä säälabyrintissä ({place}, {temperature}) weatherpin.appissa',
@@ -223,18 +217,6 @@ const TEXTS = {
     fi: 'Kokeile samaa labyrinttiä samassa säässä:',
     sv: 'Prova samma labyrint i samma väder:',
     nb: 'Prøv samme labyrint i samme vær:',
-  },
-  copied: {
-    en: 'Copied',
-    fi: 'Kopioitu',
-    sv: 'Kopierat',
-    nb: 'Kopiert',
-  },
-  copyFailed: {
-    en: "Couldn't copy it",
-    fi: 'Kopiointi ei onnistunut',
-    sv: 'Det gick inte att kopiera',
-    nb: 'Kunne ikke kopiere',
   },
   beat: {
     en: 'Beat {score}: tap to start',
@@ -253,12 +235,6 @@ const TEXTS = {
     fi: 'Voitettavana {score}: yritä uudelleen!',
     sv: '{score} att slå: försök igen!',
     nb: '{score} å slå: prøv igjen!',
-  },
-  sound: {
-    en: 'Sound',
-    fi: 'Äänet',
-    sv: 'Ljud',
-    nb: 'Lyd',
   },
 } satisfies Record<string, Texts>;
 

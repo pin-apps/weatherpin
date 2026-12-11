@@ -11,7 +11,7 @@ import { forecastFixture } from './fixtures/forecast';
 import { expect, offScreen, placeAction, test, visibleBoxes } from './helpers';
 
 const OSLO = '/#at=59.91,10.75&name=Oslo';
-const card = (page: Page) => page.getByRole('dialog', { name: /Drift in Oslo/ });
+const card = (page: Page) => page.getByRole('dialog', { name: /Drift: Oslo/ });
 const road = (page: Page) => page.locator('.drift__road');
 const time = (page: Page) => page.locator('.drift__time');
 const overlay = (page: Page) => page.locator('.drift__overlay');
@@ -54,7 +54,8 @@ test.describe('drift game', () => {
     await expect(page.locator('.drift__wind')).toHaveText(/^Wind .+ from SW: it pushes the car\.$/);
     await expect(overlay(page)).toHaveText('Tap to start drifting');
     await expect(time(page)).toHaveText('30 s');
-    await expect(page.locator('.drift__share')).toBeDisabled();
+    // Nothing to share yet: Share comes with a result, in the box over the track.
+    await expect(page.locator('#drift .fun-overlay__share')).toHaveCount(0);
     // The track has the focus: the arrow keys play straight away.
     await expect(page.locator('.drift__canvas')).toBeFocused();
 
@@ -86,9 +87,13 @@ test.describe('drift game', () => {
     await expect(time(page)).toHaveText('0 s');
     await expect(result(page)).toHaveText(/^Time! [\d,]+ points on a wet road, \d+ laps\./);
     // The result in the "again" box over the track: the score big, then what to do.
-    await expect(overlay(page)).toHaveText(/^Score [\d,]+(New best!)?Tap to drift again$/);
-    // Something to send now: Share is the main (solid) button.
-    await expect(page.locator('.drift__share')).toHaveClass(/fun-primary/);
+    await expect(overlay(page)).toHaveText(
+      /^Score [\d,]+(New best!)?Tap to drift againShare result$/,
+    );
+    // Something to send now: Share, solid, in that box where the thumb is.
+    const share = overlay(page).getByRole('button', { name: 'Share result' });
+    await expect(share).toHaveClass(/fun-primary/);
+    await expect(share).toBeInViewport({ ratio: 1 });
 
     // A run can end with 0 points (hits wipe drifts): then nothing is saved.
     const saved = await page.evaluate(() =>
@@ -101,7 +106,9 @@ test.describe('drift game', () => {
       await expect(result(page)).toHaveText(/^Time! 0 points/);
     }
 
-    await page.locator('.drift__share').click();
+    await share.click();
+    // Sharing doesn't start the next run.
+    await expect(overlay(page)).toBeVisible();
     const sharedData = () =>
       page.evaluate(() => (window as unknown as { shared?: ShareData }).shared);
     await expect.poll(sharedData).toBeTruthy();
@@ -152,11 +159,11 @@ test.describe('drift game', () => {
     await expect(page.locator('.drift__next')).toHaveText(
       /^New course in \d+ h \d+ min$|^New course in \d+ min$/,
     );
-    const sound = page.locator('.drift__sound');
-    await expect(sound).toHaveAccessibleName('Sound off');
+    // In the title bar beside ×, as in every game.
+    const sound = card(page).locator('header').getByRole('button', { name: 'Sound' });
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await sound.click();
-    await expect(sound).toHaveAccessibleName('Sound on');
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
     const saved = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('nordic-weather:drift') ?? 'null'),
     );
@@ -182,7 +189,7 @@ test.describe('drift game', () => {
       name: 'Tromsø',
     });
     await page.goto('/' + hash);
-    const friend = page.getByRole('dialog', { name: /Drift in Tromsø/ });
+    const friend = page.getByRole('dialog', { name: /Drift: Tromsø/ });
     await expect(friend).toBeVisible();
     await expect(road(page)).toHaveText(/^Black ice, .6 °C, grip 10 % · Night: headlights only$/);
     await expect(overlay(page)).toHaveText('Beat 3,420: tap to start');
@@ -349,13 +356,15 @@ test.describe('drift game', () => {
       'drift card': '#drift',
       track: '.drift__canvas',
       'close button': '.drift__close',
-      'share button': '.drift__share',
+      'sound button': '#drift .fun-sound',
+      'garage button': '.drift__garage',
     });
     expect(boxes.map((b) => b.name)).toEqual([
       'drift card',
       'track',
       'close button',
-      'share button',
+      'sound button',
+      'garage button',
     ]);
     expect(offScreen(page, boxes)).toEqual([]);
     const track = boxes.find((b) => b.name === 'track')!;
@@ -387,7 +396,7 @@ test.describe('drift game', () => {
       await page.getByRole('button', { name: 'Lisää toimintoja' }).click();
       await page.locator('#panel-menu').getByRole('button', { name: 'Pelit…' }).click();
       await page.locator('#panel-menu').getByRole('button', { name: 'Driftaa täällä' }).click();
-      await expect(page.locator('.drift__title-text')).toHaveText('Driftaa: Oslo');
+      await expect(page.locator('.drift__title-text')).toHaveText('Drifti: Oslo');
       await expect(road(page)).toHaveText(/^Märkä tie, .?5 °C, pito 50 %$/);
       await expect(overlay(page)).toHaveText('Napauta ja aloita driftaus');
       await page.getByRole('button', { name: '🔧 Varikko' }).click();

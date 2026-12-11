@@ -555,6 +555,8 @@ export const NORWEGIAN: Record<string, string> = {
   Back: 'Tilbake',
   Beta: 'Beta',
   Copied: 'Kopiert',
+  'Share result': 'Del resultatet',
+  Sound: 'Lyd',
   // ── Add to home screen (settings.ts) ──
   App: 'App',
   'Add to home screen': 'Legg til på startskjermen',

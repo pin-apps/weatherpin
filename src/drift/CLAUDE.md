@@ -14,7 +14,7 @@ only when working here. The root file's rules still apply.
   +2 s). Drift points collect while sliding and are banked when the drift
   ends cleanly ("Nice/Big/Huge drift"; a hit wipes them; a 2 s drift +1 s);
   cones and walls cost 2 s. At the end the score shows big in the "again" box
-  over the track (with "New best!"), and Share result turns solid. The road comes from the weather now at the place
+  over the track (with "New best!"), with a solid Share result in that box (`funOverlay`). The road comes from the weather now at the place
   shown (`surface.ts`, the forecast already loaded, no request): freezing
   rain → glare ice; snowfall → snowy; ≤ 0 °C after rain or snow in the last
   6 h (or freezing fog) → black ice; snow on the ground ≥ 1 cm → snowy;

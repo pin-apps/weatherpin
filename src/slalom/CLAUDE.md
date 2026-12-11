@@ -39,9 +39,8 @@ Notes for this folder. The root file's rules still apply.
   snow is your ghost ("Ghost: your best run today"); after a run, "You
   beat the ghost by …" or "… behind the ghost", compared before the new
   run may replace it.
-- **Share this run** (after a finished run; the main button then; also in
-  the result box over the slope: on a phone the slope fills the screen
-  and can't scroll the card, owner 2026-12-11): a
+- **Share result** (in the result box over the slope after a finished run,
+  as in every game: `../fun.ts` `funOverlay`): a
   `#slalom=` link (`link.ts`: version, day, place, snow, temperature,
   wind, sky n/f/s/r, time in tenths, the path as zigzag varints in
   base64url (x 1 px, y 2 px), the name; path cut to 420 characters, ~50 s,
@@ -64,8 +63,8 @@ wax, ghost: { day, snow, time, path }, sound }`: the best time per kind of
   skidding (higher and louder on ice), a click per gate (higher each
   gate), a low two-note for a missed one, a thud for a tree (softer for
   the fence, at most one per 0.4 s), a fanfare at the finish for a new
-  best or a beaten ghost (else two notes). Off until 🔇/🔊 beside Share
-  turns it on (saved as `sound: true`); then it plays despite the
+  best or a beaten ghost (else two notes). Off until 🔇/🔊 in the title
+  bar turns it on (saved as `sound: true`); then it plays despite the
   iPhone's silent switch (the player chose it); a tap or key wakes it.
 - Tests: `tests/slalom-engine.spec.ts` (the rules, a bot skier that aims
   at each gate finishes every course) and `tests/slalom.spec.ts` (the card).

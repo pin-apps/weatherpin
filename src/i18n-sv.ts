@@ -560,6 +560,8 @@ export const SWEDISH: Record<string, string> = {
   Back: 'Tillbaka',
   Beta: 'Beta',
   Copied: 'Kopierat',
+  'Share result': 'Dela resultatet',
+  Sound: 'Ljud',
   // ── Add to home screen (settings.ts) ──
   App: 'App',
   'Add to home screen': 'Lägg till på hemskärmen',

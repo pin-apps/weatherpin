@@ -92,24 +92,7 @@
   display: none;
 }
 
-.drift__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-}
-
 /* A small round switch, like the map's round buttons. */
-.drift__sound {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 1.2rem;
-}
-
 /* Share and "Drive here in the current weather" side by side, equal;
    long words wrap inside the button. One button fills the row. */
 .drift__actions {

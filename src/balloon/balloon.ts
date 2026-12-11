@@ -8,7 +8,7 @@ import L from 'leaflet';
 import './balloon.css';
 import { cardForControls } from '../card-cover';
 import { el } from '../dom';
-import { funResult } from '../fun';
+import { funResult, funSound, shareResult } from '../fun';
 import {
   formatCoordinates,
   formatPercent,
@@ -125,8 +125,7 @@ function setUp(newHost: BalloonHost) {
   const close = dialog.querySelector('.quiz__close')!;
   close.addEventListener('click', () => dialog.close());
   // The sound switch, beside × on every screen of the card.
-  const soundButton = el('button', 'balloon__sound');
-  soundButton.type = 'button';
+  const soundButton = funSound(false);
   close.before(soundButton);
   showSound(soundButton);
   soundButton.addEventListener('click', () => {
@@ -769,13 +768,7 @@ function publishCoveredArea() {
 // ── Card helpers ──
 
 function showSound(button: HTMLButtonElement) {
-  const on = loadSaved().sound === true;
-  // The icon is only a picture: the button's name says it in words.
-  const icon = el('span', '', on ? '🔊' : '🔇');
-  icon.setAttribute('aria-hidden', 'true');
-  button.replaceChildren(icon);
-  button.setAttribute('aria-pressed', String(on));
-  button.setAttribute('aria-label', b(on ? 'soundOn' : 'soundOff'));
+  funSound(loadSaved().sound === true, button);
 }
 
 async function wakeSound(): Promise<void> {
@@ -821,22 +814,9 @@ function stats(shared: SharedFlight, topSpeed: number): HTMLElement {
 }
 
 async function share(message: string, status: HTMLElement) {
-  if (typeof navigator.share === 'function') {
-    try {
-      await navigator.share({ text: message });
-      window.dispatchEvent(new Event('weatherpin:shared'));
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(message);
-    status.textContent = b('copied');
-    window.dispatchEvent(new Event('weatherpin:shared'));
-  } catch {
-    status.textContent = b('copyFailed');
-  }
+  await shareResult(message, (said) => {
+    status.textContent = said;
+  });
 }
 
 function linkFor(shared: SharedFlight): string {

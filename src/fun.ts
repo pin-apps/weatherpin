@@ -3,6 +3,7 @@
 // I was here), never at start-up.
 
 import { el } from './dom';
+import { t } from './i18n';
 
 /**
  * A number as a tile: "4" big over "🔥 days in a row". The tile is made
@@ -61,6 +62,7 @@ export function funOverlay(
   value: string,
   next: string,
   pill?: string,
+  share?: () => void,
 ): void {
   const score = el('span', 'fun-result__value', value);
   if (pill) score.append(el('span', 'fun-pill', pill));
@@ -69,4 +71,59 @@ export function funOverlay(
     score,
     el('span', 'fun-overlay__next', next),
   );
+  if (share) {
+    // In the box, where the thumb already is: on a phone the view fills
+    // the screen and swiping on it steers, so a button below it is out of
+    // reach (owner, 2026-12-11).
+    const button = el('button', 'button fun-primary fun-overlay__share', t('Share result'));
+    button.type = 'button';
+    button.addEventListener('click', share);
+    overlay.append(button);
+  }
+}
+
+/**
+ * A game's view takes taps to play: those on a button in it (Share in the
+ * "again" box) are the button's.
+ */
+export function onButton(event: Event): boolean {
+  return event.target instanceof Element && !!event.target.closest('button');
+}
+
+/**
+ * Sends a game's result: the share sheet where there is one, else copied.
+ * `say` shows how it went ("Copied"); closing the sheet says nothing.
+ */
+export async function shareResult(text: string, say: (message: string) => void): Promise<void> {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ text });
+      window.dispatchEvent(new Event('weatherpin:shared'));
+      return;
+    } catch (error) {
+      // Closing the share sheet is a choice, not a failure.
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    say(t('Copied'));
+    window.dispatchEvent(new Event('weatherpin:shared'));
+  } catch {
+    say(t("Couldn't copy it: select the text to copy it."));
+  }
+}
+
+/**
+ * The games' sound switch, in the title bar beside ×: 🔇/🔊 as a picture,
+ * "Sound" in words, pressed when on.
+ */
+export function funSound(on: boolean, button = el('button', 'fun-sound')): HTMLButtonElement {
+  button.type = 'button';
+  const icon = el('span', undefined, on ? '🔊' : '🔇');
+  icon.setAttribute('aria-hidden', 'true');
+  button.replaceChildren(icon);
+  button.setAttribute('aria-pressed', String(on));
+  button.setAttribute('aria-label', t('Sound'));
+  return button;
 }

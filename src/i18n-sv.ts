@@ -68,6 +68,7 @@ export const SWEDISH: Record<string, string> = {
   Retro: 'Retro',
   'High contrast': 'Hög kontrast',
   '1990s': '1990-tal',
+  '1980s': '1980-tal',
   'Each in light and dark.': 'Var och en i ljust och mörkt.',
   'More units': 'Fler enheter',
   Automatic: 'Automatiskt',

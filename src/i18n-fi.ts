@@ -70,6 +70,7 @@ export const FINNISH: Record<string, string> = {
   Retro: 'Retro',
   'High contrast': 'Suuri kontrasti',
   '1990s': '1990-luku',
+  '1980s': '1980-luku',
   'Each in light and dark.': 'Jokainen vaaleana ja tummana.',
   'More units': 'Lisää yksiköitä',
   Automatic: 'Automaattinen',

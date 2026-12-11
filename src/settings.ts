@@ -5,6 +5,7 @@
 // inside while it's open. Each choice is a row of toggle buttons (the one
 // in use pressed) and takes effect at once.
 
+import './settings.css';
 import { formatCoordinates } from './format';
 import { installPrompt, promptUsed, runsInstalled } from './install-prompt';
 import { currentLanguage, saveLanguage, t, type Language } from './i18n';

@@ -141,6 +141,32 @@
   --bevel: 0 0 0 1px #22aa44;
 }
 
+:root[data-skin='eighties'] {
+  --color-text: #1c1550;
+  --color-text-muted: #3e347f;
+  --color-bg: #b8b2f2;
+  --color-surface: #ecebff;
+  --color-border: #7869c4;
+  --color-accent: #40318d;
+  --color-error: #8a1c1c;
+  --color-marker-ring: #ffffff;
+  --color-temp: #7a2e00;
+  --shadow-panel: 0 0 0 4px #7869c4;
+  --radius: 0;
+}
+
+/* Dark: an 80s home computer's blue screen in its light-blue frame. */
+:root[data-skin='eighties'][data-theme='dark'] {
+  --color-text: #e6e2ff;
+  --color-text-muted: #c4bdff;
+  --color-bg: #2a2068;
+  --color-surface: #40318d;
+  --color-accent: #a8e8ff;
+  --color-error: #ffb4ab;
+  --color-marker-ring: #2a2068;
+  --color-temp: #ffd27a;
+}
+
 :root[data-skin='contrast'] {
   --color-text: #000000;
   --color-text-muted: #1f1f1f;
@@ -2371,69 +2397,6 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   display: none;
 }
 
-/* Each colour set's own background and accent, in a dot before its name,
-   light or dark as the app is now. */
-.settings__choices[data-setting='skin'] .settings__choice::before {
-  content: '';
-  display: inline-block;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-right: 6px;
-  border: 1px solid var(--color-text-muted);
-  border-radius: 50%;
-  vertical-align: -0.125rem;
-  background: linear-gradient(135deg, var(--swatch-bg) 50%, var(--swatch-accent) 50%);
-}
-
-.settings [data-value='classic'] {
-  --swatch-bg: #eef3f7;
-  --swatch-accent: #0b63ce;
-}
-.settings [data-value='nordic'] {
-  --swatch-bg: #e8f1f6;
-  --swatch-accent: #0e6a70;
-}
-.settings [data-value='sauna'] {
-  --swatch-bg: #f4ebe0;
-  --swatch-accent: #9a3d12;
-}
-.settings [data-value='retro'] {
-  --swatch-bg: #f3e7c9;
-  --swatch-accent: #a8430c;
-}
-.settings [data-value='contrast'] {
-  --swatch-bg: #ffffff;
-  --swatch-accent: #0033cc;
-}
-.settings [data-value='nineties'] {
-  --swatch-bg: #c0c0c0;
-  --swatch-accent: #000080;
-}
-[data-theme='dark'] .settings [data-value='classic'] {
-  --swatch-bg: #111a24;
-  --swatch-accent: #5aa2ff;
-}
-[data-theme='dark'] .settings [data-value='nordic'] {
-  --swatch-bg: #07131f;
-  --swatch-accent: #5fe0b5;
-}
-[data-theme='dark'] .settings [data-value='sauna'] {
-  --swatch-bg: #1a120c;
-  --swatch-accent: #ff9b54;
-}
-[data-theme='dark'] .settings [data-value='retro'] {
-  --swatch-bg: #2a1d14;
-  --swatch-accent: #ffa940;
-}
-[data-theme='dark'] .settings [data-value='contrast'] {
-  --swatch-bg: #000000;
-  --swatch-accent: #ffd400;
-}
-[data-theme='dark'] .settings [data-value='nineties'] {
-  --swatch-bg: #0a0a0a;
-  --swatch-accent: #ffff55;
-}
-
 .settings a {
   color: var(--color-accent);
 }
@@ -2862,6 +2825,17 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   --color-text-muted: #ffffff;
   --color-accent: #ffffff;
   color: #ffffff;
+}
+
+/* The 1980s skin: a home computer's monospaced letters, headings in
+   capitals, square corners (variables above). */
+:root[data-skin='eighties'] :is(body, .leaflet-container) {
+  font-family: ui-monospace, Menlo, Consolas, 'Courier New', monospace;
+}
+
+:root[data-skin='eighties'] :is(h1, h2, h3) {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* Leaflet's own controls in the 1990s skin: the +/- buttons as square 3D

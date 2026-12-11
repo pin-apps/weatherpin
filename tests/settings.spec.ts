@@ -266,6 +266,29 @@ test.describe('Settings', () => {
       await expect(page.locator('html')).not.toHaveAttribute('data-skin', /./);
     });
 
+    test('the 1980s colours: a blue screen in a light-blue frame, monospaced', async ({ page }) => {
+      await openApp(page);
+      const settings = await openSettings(page);
+      await settings.getByRole('button', { name: 'Dark' }).click();
+      await settings.getByRole('button', { name: '1980s' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-skin', 'eighties');
+      const look = await page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        return {
+          surface: style.getPropertyValue('--color-surface').trim(),
+          frame: style.getPropertyValue('--color-border').trim(),
+          font: getComputedStyle(document.body).fontFamily,
+          heading: getComputedStyle(document.querySelector('.settings h3')!).textTransform,
+        };
+      });
+      expect(look).toEqual({
+        surface: '#40318d',
+        frame: '#7869c4',
+        font: expect.stringContaining('monospace'),
+        heading: 'uppercase',
+      });
+    });
+
     test('a damaged saved value gives the classic colours', async ({ page }) => {
       await page.addInitScript(() => {
         localStorage.setItem('nordic-weather:skin', JSON.stringify('__proto__'));

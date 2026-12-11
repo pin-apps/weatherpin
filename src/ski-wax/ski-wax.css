@@ -46,3 +46,7 @@
   font-size: 0.875rem;
   color: var(--color-text-muted);
 }
+
+.ski-wax__tip {
+  margin: 4px 0 0;
+}

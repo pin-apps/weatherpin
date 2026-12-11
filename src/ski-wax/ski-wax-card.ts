@@ -1,18 +1,19 @@
 // "⛷️ Ski wax": a card at the top of the panel, like the frog's (one card
-// at a time: it shares the .quip class). Today's wax, classic (grip and
-// glide) and skate (glide) on rows of their own, then the next 3 days
+// at a time: it shares the .quip class). Today's temperature range and
+// kind of snow, the wax for classic (grip and glide) and skate (glide and
+// base structure) on rows of their own and a tip, then the next 3 days
 // folded and a note that it's a rule of thumb. Rules in wax.ts. Loaded on
 // demand (ski-wax-button.ts), its CSS too; no requests. Owner, 2026-12-10:
 // not in the main weather view, in the ⋯ menu.
 
 import './ski-wax.css';
 import { el, iconEl } from '../dom';
-import { formatTemperature, formatWeekday } from '../format';
+import { formatWeekday } from '../format';
 import { t } from '../i18n';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
-import { s } from './texts';
-import { waxDays, type Glide, type Grip, type WaxDay } from './wax';
+import { s, type TextName } from './texts';
+import { waxDays, type Grip, type Snow, type Structure, type WaxDay } from './wax';
 
 export function showSkiWax(title: string, forecast: Forecast): void {
   const body = document.querySelector<HTMLElement>('.panel__body');
@@ -46,29 +47,74 @@ export function showSkiWax(title: string, forecast: Forecast): void {
 
 function render([today, ...next]: WaxDay[]): HTMLElement[] {
   if (!today) return [el('p', 'ski-wax__note', s('note'))];
-  const parts: HTMLElement[] = [dayLine(today, s('today')), styles(today)];
+  const parts: HTMLElement[] = [...day(today, s('today'))];
   if (next.length > 0) {
     const more = el('details', 'ski-wax__more');
     more.append(el('summary', 'ski-wax__summary', s('nextDays')));
-    for (const day of next) more.append(dayLine(day, formatWeekday(day.date)), styles(day));
+    for (const each of next) more.append(...day(each, formatWeekday(each.date)));
     parts.push(more);
   }
   parts.push(el('p', 'ski-wax__note', s('note')));
   return parts;
 }
 
-function dayLine(day: WaxDay, name: string): HTMLElement {
-  return el(
+/** "Today · daytime −7…−3 °C · New snow", the wax, and a tip or two. */
+function day(waxDay: WaxDay, name: string): HTMLElement[] {
+  const line = el(
     'p',
     'ski-wax__day',
-    s('day', { day: name, temperature: formatTemperature(day.celsius) }),
+    s('day', {
+      day: name,
+      temperature: range(waxDay.low, waxDay.high),
+      snow: s(SNOW[waxDay.snow]),
+    }),
   );
+  const tips = [TIP[waxDay.snow], waxDay.crossesZero ? 'tipCrossesZero' : null]
+    .filter((tip): tip is TextName => tip !== null)
+    .map((tip) => el('p', 'ski-wax__tip', s(tip)));
+  return [line, styles(waxDay), ...tips];
 }
 
+const SNOW: Record<Snow, TextName> = {
+  new: 'snowNew',
+  noNew: 'snowNoNew',
+  old: 'snowOld',
+  icy: 'snowIcy',
+  wet: 'snowWet',
+  zero: 'snowZero',
+  cold: 'snowCold',
+};
+
+const TIP: Record<Snow, TextName | null> = {
+  new: 'tipNew',
+  noNew: null,
+  old: 'tipOld',
+  icy: 'tipIcy',
+  wet: 'tipWet',
+  zero: 'tipZero',
+  cold: 'tipCold',
+};
+
+const GRIP: Record<Grip, TextName> = {
+  green: 'gripGreen',
+  blue: 'gripBlue',
+  violet: 'gripViolet',
+  red: 'gripRed',
+  wetKlister: 'gripWetKlister',
+  icyKlister: 'gripIcyKlister',
+  zero: 'gripZero',
+};
+
+const STRUCTURE: Record<Structure, TextName> = {
+  fine: 'structureFine',
+  medium: 'structureMedium',
+  coarse: 'structureCoarse',
+};
+
 /** Classic and skate, a row each. */
-function styles(day: WaxDay): HTMLElement {
+function styles(waxDay: WaxDay): HTMLElement {
   const list = el('dl', 'ski-wax__styles');
-  // Grip and glide each on a line of their own: easier to read on a phone.
+  // Each wax on a line of its own: easier to read on a phone.
   const row = (label: string, ...values: string[]) => {
     const item = el('div', 'ski-wax__row');
     const value = el('dd');
@@ -76,42 +122,18 @@ function styles(day: WaxDay): HTMLElement {
     item.append(el('dt', undefined, label), value);
     list.append(item);
   };
-  row(s('classic'), gripText(day.grip), glideText(day.glide));
-  row(s('skate'), glideText(day.glide));
+  const tin = range(waxDay.low, waxDay.high);
+  const glide = s('glide', { range: tin });
+  row(s('classic'), s(GRIP[waxDay.grip], { range: tin }), glide);
+  row(s('skate'), glide, s(STRUCTURE[waxDay.structure]));
   return list;
 }
 
-function gripText(grip: Grip): string {
-  switch (grip) {
-    case 'cold':
-      return s('gripCold', { limit: degrees(-10) });
-    case 'blue':
-      return s('gripBlue', { range: range(-2, -10) });
-    case 'violet':
-      return s('gripViolet', { range: range(0, -2) });
-    case 'wet':
-      return s('gripWet', { range: range(0, 3) });
-    case 'klister':
-      return s('gripKlister');
-    case 'icy':
-      return s('gripIcy');
-  }
-}
-
-function glideText(glide: Glide): string {
-  return s(glide === 'cold' ? 'glideCold' : glide === 'medium' ? 'glideMedium' : 'glideWarm');
-}
-
-/** A tin's range in the units shown: "−2…−10 °C", "28…14 °F". */
-function range(from: number, to: number): string {
-  const [a, unit] = split(from);
-  const [b] = split(to);
-  return `${a}…${b} ${unit}`;
-}
-
-function degrees(celsius: number): string {
-  const [value, unit] = split(celsius);
-  return `${value} ${unit}`;
+/** The day's range in the units shown, cold end first: "−7…−3 °C", "−5 °C". */
+function range(low: number, high: number): string {
+  const [a, unit] = split(low);
+  const [b] = split(high);
+  return a === b ? `${a} ${unit}` : `${a}…${b} ${unit}`;
 }
 
 function split(celsius: number): [string, string] {

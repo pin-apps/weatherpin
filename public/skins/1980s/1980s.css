@@ -12,9 +12,22 @@
   font-display: block;
 }
 
-/* Everything in capitals and square. The letters keep the app's 16 px
-   (each of the font's 8 × 8 pixels drawn 2 × 2: crisp, and big enough on
-   a phone; owner, 2026-12-11). */
+/* Letters at 12 px (owner, 2026-12-11: 8 px too small, 16 px too big for
+   the panel's rows); everything in capitals and square. */
+:root[data-skin='eighties'] {
+  font-size: 75%;
+}
+
+/* Whole words; one too long for any line breaks rather than push the
+   panel sideways. */
+:root[data-skin='eighties'] .panel {
+  overflow-wrap: break-word;
+}
+
+:root[data-skin='eighties'] .panel__body {
+  overflow-x: hidden;
+}
+
 :root[data-skin='eighties'] *,
 :root[data-skin='eighties'] *::before,
 :root[data-skin='eighties'] *::after {
@@ -60,6 +73,23 @@
   line-height: 1.5;
 }
 
+/* Pollutant amounts keep their own letters: in capitals µg/m³ would read
+   "MG/M³", a thousand times more. */
+:root[data-skin='eighties'] .air-quality dd {
+  text-transform: none;
+}
+
+/* The 7 days share one set of narrow columns: the small letters, and the
+   icon's column at its usual 28 px (in rem it shrinks with the 12 px base). */
+:root[data-skin='eighties'] .daily {
+  grid-template-columns: minmax(36px, auto) 28px minmax(0, 1fr) auto auto auto 12px;
+}
+
+:root[data-skin='eighties'] .daily__row > :not(.daily__icon),
+:root[data-skin='eighties'] .daily__row :is(.daily__precip, .daily__snow, .uv) {
+  font-size: 8px;
+}
+
 /* The graph's times and temperatures fit their places in the wide letters. */
 :root[data-skin='eighties'] :is(.hours-graph__temp, .hours-graph__hour) {
   font-size: 8px;
@@ -68,6 +98,30 @@
 /* Buttons: light blue on blue; chosen ones in reverse, as the screen did. */
 :root[data-skin='eighties'] .button {
   border-width: 2px;
+}
+
+/* Pointed at, the ⋯ menu open, a suggestion picked: reverse letters, as
+   the screen showed a selection (the app's own colours for these are light
+   blue like the text). */
+:root[data-skin='eighties'] :is(.panel__more[aria-expanded='true'], [aria-selected='true']) {
+  background: #6c5eb5 !important;
+  color: #352879 !important;
+}
+
+@media (hover: hover) {
+  :root[data-skin='eighties'] :is(button:not(.panel__handle), a, [role='option']):hover {
+    background: #6c5eb5 !important;
+    color: #352879 !important;
+  }
+}
+
+:root[data-skin='eighties'] a:not(.button) {
+  color: #6c5eb5;
+}
+
+/* Choice rows (a game's glide waxes…) wrap: the wide letters need room. */
+:root[data-skin='eighties'] .slalom__wax-row {
+  flex-wrap: wrap;
 }
 
 /* The map's own controls and credits. */

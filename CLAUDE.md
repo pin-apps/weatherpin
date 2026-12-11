@@ -219,8 +219,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   rule and not in the accessibility skin loop): the real 16-colour
   palette, light blue on blue in a light-blue frame, the same in light
   and dark. Its colours are in `style.css`; its pixel font (Press Start
-  2P, OFL, licence beside it; 16 px, 8 px where space is tight: the
-  panel header, credits, chart labels), capitals, square corners and
+  2P, OFL, licence beside it; 12 px, 8 px where space is tight: the
+  panel header, the 7 days, credits, chart labels; whole words wrap,
+  never sideways scrolling: `tests/retro-map.spec.ts`), capitals, square corners and
   blinking-block marker are in `public/skins/1980s/1980s.css`, added by
   `theme.js` and `settings.ts` only while it's on (start-up budgets).
   The map turns into a game map with it: `src/retro-map/` (loaded right

@@ -23,11 +23,13 @@ export const MAX_SECONDS = 120;
 export const TREE_RADIUS = 9;
 export const SKIER_RADIUS = 6;
 
-const GRAVITY = 0.03;
-const DRAG = 0.0033;
-const TURN_RATE = 0.04;
+const GRAVITY = 0.04;
+const DRAG = 0.0028;
+const TURN_RATE = 0.05;
 const MAX_ANGLE = 1.4;
 const SKID_LOSS = 0.02;
+/** The run's path keeps a point every this many steps (⅓ s): the ghost. */
+export const PATH_EVERY = 20;
 /** Wind, m/s, as a sideways push in pixels a step. */
 const WIND_PUSH = 0.008;
 
@@ -154,6 +156,8 @@ export interface SlalomWorld {
   /** Trees already hit (one hit each). */
   hit: Set<number>;
   events: SlalomEvent[];
+  /** x, y every PATH_EVERY steps from the start: the run as a ghost. */
+  path: number[];
 }
 
 export function newWorld(course: Course, conditions: Conditions): SlalomWorld {
@@ -172,6 +176,7 @@ export function newWorld(course: Course, conditions: Conditions): SlalomWorld {
     done: false,
     hit: new Set(),
     events: [],
+    path: [WIDTH / 2, course.start],
   };
 }
 
@@ -234,6 +239,8 @@ export function step(world: SlalomWorld, input: Input): void {
     }
     world.next++;
   }
+
+  if (world.steps % PATH_EVERY === 0) world.path.push(Math.round(world.x), Math.round(world.y));
 
   if (world.y >= world.course.finish) {
     world.done = true;

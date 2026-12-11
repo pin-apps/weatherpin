@@ -194,6 +194,57 @@ const TEXTS = {
     sv: 'Bara ett spel: snön och vallan följer ungefär vädret där.',
     nb: 'Bare et spill: snøen og voksen følger omtrent været der.',
   },
+  // Sharing a run, and racing a ghost.
+  share: { en: 'Share this run', fi: 'Jaa tämä lasku', sv: 'Dela åket', nb: 'Del kjøringen' },
+  shareText: {
+    en: "I skied the day's slalom in {time} in {place} ({snow}, {temperature}) on weatherpin.app",
+    fi: 'Laskin päivän pujottelun ajassa {time} ({place}, {snow}, {temperature}) weatherpin.appissa',
+    sv: 'Jag åkte dagens slalom på {time} i {place} ({snow}, {temperature}) på weatherpin.app',
+    nb: 'Jeg kjørte dagens slalåm på {time} i {place} ({snow}, {temperature}) på weatherpin.app',
+  },
+  beatMine: {
+    en: 'Race my ghost on the same course:',
+    fi: 'Laske haamuani vastaan samalla radalla:',
+    sv: 'Åk mot mitt spöke på samma bana:',
+    nb: 'Kjør mot spøkelset mitt i samme løype:',
+  },
+  copied: { en: 'Copied', fi: 'Kopioitu', sv: 'Kopierat', nb: 'Kopiert' },
+  copyFailed: {
+    en: "Couldn't copy it",
+    fi: 'Kopiointi ei onnistunut',
+    sv: 'Det gick inte att kopiera',
+    nb: 'Kunne ikke kopiere',
+  },
+  beat: {
+    en: 'Beat {time}: tap to start',
+    fi: 'Voita {time}: napauta ja aloita',
+    sv: 'Slå {time}: tryck för att börja',
+    nb: 'Slå {time}: trykk for å begynne',
+  },
+  ghostFriend: {
+    en: 'Ghost: the run to beat, {time}',
+    fi: 'Haamu: voitettava lasku, {time}',
+    sv: 'Spöke: åket att slå, {time}',
+    nb: 'Spøkelse: kjøringen du skal slå, {time}',
+  },
+  ghostYours: {
+    en: 'Ghost: your best run today, {time}',
+    fi: 'Haamu: paras laskusi tänään, {time}',
+    sv: 'Spöke: ditt bästa åk i dag, {time}',
+    nb: 'Spøkelse: din beste kjøring i dag, {time}',
+  },
+  beatBy: {
+    en: 'You beat the ghost by {time}!',
+    fi: 'Voitit haamun: {time} nopeampi!',
+    sv: 'Du slog spöket med {time}!',
+    nb: 'Du slo spøkelset med {time}!',
+  },
+  behindBy: {
+    en: '{time} behind the ghost.',
+    fi: '{time} hitaampi kuin haamu.',
+    sv: '{time} efter spöket.',
+    nb: '{time} bak spøkelset.',
+  },
 } satisfies Record<string, Texts>;
 
 export type TextName = keyof typeof TEXTS;

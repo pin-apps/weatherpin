@@ -33,11 +33,30 @@ Notes for this folder. The root file's rules still apply.
 - Controls: touch, hold the left or right half of the slope; keys: arrows
   or A/D; Space, Enter or ↓ starts. A tap or key starts, resumes or
   restarts (not within 0.7 s of the end).
+- **Ghosts** (2026-12-11, owner): the world keeps the path (x, y every
+  20 steps, ⅓ s); a see-through skier follows it (an arrow at the edge
+  while out of sight). Your best finished run on today's course in this
+  snow is your ghost ("Ghost: your best run today"); after a run, "You
+  beat the ghost by …" or "… behind the ghost", compared before the new
+  run may replace it.
+- **Share this run** (after a finished run; the main button then): a
+  `#slalom=` link (`link.ts`: version, day, place, snow, temperature,
+  wind, sky n/f/s/r, time in tenths, the path as zigzag varints in
+  base64url (x 1 px, y 2 px), the name; path cut to 420 characters, ~50 s,
+  so chat apps keep it a link; odd links ignored). Opening one
+  (`slalom-button.ts`, loaded right after start-up; `main.ts` skips the
+  start place for it) gives that day's course in the run's own weather,
+  "Beat 31.2 s"; a friend's run never becomes your own ghost; closing
+  clears the address. Positions, not inputs: links stay right when the
+  physics are tuned.
 - Saved as `nordic-weather:slalom` (`{ version: 1, best: { snow: seconds },
-wax }`: the best time per kind of snow and the wax last chosen; in
-  About's privacy text, Export/Import and sync).
+wax, ghost: { day, snow, time, path } }`: the best time per kind of
+  snow, the wax last chosen and today's best run; in About's privacy
+  text, Export/Import and sync).
 - Numbers are starting points: tune from the owner's iPhone feedback.
-- Not yet (step 2): sound, and sharing a run as a `#slalom=` link with a
-  ghost to beat (as drift's).
+  Faster on 2026-12-11 (owner: "it could move a bit faster"): gravity
+  0.03 → 0.04, drag 0.0033 → 0.0028, turning 0.04 → 0.05; the bot's runs
+  went from ~37 s to ~30 s.
+- Not yet: sound.
 - Tests: `tests/slalom-engine.spec.ts` (the rules, a bot skier that aims
   at each gate finishes every course) and `tests/slalom.spec.ts` (the card).

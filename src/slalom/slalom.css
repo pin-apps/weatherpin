@@ -85,6 +85,15 @@
   font-weight: 600;
 }
 
+/* Sharing a run: the main button once there's a time to send. */
+.slalom__share {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 6px 10px;
+}
+
 /* The slope: 320 × 400, no wider than the card and no taller than the
    screen leaves room for (the title, weather, wax and time take ~21rem;
    the lines below may scroll). */

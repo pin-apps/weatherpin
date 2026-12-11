@@ -3,8 +3,10 @@
 // above, in the weather now at the place shown (the forecast already
 // loaded: no request of its own). Pick a glide wax first: the right one
 // for the temperature glides best, as on the ski wax card. Through every
-// gate, as fast as you can; a missed gate costs 2 s. Loaded on demand with
-// its CSS; the card is the #slalom dialog in index.html (modal).
+// gate, as fast as you can; a missed gate costs 2 s. A ghost skis along:
+// your best run today, or a friend's from a #slalom= link (link.ts), in
+// the snow and weather they had. Loaded on demand with its CSS; the card
+// is the #slalom dialog in index.html (modal).
 
 import './slalom.css';
 import { el } from '../dom';
@@ -22,6 +24,15 @@ import { readStored, writeStored } from '../storage';
 import { currentUnits } from '../units';
 import type { Forecast } from '../weather/api';
 import { HEIGHT, WIDTH, drawSlalom, makeScene, moveScene, type Scene } from './draw';
+import {
+  decodePath,
+  encodePath,
+  ghostAt,
+  isSlalomLink,
+  readSlalomHash,
+  slalomHash,
+  type SharedRun,
+} from './link';
 import { SNOW_TEXT, WAX_TEXT, l } from './texts';
 import { slalomWeatherFor, type SlalomWeather } from './weather';
 import {
@@ -29,6 +40,7 @@ import {
   MISSED_SECONDS,
   SNOW,
   finished,
+  windAcross,
   makeCourse,
   newWorld,
   rightWax,
@@ -54,6 +66,23 @@ interface Saved {
   best: Partial<Record<SlalomSnow, number>>;
   /** The glide wax last chosen. */
   wax?: Wax;
+  /** The best run on a day's course in one snow: the ghost to beat. */
+  ghost?: SavedGhost;
+}
+
+interface SavedGhost {
+  day: string;
+  snow: SlalomSnow;
+  time: number;
+  /** link.ts `encodePath`. */
+  path: string;
+}
+
+/** A ghost to ski with: its path and time. */
+interface Ghost {
+  path: number[];
+  time: number;
+  friend: boolean;
 }
 
 const dialog = document.querySelector<HTMLDialogElement>('#slalom')!;
@@ -65,13 +94,47 @@ let game: Game | undefined;
 dialog.addEventListener('close', () => {
   game?.stop();
   game = undefined;
+  // A friend's link is used up: the address goes back to plain.
+  if (isSlalomLink(window.location.hash)) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 });
 
 /** Opens the slalom for the place shown and its weather now. */
 export function openSlalom(point: PickedPoint, forecast: Forecast | undefined): void {
+  show(point, slalomWeatherFor(forecast), courseDay());
+}
+
+/**
+ * A friend's run from a #slalom= link: that day's course in the snow and
+ * weather they had, their run as the ghost to beat. False for an odd link.
+ */
+export function openSlalomLink(hash: string): boolean {
+  const run = readSlalomHash(hash);
+  if (!run) return false;
+  const point: PickedPoint = {
+    lat: run.lat,
+    lng: run.lng,
+    ...(run.name ? { name: run.name } : {}),
+  };
+  const weather: SlalomWeather = {
+    snow: run.snow,
+    temperature: run.temperature,
+    windSpeed: run.windSpeed,
+    windFrom: run.windFrom,
+    wind: windAcross(run.windSpeed, run.windFrom),
+    night: run.night,
+    fog: run.fog,
+    falling: run.falling,
+  };
+  show(point, weather, run.day, run);
+  return true;
+}
+
+function show(point: PickedPoint, weather: SlalomWeather, day: string, challenge?: SharedRun) {
   game?.stop();
   title.textContent = l('title', { place: point.name ?? formatCoordinates(point.lat, point.lng) });
-  game = new Game(slalomWeatherFor(forecast));
+  game = new Game(point, weather, day, challenge);
   body.replaceChildren(...game.elements);
   if (!dialog.open) dialog.showModal();
   game.start();
@@ -97,7 +160,9 @@ class Game {
   private overAt = 0;
   private scene: Scene;
   private saved = loadSaved();
-  private readonly day = courseDay();
+  private ghost: Ghost | undefined;
+  /** The last finished run, to share. */
+  private lastRun: { time: number; path: number[] } | undefined;
   private readonly keys = new Set<'left' | 'right'>();
   /** Fingers on the slope: which half each holds. */
   private readonly fingers = new Map<number, 'left' | 'right'>();
@@ -110,10 +175,20 @@ class Game {
   private readonly announce = el('p', 'slalom__status');
   private readonly waxResult = el('p', 'slalom__wax-result');
   private readonly bestLine = el('p', 'slalom__best');
+  private readonly ghostLine = el('p', 'slalom__ghost');
+  private readonly shareButton = el('button', 'button slalom__share', l('share'));
   private readonly waxButtons = new Map<Wax, HTMLButtonElement>();
   private readonly cleanUp = new AbortController();
 
-  constructor(private readonly weather: SlalomWeather) {
+  constructor(
+    private readonly point: PickedPoint,
+    private readonly weather: SlalomWeather,
+    private readonly day: string,
+    challenge?: SharedRun,
+  ) {
+    this.ghost = challenge
+      ? { path: challenge.path, time: challenge.time, friend: true }
+      : this.ownGhost();
     this.world = this.newRun();
     this.context = this.canvas.getContext('2d')!;
     this.canvas.width = WIDTH;
@@ -144,6 +219,8 @@ class Game {
       this.announce,
       this.waxResult,
       this.bestLine,
+      this.ghostLine,
+      this.shareButton,
       el('p', 'slalom__hint', l('hint')),
       // Under the slope: the picker above stays one short row on a small phone.
       el(
@@ -156,8 +233,13 @@ class Game {
     ];
     this.waxResult.hidden = true;
     this.showBest();
+    this.showGhost();
+    this.shareButton.type = 'button';
+    this.shareButton.disabled = true;
     this.updateStats();
-    this.overlay.textContent = l('tapToStart');
+    this.overlay.textContent = challenge
+      ? l('beat', { time: seconds(challenge.time) })
+      : l('tapToStart');
     this.listen();
   }
 
@@ -279,6 +361,7 @@ class Game {
       { signal },
     );
     window.addEventListener('resize', () => this.fitCanvas(), { signal });
+    this.shareButton.addEventListener('click', () => void this.share(), { signal });
   }
 
   /** −1 left, 1 right, 0 both or neither. */
@@ -296,6 +379,7 @@ class Game {
       this.scene.trail = [];
       this.announce.textContent = '';
       this.waxResult.hidden = true;
+      this.shareButton.classList.remove('fun-primary');
     }
     this.phase = 'running';
     this.overlay.hidden = true;
@@ -358,11 +442,12 @@ class Game {
     if (finished(this.world)) {
       const best = this.saved.best[snow];
       newBest = best === undefined || time < best;
-      if (newBest) {
-        this.saved.best[snow] = Math.round(time * 10) / 10;
-        save(this.saved);
-      }
-      this.announce.textContent =
+      if (newBest) this.saved.best[snow] = Math.round(time * 10) / 10;
+      // Compared with the ghost it raced, before it may become the ghost.
+      const versus = this.versusGhost(time);
+      this.keepAsGhost(time);
+      save(this.saved);
+      const result =
         this.world.missed === 0
           ? l('clean', { time: seconds(time) })
           : l('withMissed', {
@@ -370,6 +455,11 @@ class Game {
               missed: this.world.missed,
               penalty: this.world.missed * MISSED_SECONDS,
             });
+      this.announce.textContent = [result, versus].filter(Boolean).join(' ');
+      this.lastRun = { time, path: this.world.path };
+      this.shareButton.disabled = false;
+      // A result to send: Share becomes the main button.
+      this.shareButton.classList.add('fun-primary');
     } else {
       this.announce.textContent = l('outOfTime');
     }
@@ -406,8 +496,99 @@ class Game {
     this.bestLine.hidden = best === undefined;
   }
 
+  /** Against the ghost this run raced: ahead or behind, by how much. */
+  private versusGhost(time: number): string {
+    const ghost = this.ghost;
+    if (!ghost) return '';
+    const gap = seconds(Math.abs(ghost.time - time));
+    return time < ghost.time ? l('beatBy', { time: gap }) : l('behindBy', { time: gap });
+  }
+
+  /** Today's best run in this snow becomes your ghost (not on a friend's course). */
+  private keepAsGhost(time: number) {
+    if (this.ghost?.friend || this.day !== courseDay()) return;
+    const kept = this.saved.ghost;
+    const same = kept?.day === this.day && kept.snow === this.weather.snow;
+    if (same && kept.time <= time) return;
+    const rounded = Math.round(time * 10) / 10;
+    this.saved.ghost = {
+      day: this.day,
+      snow: this.weather.snow,
+      time: rounded,
+      path: encodePath(this.world.path),
+    };
+    this.ghost = { path: [...this.world.path], time: rounded, friend: false };
+    this.showGhost();
+  }
+
+  /** Your best run on this course in this snow, if you've skied it today. */
+  private ownGhost(): Ghost | undefined {
+    const kept = this.saved.ghost;
+    if (!kept || kept.day !== this.day || kept.snow !== this.weather.snow) return undefined;
+    const path = decodePath(kept.path);
+    return path ? { path, time: kept.time, friend: false } : undefined;
+  }
+
+  private showGhost() {
+    const ghost = this.ghost;
+    this.ghostLine.hidden = !ghost;
+    if (ghost) {
+      this.ghostLine.textContent = l(ghost.friend ? 'ghostFriend' : 'ghostYours', {
+        time: seconds(ghost.time),
+      });
+    }
+  }
+
   private render() {
-    drawSlalom(this.context, this.world, this.weather, this.scene);
+    const ghost =
+      this.ghost && this.phase !== 'ready' ? ghostAt(this.ghost.path, this.world.steps) : undefined;
+    drawSlalom(this.context, this.world, this.weather, this.scene, ghost);
+  }
+
+  private async share() {
+    const run = this.lastRun;
+    if (!run) return;
+    const { temperature } = this.weather;
+    const place = this.point.name ?? formatCoordinates(this.point.lat, this.point.lng);
+    const text = l('shareText', {
+      time: seconds(run.time),
+      place,
+      snow: l(SNOW_TEXT[this.weather.snow]).split(':')[0],
+      temperature: temperature === undefined ? '–' : formatTemperature(temperature),
+    });
+    const link = slalomHash({
+      day: this.day,
+      lat: this.point.lat,
+      lng: this.point.lng,
+      snow: this.weather.snow,
+      temperature,
+      windSpeed: this.weather.windSpeed,
+      windFrom: this.weather.windFrom,
+      night: this.weather.night,
+      fog: this.weather.fog,
+      falling: this.weather.falling,
+      time: run.time,
+      path: run.path,
+      name: this.point.name,
+    });
+    const url = `${window.location.origin}${window.location.pathname}${link}`;
+    const message = `${text}\n${l('beatMine')}\n${url}`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: message });
+        window.dispatchEvent(new Event('weatherpin:shared'));
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(message);
+      this.announce.textContent = l('copied');
+      window.dispatchEvent(new Event('weatherpin:shared'));
+    } catch {
+      this.announce.textContent = l('copyFailed');
+    }
   }
 
   private updateStats() {
@@ -493,7 +674,19 @@ function loadSaved(): Saved {
     stored && typeof stored === 'object' && WAXES.includes(stored.wax as Wax)
       ? (stored.wax as Wax)
       : undefined;
-  return { version: 1, best, ...(wax ? { wax } : {}) };
+  const ghost = readGhost(stored?.ghost);
+  return { version: 1, best, ...(wax ? { wax } : {}), ...(ghost ? { ghost } : {}) };
+}
+
+/** The saved ghost, checked (an import or another device could send anything). */
+function readGhost(value: unknown): SavedGhost | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const { day, snow, time, path } = value as Record<string, unknown>;
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
+  if (typeof snow !== 'string' || !(snow in SNOW)) return undefined;
+  if (typeof time !== 'number' || !Number.isFinite(time) || time <= 0) return undefined;
+  if (typeof path !== 'string' || !decodePath(path)) return undefined;
+  return { day, snow: snow as SlalomSnow, time, path };
 }
 
 function save(saved: Saved) {

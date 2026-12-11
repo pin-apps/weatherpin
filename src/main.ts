@@ -791,10 +791,10 @@ const startPlace =
   linkedPlace ??
   (quizOpen ||
   balloonLink(window.location.hash) ||
-  // A friend's drift or maze run, the advent calendar: opened by their
-  // buttons' code (drift-button.ts, maze-button.ts, advent-button.ts),
-  // loaded right after start-up.
-  /^#(drift=|maze=|advent$|where$)/.test(window.location.hash)
+  // A friend's drift, maze or slalom run, the advent calendar: opened by
+  // their buttons' code (drift-button.ts, maze-button.ts, slalom-button.ts,
+  // advent-button.ts), loaded right after start-up.
+  /^#(drift=|maze=|slalom=|advent$|where$)/.test(window.location.hash)
     ? undefined
     : loadStartPlace());
 // Quick view: at #homescreen, or opening with no address of its own when

@@ -264,9 +264,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   there's more below (`.panel__content--more`)
 - `src/ski-wax-button.ts` + `src/ski-wax/` — "⛷️ Ski wax" in the ⋯ menu
   (after the snail) and More to explore, only with ≥ 5 cm of snow: a card
-  with today's wax, classic (grip + glide) and skate (glide) apart, the
-  next 3 days folded; the app's own rule of thumb from the daytime
-  temperature (no open data exists). Not in the weather itself (owner,
+  with today's temperature range and kind of snow (new, old, icy, wet,
+  zero, very cold), the wax for classic (grip + glide) and skate (glide +
+  structure) apart and a tip, the next 3 days folded; the app's own rule
+  of thumb from the forecast (no open data exists). Not in the weather itself (owner,
   2026-12-10): see `src/ski-wax/CLAUDE.md`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose

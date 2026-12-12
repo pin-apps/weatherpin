@@ -93,6 +93,9 @@ test.describe('balloon', () => {
     await expect(card(page).locator('.balloon__below')).toHaveText('Below: overcast, 2 °C');
     await expect(page.locator('.balloon-marker--blue')).toBeVisible();
     await expect(page.locator('path.balloon-path--blue')).toHaveCount(1);
+    // The usual skins keep the smooth balloon (the pixel one is the 1980s skin's).
+    await expect(page.locator('.balloon-marker__envelope')).toHaveCount(1);
+    await expect(page.locator('.pixel-balloon')).toHaveCount(0);
 
     // The map follows: well into day 3 (thousands of km east), the balloon
     // is still on screen.
@@ -209,6 +212,46 @@ test.describe('balloon', () => {
     await expect(card(page)).toContainText('Landed gently');
     expect(await sounds()).toEqual([3, 2, 0.6, 1.5, 0.3]);
   });
+
+  test(
+    'the 1980s skin: a pixel sprite, a trail of square dots, a blinking block where it landed',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"eighties"'));
+      await openLaunch(page);
+      await launch(page, 'High');
+      const sprite = page.locator('.balloon-marker--red svg.pixel-balloon');
+      await expect(sprite).toBeVisible();
+      await expect(sprite).toHaveAttribute('shape-rendering', 'crispEdges');
+      await expect(sprite).toHaveAttribute('width', '48');
+      await expect(sprite).toHaveAttribute('height', '42');
+      // The old palette, with a black outline.
+      await expect(sprite.locator('.pixel-balloon__fill').first()).toHaveCSS(
+        'fill',
+        'rgb(104, 55, 43)',
+      );
+      await expect(sprite.locator('.pixel-balloon__line').first()).toHaveCSS(
+        'fill',
+        'rgb(0, 0, 0)',
+      );
+      // Hard pixels: no edge drawn round them (the trail's colour once
+      // painted the whole sprite in one colour).
+      await expect(sprite.locator('.pixel-balloon__fill').first()).toHaveCSS('stroke', 'none');
+      // No smooth balloon, and the trail is square dots edged in black.
+      await expect(page.locator('.balloon-marker__envelope')).toHaveCount(0);
+      const trail = page.locator('path.balloon-path--red');
+      await expect(trail).toHaveAttribute('stroke-dasharray', '4 4');
+      await expect(trail).toHaveAttribute('stroke-linecap', 'butt');
+      await expect(trail).toHaveCSS('stroke', 'rgb(154, 103, 89)');
+
+      await card(page).getByRole('button', { name: 'Skip to the end' }).click();
+      await expect(card(page)).toContainText('Your balloon flew');
+      const landing = page.locator('.balloon-landing');
+      await expect(landing).toBeVisible();
+      await expect(landing).toHaveCSS('animation-name', 'eighties-cursor');
+      await expect(landing).toHaveCSS('border-radius', '0px');
+    },
+  );
 
   test('without motion: straight to where it landed', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

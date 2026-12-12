@@ -266,3 +266,91 @@
 .balloon:focus {
   outline: none;
 }
+
+/* The 1980s skin (pixel-balloon.ts): a sprite in the old 16 colours with a
+   black outline, bobbing a pixel; a trail of square dots; a blinking block
+   where it came down. */
+:root[data-skin='eighties'] .balloon__colour--red,
+:root[data-skin='eighties'] .balloon-marker--red,
+:root[data-skin='eighties'] .balloon-path--red {
+  --balloon-colour: #68372b;
+  --balloon-light: #9a6759;
+  --balloon-trail: #9a6759;
+}
+
+:root[data-skin='eighties'] .balloon__colour--blue,
+:root[data-skin='eighties'] .balloon-marker--blue,
+:root[data-skin='eighties'] .balloon-path--blue {
+  /* Light blue: the screen's own blue would vanish on the sea. */
+  --balloon-colour: #6c5eb5;
+  --balloon-light: #70a4b2;
+  --balloon-trail: #70a4b2;
+}
+
+:root[data-skin='eighties'] .balloon__colour--yellow,
+:root[data-skin='eighties'] .balloon-marker--yellow,
+:root[data-skin='eighties'] .balloon-path--yellow {
+  --balloon-colour: #b8c76f;
+  --balloon-light: #ffffff;
+  --balloon-trail: #b8c76f;
+}
+
+:root[data-skin='eighties'] .balloon__colour--green,
+:root[data-skin='eighties'] .balloon-marker--green,
+:root[data-skin='eighties'] .balloon-path--green {
+  --balloon-colour: #588d43;
+  --balloon-light: #9ad284;
+  --balloon-trail: #9ad284;
+}
+
+:root[data-skin='eighties'] .balloon-path {
+  stroke: var(--balloon-trail);
+  stroke-opacity: 1;
+  shape-rendering: crispEdges;
+}
+
+.pixel-balloon {
+  display: block;
+  stroke: none;
+  animation: pixel-balloon-bob 0.8s steps(1) infinite;
+}
+
+@keyframes pixel-balloon-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.pixel-balloon__line {
+  fill: #000000;
+}
+
+.pixel-balloon__fill {
+  fill: var(--balloon-colour);
+}
+
+.pixel-balloon__light {
+  fill: var(--balloon-light);
+}
+
+.pixel-balloon__rope {
+  fill: #444444;
+}
+
+.pixel-balloon__basket {
+  fill: #6f4f25;
+}
+
+:root[data-skin='eighties'] .balloon-landing {
+  border: none;
+  border-radius: 0;
+  background: #6c5eb5;
+  animation: eighties-cursor 1.07s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-balloon,
+  :root[data-skin='eighties'] .balloon-landing {
+    animation: none;
+  }
+}

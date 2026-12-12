@@ -38,6 +38,7 @@ export function setUpLevelChip(button: HTMLButtonElement, shownWeather: ShownWea
     const level = LEVELS[index];
     const next = LEVELS[index + 1] as (typeof LEVELS)[number] | undefined;
     emoji.textContent = level.emoji;
+    emoji.dataset.icon = level.emoji;
     const progress = progressToNext(totals);
     // Through the style property, which the CSP allows (unlike style="").
     button.style.setProperty('--level-progress', String(progress));

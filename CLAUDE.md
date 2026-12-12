@@ -129,7 +129,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   (`og:`/`twitter:`, picture `public/og-image.png`), canonical address and
   a schema.org description for search engines (data only, not run)
 - `public/` — `_headers` (below), `robots.txt` and `sitemap.xml` (real
-  files), `.well-known/security.txt` (RFC 9116: report security problems
+  files; the sitemap is made by `scripts/make-guides.mjs`), `.well-known/security.txt` (RFC 9116: report security problems
   to security@weatherpin.app, the owner's forwarding address; **renew
   `Expires` before 2027-11-22**), `404.html` + `404.css` (status 404 for any other address: the
   app routes only by `#hash`; no scripts, no inline styles),
@@ -159,6 +159,16 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/place-link.ts` — the address follows the place shown
   (`#at=60.17,24.94&name=Helsinki`, rounded to ~1 km); reading a place
   from a link
+- `scripts/make-guides.mjs` + `scripts/guides/` — the guide pages: plain
+  pages about a feature for search engines and links (`/ski-wax/`,
+  `/fi/voitelu/`…, English and Finnish, each naming the other), the
+  feature, how it works, its data and limits, questions, a picture
+  (`public/guide/*.jpg`, made by `tests/guide-pictures.spec.ts` on
+  request) and a button into the app (`feature-link.ts`). No app code
+  (`public/guide.css`). Writes `public/<path>/index.html` and
+  `sitemap.xml`: edit `scripts/guides/`, run the script; a test fails if
+  they're out of date (`tests/guides.spec.ts`). Keep a page's facts in
+  step with its feature; no personal details
 - `src/feature-link.ts` — addresses that open a feature, for the guide
   pages' buttons: `#ski-wax` and `#past-weather` open that card for the
   start place (or, with none, after the first tap: a hint over the map

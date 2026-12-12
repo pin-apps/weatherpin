@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Made by scripts/make-guides.mjs from scripts/guides/: edit it there. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather on any date since 1940 – the weather on your birthday · Weatherpin</title>
+    <meta name="description" content="What was the weather on the day you were born, married or moved? Any day since 1 January 1940, anywhere in the world: highs and lows, rain, snow, wind and sunshine, and how it compares with today. Free." />
+    <link rel="canonical" href="https://weatherpin.app/weather-on-a-date/" />
+    <link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-on-a-date/" />
+    <link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saa-tiettyna-paivana/" />
+    <link rel="alternate" hreflang="x-default" href="https://weatherpin.app/weather-on-a-date/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Weatherpin" />
+    <meta property="og:url" content="https://weatherpin.app/weather-on-a-date/" />
+    <meta property="og:title" content="What was the weather on that day?" />
+    <meta property="og:description" content="What was the weather on the day you were born, married or moved? Any day since 1 January 1940, anywhere in the world: highs and lows, rain, snow, wind and sunshine, and how it compares with today. Free." />
+    <meta property="og:image" content="https://weatherpin.app/guide/weather-on-a-date.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b63ce" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/guide.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="/"><img src="/favicon.svg" alt="" width="28" height="28" />Weatherpin – weather map</a>
+      <a class="language" href="/fi/saa-tiettyna-paivana/" hreflang="fi" lang="fi">Suomeksi</a>
+    </header>
+    <main>
+      <h1>What was the weather on that day?</h1>
+      <p class="intro">Pick a place and a date – your birthday, a wedding, a storm you remember – and Weatherpin shows that day’s weather there: the high and low, rain and snow, wind and sunshine, and how it compares with today. Any day from 1 January 1940 to about a week ago, anywhere in the world.</p>
+      <p class="open"><a class="button" href="/#past-weather">🎂 Open Weather on a day</a></p>
+      <p class="hint">Opens for your start place, or tap a place on the map first.</p>
+      <figure>
+        <img src="/guide/weather-on-a-date.jpg" alt="The Weather on a day dialog: buttons for 1, 10 and 50 years ago, a date, and that day’s weather with a line comparing it with today." width="764" height="1204" />
+        <figcaption>An example: the weather in Oslo 50 years ago.</figcaption>
+      </figure>
+      <section>
+        <h2>What you see</h2>
+        <ul>
+          <li>The day’s weather, its high and low temperature, rain, snowfall, the strongest wind and the hours of sunshine.</li>
+          <li>“Today: …, 11° warmer”: the same place today, side by side.</li>
+          <li>On snowy days, how the snow felt (wet and heavy, good for packing, or dry) and the snow on the ground.</li>
+          <li>One tap for 1, 10 or 50 years ago, or any date you choose.</li>
+          <li>“📸 Share as a picture”: a postcard of that day, “Greetings from 1976”.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Where the data comes from</h2>
+        <p>The weather of past days comes from <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo’s Historical Weather API</a> (CC BY 4.0), which serves ERA5 from the Copernicus Climate Change Service. ERA5 is a <em>reanalysis</em>: a weather model run again over the past with all the observations of the time, on a grid of about 25 km. So it’s the weather of the area, not one weather station’s reading: in mountains, on coasts and in cities a thermometer on the spot may have shown something else.</p>
+      </section>
+      <section>
+        <h2>Questions</h2>
+        <h3>How far back does it go?</h3>
+        <p>To 1 January 1940, everywhere in the world.</p>
+        <h3>Why not yesterday?</h3>
+        <p>The archive is finished about five days after each day, so the latest day you can pick is about a week ago. For the coming days, the app shows the forecast.</p>
+        <h3>Is anything saved?</h3>
+        <p>No. The dates you look at stay in your browser for that visit only.</p>
+      </section>
+    </main>
+    <footer>
+      <p>Free, no ads, no account. Works in any browser; add it to the home screen like an app.</p>
+      <h2>More guides</h2>
+      <ul>
+        <li><a href="/ski-wax/">Ski wax for today’s weather</a></li>
+      </ul>
+      <p><a href="/#about">About Weatherpin, sources and privacy</a></p>
+    </footer>
+  </body>
+</html>

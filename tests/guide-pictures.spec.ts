@@ -58,3 +58,11 @@ test('weather on a date', async ({ page }) => {
   await expect(dialog.locator('.past-weather__result')).toContainText('Today');
   await save(dialog, 'weather-on-a-date');
 });
+
+test('weather games', async ({ page }) => {
+  await page.goto('/#quiz');
+  const quiz = page.getByRole('dialog', { name: 'Temperature quiz' });
+  await quiz.getByRole('button', { name: "Play today's quiz" }).click();
+  await expect(quiz.getByRole('slider', { name: 'Your guess' })).toBeVisible();
+  await save(quiz, 'weather-games');
+});

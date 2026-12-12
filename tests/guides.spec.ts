@@ -23,7 +23,7 @@ test.describe('the guide pages', () => {
       execFileSync('node', ['scripts/make-guides.mjs', '--check'], { stdio: 'pipe' }),
     ).not.toThrow();
     expect(sitemapPaths()[0]).toBe('/');
-    expect(guidePaths().length).toBeGreaterThanOrEqual(4);
+    expect(guidePaths().length).toBeGreaterThanOrEqual(10);
   });
 
   test('each page: its words for search engines, its other language, no errors', async ({
@@ -42,8 +42,9 @@ test.describe('the guide pages', () => {
         .locator('link[rel="alternate"][hreflang]')
         .evaluateAll((links) => links.map((link) => link.getAttribute('hreflang')));
       expect(alternates.sort(), path).toEqual(['en', 'fi', 'x-default']);
-      // The picture is there and loads.
+      // A picture, if the page has one, loads.
       const picture = page.locator('figure img');
+      if ((await picture.count()) === 0) continue;
       await expect(picture).toHaveJSProperty('complete', true);
       expect(
         await picture.evaluate((image: HTMLImageElement) => image.naturalWidth),

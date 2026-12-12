@@ -26,4 +26,34 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-on-a-date/" />
     <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saa-tiettyna-paivana/" />
   </url>
+  <url>
+    <loc>https://weatherpin.app/rain-radar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/rain-radar/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/sadetutka/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/sadetutka/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/rain-radar/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/sadetutka/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/northern-lights/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/northern-lights/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/revontulet/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/revontulet/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/northern-lights/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/revontulet/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/weather-games/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-games/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saapelit/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/saapelit/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-games/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saapelit/" />
+  </url>
 </urlset>

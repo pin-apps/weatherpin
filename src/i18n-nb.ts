@@ -575,4 +575,11 @@ export const NORWEGIAN: Record<string, string> = {
   'Estimate from published tests, not your car.': 'Anslag fra publiserte tester, ikke din bil.',
   'Temperature quiz': 'Temperaturquiz',
   'Where is this weather?': 'Hvor er dette været?',
+  // ── Lenker til funksjoner (feature-link.ts) ──
+  'Tap a place with snow on the map for its ski wax.':
+    'Trykk på et sted med snø på kartet for skismøringen der.',
+  'Tap a place on the map for its weather on any day.':
+    'Trykk på et sted på kartet for været der hvilken som helst dag.',
+  'No snow to ski on here now. Try a place with snow.':
+    'Ingen snø å gå på ski på her nå. Prøv et sted med snø.',
 };

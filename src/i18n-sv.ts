@@ -582,4 +582,11 @@ export const SWEDISH: Record<string, string> = {
     'Uppskattning från publicerade tester, inte din bil.',
   'Temperature quiz': 'Temperaturquiz',
   'Where is this weather?': 'Var är det här vädret?',
+  // ── Länkar till funktioner (feature-link.ts) ──
+  'Tap a place with snow on the map for its ski wax.':
+    'Tryck på en plats med snö på kartan för dess skidvalla.',
+  'Tap a place on the map for its weather on any day.':
+    'Tryck på en plats på kartan för dess väder vilken dag som helst.',
+  'No snow to ski on here now. Try a place with snow.':
+    'Ingen snö att åka på här nu. Prova en plats med snö.',
 };

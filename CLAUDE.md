@@ -224,6 +224,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   never sideways scrolling: `tests/retro-map.spec.ts`), capitals, square corners and
   blinking-block marker are in `public/skins/1980s/1980s.css`, added by
   `theme.js` and `settings.ts` only while it's on (start-up budgets).
+  The weather symbols and level badges turn into 16 × 16 pixel pictures
+  (`icons.css` beside it, made by `scripts/make-eighties-icons.mjs` from
+  the drawings in it: run it after changing one; matched by `data-icon`,
+  which `iconEl()` and the level chip set; a test fails if a weather or
+  level emoji has no picture); the balloon too (`src/balloon/CLAUDE.md`).
   The map turns into a game map with it: `src/retro-map/` (loaded right
   after start-up by `main.ts`) swaps the OSM layer for the same tiles
   shrunk to 32 × 64 wide pixels and repainted by what each colour means

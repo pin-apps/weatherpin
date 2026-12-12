@@ -1,5 +1,7 @@
 // The 1980s skin's game map (src/retro-map/): OSM's tiles repainted in the
-// old palette while the skin is on; the same places under a tap.
+// old palette while the skin is on; the same places under a tap. Also the
+// skin's fit and its pixel icons (scripts/make-eighties-icons.mjs).
+import { readFileSync } from 'node:fs';
 import { expect, test, openApp, openSettings, pickPoint, waitForMapStill } from './helpers';
 import { PALETTE, retroColour } from '../src/retro-map/paint';
 
@@ -108,6 +110,49 @@ test.describe('the 1980s skin fits', () => {
         return { sideways: body.scrollWidth - body.clientWidth, clashes };
       });
       expect(fit).toEqual({ sideways: 0, clashes: [] });
+    },
+  );
+});
+
+test.describe('the 1980s pixel icons', () => {
+  test('a pixel picture for every weather symbol and level badge', () => {
+    // scripts/make-eighties-icons.mjs makes icons.css; no emoji left out.
+    const css = readFileSync('public/skins/1980s/icons.css', 'utf8');
+    const drawn = new Set([...css.matchAll(/data-icon='([^']+)'/g)].map((match) => match[1]));
+    const wmo = readFileSync('src/weather/wmo.ts', 'utf8');
+    const symbols = [...wmo.matchAll(/(?:dayIcon|nightIcon|icon): '([^']+)'/g)].map((m) => m[1]);
+    expect(symbols.length).toBeGreaterThan(10);
+    const levels = readFileSync('src/journey/levels.ts', 'utf8');
+    const badges = [...levels.matchAll(/emoji: '([^']+)'/g)].map((m) => m[1]);
+    expect(badges).toHaveLength(10);
+    for (const emoji of [...symbols, ...badges]) {
+      expect(drawn, emoji).toContain(emoji);
+    }
+  });
+
+  test(
+    'the weather and the level button in pixels, the usual emoji elsewhere',
+    { tag: '@layout' },
+    async ({ page }) => {
+      const usual = page.locator('.current__icon');
+      await openApp(page);
+      await pickPoint(page);
+      await expect(usual).toHaveAttribute('data-icon', /.+/);
+      await expect(usual).toHaveCSS('background-image', 'none');
+
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"eighties"'));
+      await page.reload();
+      for (const icon of [
+        page.locator('.current__icon'),
+        page.locator('.daily__icon').first(),
+        page.locator('.level-chip__emoji'),
+      ]) {
+        await expect(icon).toHaveCSS('background-image', /^url\("data:image\/svg\+xml,/);
+        // The emoji itself unseen, keeping its place.
+        await expect(icon).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+        const box = (await icon.boundingBox())!;
+        expect(box.width).toBeGreaterThan(8);
+      }
     },
   );
 });

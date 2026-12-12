@@ -14,6 +14,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export function iconEl(icon: string, className: string): HTMLSpanElement {
   const span = el('span', className, icon);
   span.setAttribute('aria-hidden', 'true');
+  // The 1980s skin swaps known emoji for pixel pictures by this.
+  span.dataset.icon = icon;
   return span;
 }
 

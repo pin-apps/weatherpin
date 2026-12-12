@@ -1,8 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The one page: places are in the address's #part, which search engines
-     don't treat as separate pages. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Made by scripts/make-guides.mjs. The app is one page (places are in
+     the address's #part, which search engines don't treat as pages); then
+     the guide pages, each with its other languages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://weatherpin.app/</loc>
+  </url>
+  <url>
+    <loc>https://weatherpin.app/ski-wax/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/ski-wax/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/voitelu/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/voitelu/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/ski-wax/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/voitelu/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/weather-on-a-date/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-on-a-date/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saa-tiettyna-paivana/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/saa-tiettyna-paivana/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-on-a-date/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saa-tiettyna-paivana/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/rain-radar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/rain-radar/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/sadetutka/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/sadetutka/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/rain-radar/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/sadetutka/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/northern-lights/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/northern-lights/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/revontulet/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/revontulet/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/northern-lights/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/revontulet/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/weather-games/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-games/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saapelit/" />
+  </url>
+  <url>
+    <loc>https://weatherpin.app/fi/saapelit/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weatherpin.app/weather-games/" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://weatherpin.app/fi/saapelit/" />
   </url>
 </urlset>

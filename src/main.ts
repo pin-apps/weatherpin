@@ -238,6 +238,8 @@ void import('./radar/radar').then(
 
 // The 1980s skin's game map (retro-map/): follows the skin from now on.
 void import('./retro-map/layer').then(({ followSkin }) => followSkin(worldMap.map));
+// …and its pixel emoji (eighties-emoji.ts).
+void import('./eighties-emoji').then(({ followSkin }) => followSkin());
 
 setUpLocateButton(
   document.querySelector<HTMLButtonElement>('#locate-button')!,

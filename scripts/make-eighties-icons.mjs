@@ -1,11 +1,15 @@
-// The 1980s skin's pixel icons: the weather symbols and the level badges
-// drawn as 16 × 16 pixels in the old 16-colour palette, written to
+// The 1980s skin's pixel icons: every emoji the app shows, drawn as
+// 16 × 16 pixels in the old 16-colour palette, written to
 // public/skins/1980s/icons.css (imported by 1980s.css, so loaded only while
-// the skin is on). Each icon replaces an emoji the app shows through
-// `iconEl()` (src/dom.ts) or the level chip, matched by its `data-icon`.
+// the skin is on). The weather symbols and level badges are here, the rest
+// in eighties-icons-more.mjs. Each picture replaces an emoji, matched by
+// `data-icon`: set by `iconEl()` (src/dom.ts) and the level chip, and on
+// every other emoji in the page by src/eighties-emoji.ts.
 // Run `node scripts/make-eighties-icons.mjs` after changing a drawing.
 
 import { writeFileSync } from 'node:fs';
+import { MORE_ICONS } from './eighties-icons-more.mjs';
+import { SIZE, blank, put, recolour } from './eighties-pixels.mjs';
 
 // The palette (as src/retro-map/paint.ts), one letter each.
 const COLOURS = {
@@ -21,25 +25,11 @@ const COLOURS = {
   L: '#9ad284', // light green
   b: '#6c5eb5', // light blue
   l: '#959595', // light grey
+  r: '#68372b', // red
+  B: '#352879', // blue
+  n: '#433900', // brown
+  d: '#444444', // dark grey
 };
-
-const SIZE = 16;
-const blank = () => Array.from({ length: SIZE }, () => '.'.repeat(SIZE));
-
-/** Lays `layer` (rows of letters, '.' see-through) on `grid` at x, y. */
-function put(grid, layer, x = 0, y = 0) {
-  return grid.map((row, r) => {
-    const line = layer[r - y];
-    if (line === undefined) return row;
-    return [...row]
-      .map((cell, col) => ((line[col - x] ?? '.') !== '.' ? line[col - x] : cell))
-      .join('');
-  });
-}
-
-/** Swaps letters: a white cloud made grey. */
-const recolour = (layer, swaps) =>
-  layer.map((row) => [...row].map((cell) => swaps[cell] ?? cell).join(''));
 
 const SUN = [
   '.......yy.......',
@@ -362,24 +352,34 @@ function svg(name, grid) {
 const dataUrl = (text) =>
   `data:image/svg+xml,${text.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}`;
 
+const EVERY_ICON = { ...ICONS, ...MORE_ICONS };
+
+/** An emoji written with and without its "show as emoji" selector (FE0F). */
+const spellings = (emoji) => {
+  const bare = emoji.replace(/\uFE0F/g, '');
+  return [...new Set([emoji, bare, [...bare].length === 1 ? bare + '\uFE0F' : bare])];
+};
 const selector = (emoji) => `:root[data-skin='eighties'] [data-icon='${emoji}']`;
-const all = Object.values(ICONS).flatMap((icon) => icon.emoji);
+const selectors = (icon) => icon.emoji.flatMap(spellings).map(selector);
+const all = Object.values(EVERY_ICON).flatMap(selectors);
+const duplicate = all.find((one, i) => all.indexOf(one) !== i);
+if (duplicate) throw new Error(`drawn twice: ${duplicate}`);
 
 const css = [
   '/* Made by scripts/make-eighties-icons.mjs: edit the drawings there. */',
   '',
-  `${all.map(selector).join(',\n')} {`,
+  `${all.join(',\n')} {`,
   '  /* The emoji stays for its size, unseen; the pixel picture shows instead. */',
   '  color: transparent !important;',
   '  background: center / contain no-repeat;',
   '  image-rendering: pixelated;',
   '}',
-  ...Object.entries(ICONS).map(
+  ...Object.entries(EVERY_ICON).map(
     ([name, icon]) =>
-      `\n/* ${name} */\n${icon.emoji.map(selector).join(',\n')} {\n  background-image: url("${dataUrl(svg(name, icon.grid))}");\n}`,
+      `\n/* ${name} */\n${selectors(icon).join(',\n')} {\n  background-image: url("${dataUrl(svg(name, icon.grid))}");\n}`,
   ),
   '',
 ].join('\n');
 
 writeFileSync(new URL('../public/skins/1980s/icons.css', import.meta.url), css);
-console.log(`${Object.keys(ICONS).length} icons → public/skins/1980s/icons.css`);
+console.log(`${Object.keys(EVERY_ICON).length} icons → public/skins/1980s/icons.css`);

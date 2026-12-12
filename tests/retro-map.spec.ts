@@ -1,9 +1,10 @@
 // The 1980s skin's game map (src/retro-map/): OSM's tiles repainted in the
 // old palette while the skin is on; the same places under a tap. Also the
 // skin's fit and its pixel icons (scripts/make-eighties-icons.mjs).
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, openApp, openSettings, pickPoint, waitForMapStill } from './helpers';
 import { PALETTE, retroColour } from '../src/retro-map/paint';
+import { emojiIn } from '../src/eighties-emoji';
 
 const hex = (colour: string) => {
   const value = Number.parseInt(colour.slice(1), 16);
@@ -115,19 +116,19 @@ test.describe('the 1980s skin fits', () => {
 });
 
 test.describe('the 1980s pixel icons', () => {
-  test('a pixel picture for every weather symbol and level badge', () => {
+  test('a pixel picture for every emoji in the app', () => {
     // scripts/make-eighties-icons.mjs makes icons.css; no emoji left out.
     const css = readFileSync('public/skins/1980s/icons.css', 'utf8');
     const drawn = new Set([...css.matchAll(/data-icon='([^']+)'/g)].map((match) => match[1]));
-    const wmo = readFileSync('src/weather/wmo.ts', 'utf8');
-    const symbols = [...wmo.matchAll(/(?:dayIcon|nightIcon|icon): '([^']+)'/g)].map((m) => m[1]);
-    expect(symbols.length).toBeGreaterThan(10);
-    const levels = readFileSync('src/journey/levels.ts', 'utf8');
-    const badges = [...levels.matchAll(/emoji: '([^']+)'/g)].map((m) => m[1]);
-    expect(badges).toHaveLength(10);
-    for (const emoji of [...symbols, ...badges]) {
-      expect(drawn, emoji).toContain(emoji);
-    }
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => `src/${file}`);
+    const used = new Set(
+      [...files, 'index.html'].flatMap((file) => emojiIn(readFileSync(file, 'utf8'))),
+    );
+    // The weather symbols, the level badges, the menus, the moon…
+    expect(used.size).toBeGreaterThan(90);
+    expect([...used].filter((emoji) => !drawn.has(emoji))).toEqual([]);
   });
 
   test(
@@ -153,6 +154,55 @@ test.describe('the 1980s pixel icons', () => {
         const box = (await icon.boundingBox())!;
         expect(box.width).toBeGreaterThan(8);
       }
+    },
+  );
+
+  test(
+    'every other emoji in pixels too, the text unchanged, the usual emoji again in Classic',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"eighties"'));
+      await openApp(page);
+      // Already in the page: the ⋯ menu's items (eighties-emoji.ts).
+      const camera = page.locator('.panel__menu-icon [data-icon="📸"]');
+      await expect(camera).toHaveCount(1);
+      await expect(camera).toHaveCSS('background-image', /^url\("data:image\/svg\+xml,/);
+
+      // Written later, as a toast or the what-to-wear line is.
+      const sentence = page.locator('#emoji-test');
+      await page.evaluate(() => {
+        const line = document.createElement('p');
+        line.id = 'emoji-test';
+        line.textContent = 'New level: 🌬️ Breeze! Wear a 🧥';
+        document.body.append(line);
+      });
+      const pictures = sentence.locator('[data-pixel-emoji]');
+      await expect(pictures).toHaveCount(2);
+      expect(await pictures.evaluateAll((all) => all.map((one) => one.dataset.icon))).toEqual([
+        '🌬️',
+        '🧥',
+      ]);
+      await expect(pictures.last()).toHaveCSS('background-image', /^url\("data:image\/svg\+xml,/);
+      await expect(pictures.last()).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+      await expect(sentence).toHaveText('New level: 🌬️ Breeze! Wear a 🧥');
+
+      await page.evaluate(() => {
+        document.querySelector('#emoji-test')!.textContent = 'Wear a 🧣 © OSM';
+      });
+      await expect(pictures).toHaveCount(1);
+      await expect(pictures).toHaveAttribute('data-icon', '🧣');
+
+      const settings = await openSettings(page);
+      await settings.getByRole('button', { name: 'Classic' }).click();
+      await expect(page.locator('[data-pixel-emoji]')).toHaveCount(0);
+      await expect(sentence).toHaveText('Wear a 🧣 © OSM');
+      expect(await sentence.evaluate((line) => line.childNodes.length)).toBe(1);
+      await expect(camera).toHaveCount(0);
+      await expect(page.locator('.panel__menu-icon').filter({ hasText: '📸' })).toHaveCount(1);
+
+      await settings.getByRole('button', { name: '1980s' }).click();
+      await expect(pictures).toHaveCount(1);
+      await expect(camera).toHaveCount(1);
     },
   );
 });

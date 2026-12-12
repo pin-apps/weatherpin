@@ -26,6 +26,21 @@ async function openMaze(page: Page) {
   await expect(card(page)).toBeVisible({ timeout: 15_000 });
 }
 
+/**
+ * Five game steps per drawn frame instead of one, for the runs that play the
+ * whole three minutes on the test's clock: the game catches up at most 5
+ * steps a frame (`stepsDue`), so the run is the same, but WebKit draws ~2,200
+ * frames instead of ~11,500 (it took over a minute and hit the time limit on
+ * a busy CI machine now and then, 2026-12-11). After `page.clock.install()`.
+ */
+async function fewerFrames(page: Page) {
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 84);
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+  });
+}
+
 /** Serves this forecast instead of the usual test one. */
 async function withForecast(page: Page, forecast: ReturnType<typeof forecastFixture>) {
   await page.route('https://api.open-meteo.com/v1/forecast**', (route) => {
@@ -84,6 +99,7 @@ test.describe('weather maze', () => {
     test.setTimeout(150_000);
     // The page's clock under the test's hand: three minutes pass in seconds.
     await page.clock.install();
+    await fewerFrames(page);
     await openMaze(page);
     // Walk, turn and shoot round the maze until time runs out (or you're out).
     await page.keyboard.down('ArrowUp');
@@ -107,7 +123,7 @@ test.describe('weather maze', () => {
   });
 
   test("a friend's link: their maze and weather, the score to beat, share", async ({ page }) => {
-    // 185 s of maze time: slow in WebKit (~2.5 min on a laptop).
+    // 185 s of maze time: ~20 s in WebKit with fewerFrames (over 2 min before).
     test.setTimeout(240_000);
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'share', {
@@ -118,6 +134,7 @@ test.describe('weather maze', () => {
       });
     });
     await page.clock.install();
+    await fewerFrames(page);
     const hash = mazeHash({
       day: '2026-11-20',
       lat: 69.65,

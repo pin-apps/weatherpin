@@ -13,6 +13,7 @@ import { setUpFrogButton } from './frog-button';
 import { setUpSnailButton } from './snail-button';
 import type { PickedPoint } from './map';
 import { setUpMazeButton } from './maze-button';
+import { followFeatureLink } from './feature-link';
 import { setUpExplore } from './panel-explore';
 import { setUpPastWeatherButton } from './past-weather-button';
 import { setUpPostcardButton } from './postcard-button';
@@ -56,6 +57,13 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
   // These draw from the weather, so they show only once it's there.
   const withWeather = [checkin, postcard, quips, frog, snail, skiWax, drift, maze, slalom, past];
   setUpExplore();
+  // A link to #ski-wax, #past-weather or #radar (feature-link.ts).
+  const link = followFeatureLink({
+    skiWax: button('.panel__ski-wax'),
+    past: button('.panel__past'),
+    radar: button('#radar-button'),
+    hint: document.querySelector<HTMLElement>('#locate-message')!,
+  });
 
   return {
     show(point, forecast) {
@@ -66,6 +74,7 @@ export function setUpPanelActions(status: HTMLElement): PanelActions {
         if (forecast) action.showFor(point, forecast);
         else action.hide();
       }
+      if (forecast) link.weatherShown();
     },
     hide() {
       for (const action of [startPlace, share, advent, ...withWeather]) action.hide();

@@ -579,4 +579,11 @@ export const FINNISH: Record<string, string> = {
     'Arvio julkaistujen testien perusteella, ei sinun autosi.',
   'Temperature quiz': 'Lämpötilavisa',
   'Where is this weather?': 'Missä tämä sää on?',
+  // ── Linkit ominaisuuksiin (feature-link.ts) ──
+  'Tap a place with snow on the map for its ski wax.':
+    'Napauta kartalta paikkaa, jossa on lunta, niin näet sinne sopivan suksivoiteen.',
+  'Tap a place on the map for its weather on any day.':
+    'Napauta kartalta paikkaa, niin näet sen sään minä päivänä tahansa.',
+  'No snow to ski on here now. Try a place with snow.':
+    'Täällä ei nyt ole lunta hiihtää. Kokeile paikkaa, jossa on lunta.',
 };

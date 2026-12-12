@@ -159,6 +159,11 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/place-link.ts` — the address follows the place shown
   (`#at=60.17,24.94&name=Helsinki`, rounded to ~1 km); reading a place
   from a link
+- `src/feature-link.ts` — addresses that open a feature, for the guide
+  pages' buttons: `#ski-wax` and `#past-weather` open that card for the
+  start place (or, with none, after the first tap: a hint over the map
+  says so), `#radar` turns the radar on. `main.ts` keeps the start place
+  from replacing them; read right after start-up with `panel-actions.ts`
 - `src/postcard.ts` + `src/postcard-button.ts` — "Share as a picture" in
   the ⋯ menu: a 1080×1080 postcard drawn on a canvas ("Greetings from
   HELSINKI", the weather in a stamp with a postmark (town, date),

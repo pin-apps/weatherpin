@@ -6,8 +6,7 @@
    (Press Start 2P, SIL Open Font License: OFL.txt). Everything is scoped
    to the skin, so it does nothing once another skin is chosen. */
 
-/* The weather symbols and level badges as pixel pictures (made by
-   scripts/make-eighties-icons.mjs). */
+/* Every emoji as a pixel picture (made by scripts/make-eighties-icons.mjs). */
 @import url('icons.css');
 
 @font-face {
@@ -170,4 +169,17 @@
   :root[data-skin='eighties'] .pick-marker__dot {
     animation: none;
   }
+}
+
+/* An emoji in a sentence or a button (src/eighties-emoji.ts): a square a
+   little taller than the letters, so its 16 pixels show; the unseen emoji
+   can't push it wider. */
+:root[data-skin='eighties'] [data-pixel-emoji] {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  overflow: hidden;
+  vertical-align: -0.4em;
+  line-height: 1.5em;
+  text-align: center;
 }

@@ -18,6 +18,7 @@ import {
 } from '../format';
 import type { PickedPoint } from '../map';
 import { readStored, writeStored } from '../storage';
+import { currentSkin } from '../theme';
 import { currentUnits } from '../units';
 import { describeWeather } from '../weather/wmo';
 import { fly, launchHour, pathKm, pathOf, type Ending, type Flight, type Point } from './flight';
@@ -30,6 +31,7 @@ import {
   type Colour,
   type SharedFlight,
 } from './link';
+import { SPRITE_HEIGHT, SPRITE_WIDTH, pixelBalloonSvg } from './pixel-balloon';
 import { flightFrame, playBurner, playEnding, quiet, setSound, soundAwake } from './sound';
 import { b, type TextName } from './texts';
 import { LEVELS, conditionsAt, fetchWinds, type Conditions, type Level, type Winds } from './winds';
@@ -411,11 +413,22 @@ function play(
   }
   const scale = pathKm(shared.path) / (cumulative[cumulative.length - 1] || 1);
 
-  const casing = L.polyline([], { color: '#ffffff', weight: 7, opacity: 0.9, interactive: false });
+  const eighties = isEighties();
+  // The 1980s skin: square dots edged in black (seen on land and sea), as
+  // an old game drew a trail; the other skins a smooth line edged in white.
+  const dots: L.PolylineOptions = { dashArray: '4 4', lineCap: 'butt', lineJoin: 'miter' };
+  const casing = L.polyline([], {
+    color: eighties ? '#000000' : '#ffffff',
+    weight: eighties ? 8 : 7,
+    opacity: eighties ? 1 : 0.9,
+    interactive: false,
+    ...(eighties && dots),
+  });
   const line = L.polyline([], {
     className: `balloon-path balloon-path--${shared.colour}`,
     weight: 4,
     interactive: false,
+    ...(eighties && dots),
   });
   const marker = balloonMarker(latLngs[0], shared.colour, true);
   layers = [casing, line, marker];
@@ -440,6 +453,7 @@ function play(
   let hour = reduced ? totalHours : 0;
   let paused = false;
   let last = performance.now();
+  let lastDrawn = 0;
   let frame = 0;
 
   // The point at or before the hour shown (a link's path has one every 3 hours).
@@ -494,7 +508,11 @@ function play(
       finish();
       return;
     }
-    draw();
+    // The 1980s skin moves the sprite in jumps, about 12 times a second.
+    if (!eighties || now - lastDrawn >= SPRITE_FRAME_MS) {
+      lastDrawn = now;
+      draw();
+    }
     frame = requestAnimationFrame(tick);
   };
 
@@ -665,13 +683,20 @@ const BALLOON_SVG =
   '<path class="balloon-marker__ropes" d="M-5,10L-4,16M5,10L4,16"/>' +
   '<rect class="balloon-marker__basket" x="-5" y="16" width="10" height="7" rx="1"/></svg>';
 
+const SPRITE_FRAME_MS = 80;
+
+function isEighties(): boolean {
+  return currentSkin() === 'eighties';
+}
+
 function balloonMarker(at: L.LatLngExpression, colour: Colour, interactive: boolean): L.Marker {
+  const eighties = isEighties();
   return L.marker(at, {
     icon: L.divIcon({
       className: `balloon-marker balloon-marker--${colour}`,
-      html: BALLOON_SVG,
-      iconSize: [36, 50],
-      iconAnchor: [18, 46],
+      html: eighties ? pixelBalloonSvg() : BALLOON_SVG,
+      iconSize: eighties ? [SPRITE_WIDTH, SPRITE_HEIGHT] : [36, 50],
+      iconAnchor: eighties ? [SPRITE_WIDTH / 2, SPRITE_HEIGHT] : [18, 46],
     }),
     interactive,
     keyboard: interactive,

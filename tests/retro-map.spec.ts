@@ -44,20 +44,39 @@ test.describe('the 1980s game map', () => {
     await expect(page.locator('.leaflet-tile-pane canvas.leaflet-tile')).toHaveCount(0);
   });
 
-  test('a tap picks the same place as on the real map', async ({ page }) => {
-    await openApp(page);
-    await waitForMapStill(page);
-    await pickPoint(page, 0.4, 0.4);
-    await expect(page).toHaveURL(/#at=/);
-    const real = new URL(page.url()).hash;
-
+  test('the same tiles in the same places, so a tap picks the same place', async ({ page }) => {
+    // Compared on one page: the skin's wider letters change the panel's size
+    // and so the map's view, so the same spot on screen after a reload is
+    // another place (a tap "landed elsewhere" in WebKit, 2026-12-12).
     await page.addInitScript(() => localStorage.setItem('nordic-weather:skin', '"eighties"'));
-    await page.goto('/');
-    await expect(page.locator('.leaflet-tile-pane canvas.leaflet-tile').first()).toBeVisible();
+    await openApp(page);
+    // Taps reach the map through the painted tiles.
     await waitForMapStill(page);
     await pickPoint(page, 0.4, 0.4);
     await expect(page).toHaveURL(/#at=/);
-    expect(new URL(page.url()).hash).toBe(real);
+    await waitForMapStill(page);
+    const boxes = (selector: string) =>
+      page.locator(selector).evaluateAll((tiles) =>
+        tiles
+          .map((tile) => tile.getBoundingClientRect())
+          // On screen only: Leaflet keeps a different few just off it.
+          .filter((box) => box.right > 0 && box.bottom > 0)
+          .filter((box) => box.left < innerWidth && box.top < innerHeight)
+          .map(({ x, y, width, height }) => [x, y, width, height].map(Math.round).join())
+          .sort(),
+      );
+    const painted = await boxes('.leaflet-tile-pane canvas.leaflet-tile-loaded');
+    expect(painted.length).toBeGreaterThan(0);
+
+    const settings = await openSettings(page);
+    await settings.getByRole('button', { name: 'Classic' }).click();
+    await expect(page.locator('.leaflet-tile-pane canvas.leaflet-tile')).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const real = await boxes('.leaflet-tile-pane img.leaflet-tile-loaded');
+        return painted.filter((box) => !real.includes(box));
+      })
+      .toEqual([]);
   });
 });
 

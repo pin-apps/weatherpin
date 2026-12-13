@@ -19,9 +19,9 @@ export const SKI_WAX = [
     intro:
       'Weatherpin picks a ski wax from the forecast at the place you choose: the temperature range to look for on the tin, for classic skiing (grip and glide) and skate skiing (glide and base structure), with the kind of snow. The next 3 days as well.',
     button: {
-      href: '/#ski-wax',
+      href: '/#ski-wax&at=61.12,10.47&name=Lillehammer',
       label: '⛷️ Open ski wax',
-      hint: 'Opens for your start place, or tap a place with snow on the map.',
+      hint: 'Opens for your start place if you have chosen one, else for Lillehammer, Norway. Then tap any place with snow on the map.',
     },
     picture: picture(
       'The ski wax card: today’s daytime temperatures and kind of snow, the grip and glide wax for classic and the glide wax and structure for skate.',
@@ -88,9 +88,9 @@ export const SKI_WAX = [
     intro:
       'Weatherpin valitsee voiteen valitsemasi paikan sääennusteesta: purkista etsittävän lämpötila-alueen perinteiseen hiihtoon (pito ja luisto) ja vapaaseen (luisto ja pohjan rihlaus) sekä lumen laadun. Myös seuraaville 3 päivälle.',
     button: {
-      href: '/#ski-wax',
+      href: '/#ski-wax&at=67.80,24.81&name=Levi',
       label: '⛷️ Avaa voitelu',
-      hint: 'Avautuu aloituspaikallesi, tai napauta kartalta paikkaa, jossa on lunta.',
+      hint: 'Avautuu aloituspaikallesi, jos olet valinnut sellaisen, muuten Leville. Napauta sitten kartalta mitä tahansa paikkaa, jossa on lunta.',
     },
     picture: picture(
       'Voitelukortti: päivän lämpötilat ja lumen laatu, perinteisen pito- ja luistovoide sekä vapaan luistovoide ja rihlaus.',

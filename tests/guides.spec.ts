@@ -55,18 +55,16 @@ test.describe('the guide pages', () => {
   test('the button opens the feature in the app', async ({ page }) => {
     await page.goto('/ski-wax/');
     await page.getByRole('link', { name: /Open ski wax/ }).click();
-    await expect(page.locator('#locate-message')).toHaveText(
-      'Tap a place with snow on the map for its ski wax.',
-    );
+    // No start place: the page's example place (feature-link.ts).
+    await expect(page).toHaveURL(/#at=61\.12,10\.47&name=Lillehammer$/);
 
     await page.goto('/fi/saa-tiettyna-paivana/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
     await page.getByRole('link', { name: 'In English' }).click();
     await expect(page).toHaveURL(/\/weather-on-a-date\/$/);
     await page.getByRole('link', { name: /Open Weather on a day/ }).click();
-    await expect(page.locator('#locate-message')).toHaveText(
-      'Tap a place on the map for its weather on any day.',
-    );
+    await expect(page.getByRole('dialog', { name: 'Weather on a day' })).toBeVisible();
+    await expect(page).toHaveURL(/#at=59\.91,10\.75&name=Oslo$/);
   });
 
   test('other addresses still get "Page not found"', async ({ page }) => {

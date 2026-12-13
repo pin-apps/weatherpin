@@ -1,6 +1,6 @@
 // Links that open a feature (src/feature-link.ts), used by the guide pages:
-// #ski-wax and #past-weather open that card for the start place, or after
-// the first place picked when there is none; #radar turns the radar on.
+// #ski-wax and #past-weather open that card for the start place, else the
+// link's own place (#ski-wax&at=…&name=…), else after the first place picked; #radar turns the radar on.
 
 import type { Page } from '@playwright/test';
 import { forecastFixture } from './fixtures/forecast';
@@ -50,6 +50,29 @@ test.describe('links that open a feature', () => {
     await pickPoint(page);
     await expect(skiWax(page)).toBeVisible();
     await expect(hint(page)).toBeHidden();
+  });
+
+  test('#ski-wax with a place in the link and no start place: that place’s ski wax', async ({
+    page,
+  }) => {
+    await withSnow(page);
+    await page.goto('/#ski-wax&at=67.80,24.81&name=Levi');
+    await expect(skiWax(page)).toBeVisible();
+    await expect(page).toHaveURL(/#at=67\.8,24\.81&name=Levi$/);
+    await expect(hint(page)).toBeHidden();
+  });
+
+  test('the start place wins over the link’s place', async ({ page }) => {
+    await withStartPlace(page);
+    await page.goto('/#past-weather&at=59.91,10.75&name=Oslo');
+    await expect(pastWeather(page)).toBeVisible();
+    await expect(page).toHaveURL(/#at=60\.17,24\.94/);
+  });
+
+  test('#past-weather with a place in the link opens for it', async ({ page }) => {
+    await page.goto('/#past-weather&at=59.91,10.75&name=Oslo');
+    await expect(pastWeather(page)).toBeVisible();
+    await expect(page).toHaveURL(/#at=59\.91,10\.75&name=Oslo$/);
   });
 
   test('#ski-wax at a place with no snow says so', async ({ page }) => {

@@ -77,6 +77,15 @@ CORS) are dropped.
   - Radar forecast frames (rain in the next hour): needs a paid source
     (Rainbow.ai etc., checked 2026-11-21), so not for now.
   - Satellite clouds from NASA GIBS: free, no key, but daily, not live.
+  - ⛰️ Terrain and 🛰️ satellite (users asked; plan 2026-12-06, owner
+    2026-12-13: later): a "map look" row (Map · Terrain · Satellite).
+    Terrain from AWS Terrain Tiles (terrarium, open data, no key),
+    coloured and hill-shaded on the device, the height under the finger;
+    the panel's elevation from `forecast.elevation` (no call). Satellite
+    photo from EOX Sentinel-2 cloudless (non-commercial only). Clouds now
+    from EUMETSAT MTG GeoColour + NASA GIBS GOES/Himawari (check
+    EUMETSAT's terms first). Not OpenTopoMap (small donated server) or
+    Esri/Google (keys). No Open-Meteo calls.
 
 - Native speakers to read through `src/i18n-sv.ts` and `src/i18n-nb.ts`
   (Norwegian, incl. the weather excuses' jokes).

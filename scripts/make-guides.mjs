@@ -124,7 +124,7 @@ ${other ? `      <a class="language" href="${other.path}" hreflang="${other.lang
     <main>
       <h1>${escape(guide.heading)}</h1>
       <p class="intro">${guide.intro}</p>
-      <p class="open"><a class="button" href="${guide.button.href}">${escape(guide.button.label)}</a></p>
+      <p class="open"><a class="button" href="${escape(guide.button.href)}">${escape(guide.button.label)}</a></p>
       <p class="hint">${escape(guide.button.hint)}</p>
 ${picture}${guide.sections.map(section).join('\n')}
 ${section({ heading: words.data, html: guide.data })}

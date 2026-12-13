@@ -18,9 +18,9 @@ export const WEATHER_ON_A_DATE = [
     intro:
       'Pick a place and a date – your birthday, a wedding, a storm you remember – and Weatherpin shows that day’s weather there: the high and low, rain and snow, wind and sunshine, and how it compares with today. Any day from 1 January 1940 to about a week ago, anywhere in the world.',
     button: {
-      href: '/#past-weather',
+      href: '/#past-weather&at=59.91,10.75&name=Oslo',
       label: '🎂 Open Weather on a day',
-      hint: 'Opens for your start place, or tap a place on the map first.',
+      hint: 'Opens for your start place if you have chosen one, else for Oslo. Then tap any place on the map.',
     },
     picture: picture(
       'The Weather on a day dialog: buttons for 1, 10 and 50 years ago, a date, and that day’s weather with a line comparing it with today.',
@@ -68,9 +68,9 @@ export const WEATHER_ON_A_DATE = [
     intro:
       'Valitse paikka ja päivä – syntymäpäiväsi, häät tai muistamasi myrsky – niin Weatherpin näyttää sen päivän sään siellä: ylimmän ja alimman lämpötilan, sateen ja lumen, tuulen ja auringonpaisteen sekä vertailun tähän päivään. Mikä tahansa päivä 1.1.1940 alkaen noin viikon päähän, missä päin maailmaa tahansa.',
     button: {
-      href: '/#past-weather',
+      href: '/#past-weather&at=60.17,24.94&name=Helsinki',
       label: '🎂 Avaa Sää tiettynä päivänä',
-      hint: 'Avautuu aloituspaikallesi, tai napauta ensin paikkaa kartalta.',
+      hint: 'Avautuu aloituspaikallesi, jos olet valinnut sellaisen, muuten Helsinkiin. Napauta sitten kartalta mitä tahansa paikkaa.',
     },
     picture: picture(
       'Sää tiettynä päivänä -ikkuna: painikkeet vuosi, 10 ja 50 vuotta sitten, päivämäärä sekä sen päivän sää ja vertailu tähän päivään.',

@@ -100,5 +100,20 @@
 }
 
 .daily__last {
-  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* The winner's line takes its own row; the buttons share the next. */
+.daily__winner {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.daily__last .daily__race {
+  margin: 0;
 }

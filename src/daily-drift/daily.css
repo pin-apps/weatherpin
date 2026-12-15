@@ -1,0 +1,100 @@
+@import '../fun.css';
+
+/* The daily drift challenge's lobby and results (daily-drift/daily.ts), in
+   the drift game's dialog: bold like every game (fun.css). */
+.daily__place {
+  margin-top: 8px;
+}
+
+.daily__road,
+.daily__drivers,
+.daily__best,
+.daily__hours,
+.daily__countdown,
+.daily__you {
+  margin: 6px 0;
+}
+
+.daily__best,
+.daily__you {
+  font-weight: 600;
+}
+
+.daily__note,
+.daily__hint,
+.daily__intro {
+  margin: 6px 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.daily__label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.daily__nickname {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 16rem;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.daily__problem:empty {
+  display: none;
+}
+
+.daily__problem {
+  margin: 6px 0;
+  color: var(--color-error);
+}
+
+.daily__drive,
+.daily__race {
+  margin: 12px 0 4px;
+}
+
+.daily__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.daily__board {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily__row {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.daily__row--you {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+
+.daily__name {
+  overflow-wrap: anywhere;
+}
+
+.daily__score {
+  font-variant-numeric: tabular-nums;
+}

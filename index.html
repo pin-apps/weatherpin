@@ -707,6 +707,14 @@
             when it changes. Delete synced data (Settings) removes the copy at once; a copy nobody
             uses for 180 days is deleted.
           </li>
+          <li data-i18n-html="privacy-daily-drift">
+            The daily drift (weatherpin.app/drift) keeps on weatherpin.app's server, stored only in
+            the EU: the nickname you choose, a random number made by your device to tell your runs
+            apart, and each run you send (your steering, car and score). No name, account or IP
+            address. The nickname and best score are shown on that day's results; everything is
+            deleted two days later. This browser keeps the random number, your nickname and today's
+            best.
+          </li>
           <li data-i18n-html="privacy-sent">
             To show the weather, the coordinates of the place you pick are sent to the weather
             services above, and for a tapped point also to OpenStreetMap's Nominatim, for its name.
@@ -854,7 +862,8 @@
       <div class="drift__content">
         <header class="about__header">
           <h2 id="drift-title" class="about__title">
-            <span aria-hidden="true">🚗</span> <span class="drift__title-text"></span>
+            <span class="drift__title-emoji" aria-hidden="true">🚗</span>
+            <span class="drift__title-text"></span>
             <span class="beta-tag" data-i18n>Beta</span>
           </h2>
           <button

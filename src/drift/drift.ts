@@ -108,6 +108,7 @@ type Phase = 'ready' | 'running' | 'paused' | 'over';
 
 const dialog = document.querySelector<HTMLDialogElement>('#drift')!;
 const title = dialog.querySelector<HTMLElement>('.drift__title-text')!;
+const emoji = dialog.querySelector<HTMLElement>('.drift__title-emoji')!;
 const body = dialog.querySelector<HTMLElement>('.drift__body')!;
 dialog.querySelector('.drift__close')!.addEventListener('click', () => dialog.close());
 
@@ -152,10 +153,60 @@ export function openDriftLink(hash: string): boolean {
   return true;
 }
 
-function show(point: PickedPoint, road: Road, day: string, challenge?: SharedRun) {
+/**
+ * The daily drift challenge (daily-drift/): the day's place and frozen
+ * road; each finished run's steering goes to `submit` (the server replays
+ * it), and Share and the way back are the challenge's own.
+ */
+export interface DailyMode {
+  title: string;
+  /** In place of the 🚗 before the title. */
+  emoji: string;
+  /** Under the track: what this run is for. */
+  note: string;
+  backLabel: string;
+  /** Shown while a run is on its way. */
+  sending: string;
+  back(): void;
+  /** A finished run; resolves with the line to show. Absent: practice. */
+  submit?(steer: Steer[], car: string): Promise<string>;
+  shareText(score: number): string;
+}
+
+/** Opens the game in the daily challenge (or its practice with a ghost). */
+export function openDailyDrift(
+  point: PickedPoint,
+  road: Road,
+  day: string,
+  daily: DailyMode,
+  ghost?: SharedRun,
+): void {
+  show(point, road, day, ghost, daily);
+}
+
+/** The game's dialog, for the challenge's own screens between runs. */
+export function driftDialog(titleEmoji: string): {
+  dialog: HTMLDialogElement;
+  title: HTMLElement;
+  body: HTMLElement;
+} {
   game?.stop();
-  title.textContent = d('title', { place: point.name ?? placeText(point) });
-  game = new Game(point, road, day, challenge);
+  game = undefined;
+  emoji.textContent = titleEmoji;
+  return { dialog, title, body };
+}
+
+function show(
+  point: PickedPoint,
+  road: Road,
+  day: string,
+  challenge?: SharedRun,
+  daily?: DailyMode,
+) {
+  game?.stop();
+  title.textContent = daily?.title ?? d('title', { place: point.name ?? placeText(point) });
+  emoji.textContent = daily?.emoji ?? '🚗';
+  game = new Game(point, road, day, challenge, daily);
   body.replaceChildren(...game.elements);
   if (!dialog.open) dialog.showModal();
   game.start();
@@ -193,12 +244,15 @@ class Game {
   private readonly cleanUp = new AbortController();
   private car: Car = loadSaved().car;
   private inGarage = false;
+  /** The steering at each step of this run (the daily challenge sends it). */
+  private runSteer: Steer[] = [];
 
   constructor(
     private readonly point: PickedPoint,
     road: Road,
     private readonly day: string,
     private readonly challenge?: SharedRun,
+    private readonly daily?: DailyMode,
   ) {
     this.road = road;
     this.hasWeather = this.road.temperature !== undefined;
@@ -231,7 +285,12 @@ class Game {
     const actions = el('div', 'drift__actions');
     this.garageButton.type = 'button';
     actions.append(this.garageButton);
-    if (challenge) {
+    if (daily) {
+      const back = el('button', 'button drift__back', daily.backLabel);
+      back.type = 'button';
+      back.addEventListener('click', () => daily.back());
+      actions.prepend(back);
+    } else if (challenge) {
       // A friend's run keeps their weather (fair); this is your own race,
       // in the weather there today: the place opens, then the game.
       const today = el('button', 'button drift__today', d('today'));
@@ -259,7 +318,8 @@ class Game {
       this.announce,
       el('p', 'drift__hint', d('hint')),
       // Today's course: when the next one comes (as the daily quiz says).
-      ...(day === courseDay()
+      ...(daily ? [el('p', 'drift__note drift__daily', daily.note)] : []),
+      ...(!daily && day === courseDay()
         ? [
             el(
               'p',
@@ -295,6 +355,7 @@ class Game {
 
   private newRun(): World {
     this.pops = [];
+    this.runSteer = [];
     return newWorld(
       this.road.surface,
       this.road.push,
@@ -437,7 +498,11 @@ class Game {
       const due = stepsDue(this.spare, now - this.last);
       this.spare = due.spare;
       this.last = now;
-      for (let i = 0; i < due.steps; i++) step(this.world, this.steer());
+      for (let i = 0; i < due.steps && !finished(this.world); i++) {
+        const steer = this.steer();
+        this.runSteer.push(steer);
+        step(this.world, steer);
+      }
       this.happened(due.steps);
       soundFrame(
         speedOf(this.world),
@@ -509,6 +574,10 @@ class Game {
     this.overAt = performance.now();
     this.held.clear();
     const score = Math.round(this.world.score);
+    if (this.daily) {
+      this.endDaily(score, this.daily);
+      return;
+    }
     const on = d(ON[this.road.surface]);
     const saved = loadSaved();
     const best = saved.best[this.road.surface] ?? 0;
@@ -532,6 +601,22 @@ class Game {
       () => void this.share(),
     );
     this.overlay.hidden = false;
+  }
+
+  /** A daily run: the score at once, then what the server made of it. */
+  private endDaily(score: number, daily: DailyMode) {
+    const share = () =>
+      void shareResult(daily.shareText(score), (said) => {
+        this.announce.textContent = said;
+      });
+    funOverlay(this.overlay, d('score'), number(score), d('tapAgain'), undefined, share);
+    this.overlay.hidden = false;
+    if (!daily.submit) return;
+    const steer = this.runSteer;
+    this.announce.textContent = daily.sending;
+    void daily.submit(steer, carCode(this.car)).then((line) => {
+      this.announce.textContent = line;
+    });
   }
 
   private render() {

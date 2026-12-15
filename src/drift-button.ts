@@ -1,7 +1,7 @@
 // "🚗 Drift here" in the weather panel's ⋯ menu: opens the drift game
 // (drift/drift.ts, fetched the first time) on the weather now at the place
 // shown. Presses while it loads open it once. Also opens #drift= links (a
-// friend's run).
+// friend's run) and the daily challenge (#daily-drift).
 
 import { t } from './i18n';
 import type { PickedPoint } from './map';
@@ -31,6 +31,14 @@ export function setUpDriftButton(button: HTMLButtonElement, status: HTMLElement)
   // start-up size budget.
   const openLink = () => {
     const hash = window.location.hash;
+    // The daily challenge (weatherpin.app/drift leads here).
+    if (hash === '#daily-drift') {
+      import('./daily-drift/daily').then(
+        ({ openDaily }) => openDaily(),
+        () => say(t("Couldn't open it. Check your connection.")),
+      );
+      return;
+    }
     if (!hash.startsWith('#drift=')) return;
     import('./drift/drift').then(
       ({ openDriftLink }) => {

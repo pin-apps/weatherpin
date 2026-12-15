@@ -317,8 +317,42 @@ function open(today: Today, place: Place, road: DailyRoad) {
     problem,
     drive,
     el('p', 'daily__intro', dd('intro')),
-    lastResults(),
+    standings(today),
+    lastRoundButton(today.date),
   );
+}
+
+/** This round's standings so far (owner: always visible; final at 14:00). */
+function standings(today: Today): HTMLElement {
+  const box = el('div', 'daily__standings');
+  getJson<Board>(`${API}/board?date=${today.date}&player=${loadSaved().player}`)
+    .then((board) => {
+      const parts = board.top.length
+        ? boardElements(board, dd('standings'))
+        : [
+            el('h3', 'fun-heading daily__results', dd('standings')),
+            el('p', 'daily__note', dd('noDriversYet')),
+          ];
+      box.replaceChildren(
+        ...parts,
+        el('p', 'daily__note', dd('finalAt', { time: clock(today.closesAt) })),
+      );
+    })
+    .catch(() => undefined);
+  return box;
+}
+
+function lastRoundButton(date: string): HTMLElement {
+  const button = el('button', 'button daily__last', dd('lastRound'));
+  button.type = 'button';
+  button.addEventListener('click', () => void results(previousDay(date), false));
+  return button;
+}
+
+/** "2026-12-16" → "2026-12-15". */
+function previousDay(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d! - 1)).toISOString().slice(0, 10);
 }
 
 function play(today: Today, place: Place, road: DailyRoad, nickname: string) {
@@ -429,6 +463,7 @@ function boardElements(board: Board, heading: string): HTMLElement[] {
   return parts;
 }
 
+/** A round's final results; `isToday`: the one that just closed (no back). */
 async function results(date: string, isToday: boolean) {
   const saved = loadSaved();
   let board: Board;
@@ -443,13 +478,19 @@ async function results(date: string, isToday: boolean) {
   }
   const where = board.place?.name ?? '–';
   const actions = el('div', 'daily__actions');
+  if (!isToday) {
+    const back = el('button', 'button daily__back', dd('back'));
+    back.type = 'button';
+    back.addEventListener('click', () => void lobby());
+    actions.append(back);
+  }
   const winner = board.winner;
   if (winner && board.place && board.road) {
     const race = el('button', 'button fun-primary daily__race', dd('raceWinner'));
     race.type = 'button';
     const place = board.place;
     const road = board.road;
-    race.addEventListener('click', () => practice(board.date, place, road, winner));
+    race.addEventListener('click', () => practice(board.date, isToday, place, road, winner));
     actions.append(race);
   }
   if (board.you) {
@@ -482,6 +523,7 @@ async function results(date: string, isToday: boolean) {
 /** After the results: drive the day again against the winner's ghost (not sent). */
 function practice(
   date: string,
+  isToday: boolean,
   place: Place,
   road: DailyRoad,
   winner: NonNullable<Board['winner']>,
@@ -492,7 +534,7 @@ function practice(
     note: dd('practice'),
     backLabel: dd('back'),
     sending: '',
-    back: () => void results(date, true),
+    back: () => void results(date, isToday),
     shareText: (score) =>
       `${dd('shareOpen', { score: number(score), place: place.name })}\n${location.origin}/drift`,
   };

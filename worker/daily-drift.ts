@@ -1,5 +1,6 @@
 // The daily drift challenge: one place a day for everyone, each round open
-// from 14:15 to 14:00 the next day, Helsinki time, a leaderboard after.
+// from 14:15 to 14:00 the next day, Helsinki time; the standings while
+// open, final at 14:00.
 //
 //   GET  /api/daily-drift/today          the day: status (before / open /
 //                                        closed), times, and once open the
@@ -420,8 +421,10 @@ export async function handleDailyObject(
   }
 
   if (action === 'board' && request.method === 'GET') {
-    if (status !== 'closed') return error(403, 'The board opens at 14:00 Helsinki time');
-    return handleBoard(date, request, storage, deps);
+    // Standings while open (owner, 2026-12-15), final at 14:00 Helsinki
+    // time; the winner's run only then (its line is the day's answer).
+    if (status === 'before') return error(403, 'The round hasn’t opened yet');
+    return handleBoard(date, status === 'closed', request, storage, deps);
   }
 
   return error(405, 'Not allowed');
@@ -484,6 +487,7 @@ async function handleRun(
 
 async function handleBoard(
   date: string,
+  final: boolean,
   request: Request,
   storage: DailyStorage,
   deps: DailyDeps,
@@ -504,7 +508,7 @@ async function handleBoard(
   const winner = players[0];
   return json({
     ...times(date),
-    status: 'closed',
+    status: final ? 'closed' : 'open',
     place: info?.place,
     road: info?.road,
     drivers: players.length,
@@ -522,12 +526,10 @@ async function handleBoard(
             nickname: players[yourPlace]!.nickname,
           }
         : undefined,
-    winner: winner && {
-      nickname: winner.nickname,
-      score: winner.best,
-      car: winner.car,
-      steer: winner.steer,
-    },
+    winner:
+      final && winner
+        ? { nickname: winner.nickname, score: winner.best, car: winner.car, steer: winner.steer }
+        : undefined,
   });
 }
 

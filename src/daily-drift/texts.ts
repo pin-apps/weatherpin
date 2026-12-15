@@ -175,6 +175,30 @@ const TEXTS = {
     sv: 'Förra omgången: {place}',
     nb: 'Forrige runde: {place}',
   },
+  standings: {
+    en: 'Standings now',
+    fi: 'Tilanne nyt',
+    sv: 'Ställningen nu',
+    nb: 'Stillingen nå',
+  },
+  noDriversYet: {
+    en: 'Nobody has driven yet: the first run leads.',
+    fi: 'Kukaan ei ole vielä ajanut: ensimmäinen ajo johtaa.',
+    sv: 'Ingen har kört än: första åket leder.',
+    nb: 'Ingen har kjørt ennå: første runde leder.',
+  },
+  finalAt: {
+    en: 'Final at {time} your time.',
+    fi: 'Lopulliset tulokset klo {time} sinun aikaasi.',
+    sv: 'Slutresultat kl. {time} din tid.',
+    nb: 'Endelige resultater kl. {time} din tid.',
+  },
+  lastRound: {
+    en: 'Last round’s results',
+    fi: 'Edellisen kierroksen tulokset',
+    sv: 'Förra omgångens resultat',
+    nb: 'Forrige rundes resultater',
+  },
   noDrivers: {
     en: 'Nobody drove that day.',
     fi: 'Kukaan ei ajanut sinä päivänä.',

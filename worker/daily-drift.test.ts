@@ -1,6 +1,6 @@
 // The daily drift challenge's server (daily-drift.ts): Helsinki hours,
 // runs replayed exactly, nicknames, the day's place and frozen road, the
-// board after 14:00. Node's own test runner, no network.
+// standings while open, final after 14:00. Node's own test runner, no network.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -300,7 +300,7 @@ describe('daily drift: the day', () => {
     assert.equal(tooMany.status, 429);
   });
 
-  it('no runs outside the round, and no board until 14:00', async () => {
+  it('no runs outside the round, and no board before it opens', async () => {
     const early = day('2026-12-14T11:00:00Z');
     const before = await early.call('run', {
       player: player(1),
@@ -310,11 +310,10 @@ describe('daily drift: the day', () => {
     });
     assert.equal(before.status, 409);
 
-    const open = day('2026-12-15T08:00:00Z');
-    assert.equal((await open.call('board')).status, 403);
+    assert.equal((await early.call('board')).status, 403);
   });
 
-  it('after 14:00: the board, best first, hidden names out, your own place', async () => {
+  it('standings while open, final at 14:00: best first, hidden names out, your own place', async () => {
     const { call, clock } = day('2026-12-15T08:00:00Z', { hidden: 'Rude One, other' });
     const info = await (await call('today')).json();
     const scores: number[] = [];
@@ -331,6 +330,13 @@ describe('daily drift: the day', () => {
       422,
     );
 
+    // While open: the standings, but not the leader's run (the day's answer).
+    const standings = await (await call('board', undefined, `?player=${player(3)}`)).json();
+    assert.equal(standings.status, 'open');
+    assert.equal(standings.top.length, 3);
+    assert.equal(standings.you.nickname, 'Cecilia');
+    assert.equal(standings.winner, undefined);
+
     clock.now = at('2026-12-15T12:00:00Z');
     const board = await (await call('board', undefined, `?player=${player(3)}`)).json();
     const shown = names
@@ -341,6 +347,7 @@ describe('daily drift: the day', () => {
       board.top.map((row: { nickname: string; score: number }) => [row.nickname, row.score]),
       shown.map((one) => [one.nickname, one.score]),
     );
+    assert.equal(board.status, 'closed');
     assert.equal(board.drivers, 3);
     assert.equal(board.you.nickname, 'Cecilia');
     assert.equal(board.you.place, shown.findIndex((one) => one.nickname === 'Cecilia') + 1);

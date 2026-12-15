@@ -193,6 +193,12 @@ const TEXTS = {
     sv: 'Slutresultat kl. {time} din tid.',
     nb: 'Endelige resultater kl. {time} din tid.',
   },
+  lastWinner: {
+    en: '🥇 Last round’s winner: {name}, {score} in {place}',
+    fi: '🥇 Edellisen kierroksen voittaja: {name}, {score} paikassa {place}',
+    sv: '🥇 Förra omgångens vinnare: {name}, {score} i {place}',
+    nb: '🥇 Forrige rundes vinner: {name}, {score} i {place}',
+  },
   lastRound: {
     en: 'Last round’s results',
     fi: 'Edellisen kierroksen tulokset',

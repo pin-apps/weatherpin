@@ -32,6 +32,14 @@ const FULL_STEER_SPEED = 1.6;
 const WALL_BOUNCE = 0.4;
 const DRIFT_SPEED = MAX_SPEED * 0.37;
 const DRIFT_ANGLE = (12 * Math.PI) / 180;
+// Breakaway (owner, 2026-12-15: "slide a bit more, it's more fun"): tyres
+// that slide grip less than rolling ones, so past ~10° of slide at speed
+// (the sideways share of the speed, sin 10° ≈ 0.17) the grip drops, down
+// to snow's at the least. A flick throws a dry road's car into a slide
+// that steering can hold; snow and ice already slide, so stay as they were.
+const BREAKAWAY_SLIDE = 0.17;
+const SLIDING_GRIP = 0.45;
+const SLIDING_GRIP_FLOOR = 0.06;
 const SCORE_RATE = 0.03;
 const COMBO_STEPS = 45;
 const MAX_COMBO = 5;
@@ -214,8 +222,11 @@ export function step(world: World, steer: Steer): void {
   // A spoiler presses the car down more the faster it goes.
   const downforce = 1 + car.speedGrip * Math.min(1, speed / car.maxSpeed);
   const grip = Math.min(0.9, car.grip[world.surface] * (inPuddle ? car.puddleGrip : 1) * downforce);
+  const slide = -vx * fy + vy * fx;
+  const sliding = speed > DRIFT_SPEED && Math.abs(slide) > BREAKAWAY_SLIDE * speed;
+  const held = sliding ? Math.min(grip, Math.max(grip * SLIDING_GRIP, SLIDING_GRIP_FLOOR)) : grip;
   const forward = (vx * fx + vy * fy) * DRAG;
-  const sideways = (-vx * fy + vy * fx) * (1 - grip);
+  const sideways = slide * (1 - held);
   vx = forward * fx - sideways * fy + world.wind.x * car.wind;
   vy = forward * fy + sideways * fx + world.wind.y * car.wind;
   const newSpeed = hypot(vx, vy);

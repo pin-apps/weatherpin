@@ -10,7 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { STANDARD_CAR, carCode } from '../src/drift/car';
 import { decodeSteer, encodeSteer, replayScore, type DailyRoad } from '../worker/daily-drift';
-import { expect, expectRefusals, test } from './helpers';
+import { expect, expectRefusals, placeAction, test } from './helpers';
 
 const DATE = '2026-11-15';
 const PLACE = { name: 'Fairbanks', country: 'United States', lat: 64.84, lng: -147.72 };
@@ -287,6 +287,20 @@ test.describe('daily drift challenge', () => {
     await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
     await expect(dialog(page).getByRole('list', { name: 'Results' })).toBeVisible();
     expect(fake.runs).toHaveLength(0);
+  });
+
+  test('the drift game leads to it (its only way in from the app)', async ({ page }) => {
+    await fakeServer(page, { status: 'open', runs: [] });
+    await page.goto('/#at=59.91,10.75&name=Oslo');
+    await expect(page.locator('.current__temp')).toBeVisible();
+    await placeAction(page, 'Drift here');
+    await expect(title(page)).toHaveText('Drift: Oslo');
+    await dialog(page).getByRole('button', { name: '🏁 Daily drift' }).click();
+    await expect(title(page)).toHaveText('Daily drift: Fairbanks');
+    await expect(page.locator('.drift__title-emoji')).toHaveText('🏁');
+    await expect(dialog(page).locator('#daily-nickname')).toBeVisible();
+    // The place's link stays in the address.
+    await expect(page).toHaveURL(/#at=59\.91,10\.75/);
   });
 
   test('weatherpin.app/drift opens it; closing leaves the plain map', async ({ page }) => {

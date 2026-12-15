@@ -297,6 +297,18 @@ const TEXTS = {
     sv: '🔧 Garage',
     nb: '🔧 Garasje',
   },
+  dailyLink: {
+    en: '🏁 Daily drift',
+    fi: '🏁 Päivän drifti',
+    sv: '🏁 Dagens drift',
+    nb: '🏁 Dagens drift',
+  },
+  dailyFailed: {
+    en: "Couldn't open it. Check your connection.",
+    fi: 'Avaaminen ei onnistunut. Tarkista yhteys.',
+    sv: 'Det gick inte att öppna. Kontrollera anslutningen.',
+    nb: 'Kunne ikke åpne den. Sjekk nettforbindelsen.',
+  },
   garageLead: {
     en: "Build your own car, or just drive the standard one. Every part trades something: today's weather decides what pays off.",
     fi: 'Rakenna oma auto tai aja vakioautolla. Jokainen osa on kompromissi: tämän päivän sää ratkaisee, mikä kannattaa.',

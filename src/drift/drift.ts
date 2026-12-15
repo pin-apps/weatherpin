@@ -301,6 +301,18 @@ class Game {
         window.location.hash = placeHash(this.point);
       });
       actions.append(today);
+    } else {
+      // The daily challenge's only way in from the app (owner, 2026-12-15):
+      // drifters are the ones likely to want it.
+      const daily = el('button', 'button drift__daily-link', d('dailyLink'));
+      daily.type = 'button';
+      daily.addEventListener('click', () => {
+        import('../daily-drift/daily').then(
+          ({ openDaily }) => openDaily(),
+          () => (this.announce.textContent = d('dailyFailed')),
+        );
+      });
+      actions.append(daily);
     }
     // In the title bar beside ×, as in every game (the last game's goes).
     dialog.querySelector('.fun-sound')?.remove();

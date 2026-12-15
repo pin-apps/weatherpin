@@ -26,6 +26,7 @@ import {
   nicknameKey,
   placeOf,
   replayScore,
+  roundAt,
   statusAt,
   windowOf,
   type DailyDeps,
@@ -138,22 +139,36 @@ function day(now: string, deps: Partial<DailyDeps> = {}) {
 const player = (n: number) => `player-${String(n).padStart(15, '0')}`;
 
 describe('daily drift: Helsinki hours', () => {
-  it('opens 9:00 and closes 14:00 Helsinki time, winter and summer', () => {
+  it('a round opens 14:15 the day before and closes 14:00 Helsinki time, winter and summer', () => {
     assert.deepEqual(windowOf('2026-12-15'), {
-      opensAt: at('2026-12-15T07:00:00Z'),
+      opensAt: at('2026-12-14T12:15:00Z'),
       closesAt: at('2026-12-15T12:00:00Z'),
     });
-    assert.equal(windowOf('2027-06-21').opensAt, at('2027-06-21T06:00:00Z'));
-    // The clocks go forward at 03:00 that night: 9:00 is already summer time.
-    assert.equal(windowOf('2027-03-28').opensAt, at('2027-03-28T06:00:00Z'));
-    assert.equal(windowOf('2027-10-31').opensAt, at('2027-10-31T07:00:00Z'));
+    assert.equal(windowOf('2027-06-22').opensAt, at('2027-06-21T11:15:00Z'));
+    // The clocks go forward at 03:00 in the night between: winter time
+    // when it opens, summer time when it closes.
+    assert.deepEqual(windowOf('2027-03-28'), {
+      opensAt: at('2027-03-27T12:15:00Z'),
+      closesAt: at('2027-03-28T11:00:00Z'),
+    });
+    assert.deepEqual(windowOf('2027-10-31'), {
+      opensAt: at('2027-10-30T11:15:00Z'),
+      closesAt: at('2027-10-31T12:00:00Z'),
+    });
   });
 
   it('before, open and closed by the server’s clock', () => {
-    assert.equal(statusAt(DAY, at('2026-12-15T06:59:59Z')), 'before');
-    assert.equal(statusAt(DAY, at('2026-12-15T07:00:00Z')), 'open');
+    assert.equal(statusAt(DAY, at('2026-12-14T12:14:59Z')), 'before');
+    assert.equal(statusAt(DAY, at('2026-12-14T12:15:00Z')), 'open');
     assert.equal(statusAt(DAY, at('2026-12-15T11:59:59Z')), 'open');
     assert.equal(statusAt(DAY, at('2026-12-15T12:00:00Z')), 'closed');
+  });
+
+  it('the round now: the next one from 14:15, the closed one 14:00–14:15', () => {
+    assert.equal(roundAt(at('2026-12-15T11:59:00Z')), '2026-12-15');
+    assert.equal(roundAt(at('2026-12-15T12:10:00Z')), '2026-12-15');
+    assert.equal(roundAt(at('2026-12-15T12:15:00Z')), '2026-12-16');
+    assert.equal(roundAt(at('2026-12-15T22:30:00Z')), '2026-12-16');
   });
 
   it('the Helsinki date turns at midnight there, not in UTC', () => {
@@ -213,8 +228,8 @@ describe('daily drift: the day', () => {
     assert.equal(typeof one.lat, 'number');
   });
 
-  it('before 9: the times only, no place and no weather read', async () => {
-    const { call, net } = day('2026-12-15T06:30:00Z');
+  it('before 14:15 the day before: the times only, no place and no weather read', async () => {
+    const { call, net } = day('2026-12-14T12:00:00Z');
     const today = await (await call('today')).json();
     assert.equal(today.status, 'before');
     assert.equal(today.place, undefined);
@@ -285,8 +300,8 @@ describe('daily drift: the day', () => {
     assert.equal(tooMany.status, 429);
   });
 
-  it('no runs outside 9–14, and no board until 14:00', async () => {
-    const early = day('2026-12-15T06:00:00Z');
+  it('no runs outside the round, and no board until 14:00', async () => {
+    const early = day('2026-12-14T11:00:00Z');
     const before = await early.call('run', {
       player: player(1),
       nickname: 'Early',
@@ -356,5 +371,11 @@ describe('daily drift: the front', () => {
     assert.equal(path('https://w/api/daily-drift/board?date=2026-12-12'), 404);
     assert.equal(path('https://w/api/daily-drift/board?date=nope'), 404);
     assert.equal(path('https://w/api/daily-drift/other'), 404);
+    // After 14:15 Helsinki time: the next round.
+    const later = dailyRoute(
+      new Request('https://w/api/daily-drift/today'),
+      at('2026-12-15T12:20:00Z'),
+    );
+    assert.equal(later instanceof Response ? later.status : later.path, '/2026-12-16/today');
   });
 });

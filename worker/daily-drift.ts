@@ -1,5 +1,5 @@
-// The daily drift challenge: one place a day for everyone, open 9:00–14:00
-// Helsinki time, a leaderboard after 14:00.
+// The daily drift challenge: one place a day for everyone, each round open
+// from 14:15 to 14:00 the next day, Helsinki time, a leaderboard after.
 //
 //   GET  /api/daily-drift/today          the day: status (before / open /
 //                                        closed), times, and once open the
@@ -40,7 +40,12 @@ import { PLACES } from './daily-drift-places.ts';
 
 export { decodeSteer, encodeSteer } from '../src/drift/steer-code.ts';
 
-export const OPEN_HOUR = 9;
+// A round is named after the Helsinki date it closes: "2026-12-16" opens
+// 15 Dec 14:15 and closes 16 Dec 14:00 Helsinki time (owner, 2026-12-15:
+// play any time, from any time zone). The 15 minutes between are the
+// results' moment, before the next place.
+export const OPEN_HOUR = 14;
+export const OPEN_MINUTE = 15;
 export const CLOSE_HOUR = 14;
 /** Runs a player may send a day (best counts). */
 export const MAX_TRIES = 30;
@@ -151,15 +156,24 @@ function offsetAt(ms: number): number {
   return asUtc - Math.floor(ms / 1000) * 1000;
 }
 
-/** The moment a Helsinki date's clock shows `hour`:00. */
-export function helsinkiTime(date: string, hour: number): number {
+/** The moment a Helsinki date's clock shows `hour`:`minute`. */
+export function helsinkiTime(date: string, hour: number, minute = 0): number {
   const [y, m, d] = date.split('-').map(Number);
-  const wall = Date.UTC(y!, m! - 1, d!, hour);
+  const wall = Date.UTC(y!, m! - 1, d!, hour, minute);
   return wall - offsetAt(wall - offsetAt(wall));
 }
 
 export function windowOf(date: string): { opensAt: number; closesAt: number } {
-  return { opensAt: helsinkiTime(date, OPEN_HOUR), closesAt: helsinkiTime(date, CLOSE_HOUR) };
+  return {
+    opensAt: helsinkiTime(previousDate(date), OPEN_HOUR, OPEN_MINUTE),
+    closesAt: helsinkiTime(date, CLOSE_HOUR),
+  };
+}
+
+/** The round open now (or, 14:00–14:15, the one whose results just came out). */
+export function roundAt(now: number): string {
+  const today = helsinkiDate(now);
+  return now < helsinkiTime(today, OPEN_HOUR, OPEN_MINUTE) ? today : nextDate(today);
 }
 
 export function statusAt(date: string, now: number): Status {
@@ -167,10 +181,13 @@ export function statusAt(date: string, now: number): Status {
   return now < opensAt ? 'before' : now < closesAt ? 'open' : 'closed';
 }
 
-export function previousDate(date: string): string {
+function addDays(date: string, days: number): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d! - 1)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
+
+export const previousDate = (date: string) => addDays(date, -1);
+const nextDate = (date: string) => addDays(date, 1);
 
 export const isDate = (text: string | null): text is string =>
   !!text && DATE.test(text) && !Number.isNaN(Date.parse(text));
@@ -526,7 +543,7 @@ export function dailyRoute(
 ): { date: string; path: string } | Response {
   const url = new URL(request.url);
   const action = url.pathname.slice('/api/daily-drift/'.length);
-  const today = helsinkiDate(now);
+  const today = roundAt(now);
   if (action === 'today' || action === 'run') return { date: today, path: `/${today}/${action}` };
   if (action === 'board') {
     const date = url.searchParams.get('date') ?? previousDate(today);

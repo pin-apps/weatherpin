@@ -1,5 +1,6 @@
 // The daily drift challenge (src/daily-drift/, #daily-drift or /drift):
-// the lobby before, during and after the 9–14 Helsinki window, nicknames,
+// the lobby before, during and after a round (14:15 to 14:00 the next day,
+// Helsinki time), nicknames,
 // a full run sent as its steering (and replayed here with the server's own
 // code: the score this browser showed must be the server's), the results
 // and racing the winner. The server is faked (/api/daily-drift/*); its own
@@ -22,12 +23,13 @@ const ROAD: DailyRoad = {
   fog: false,
   power: 1.08,
 };
-// The tests' clock is 2026-11-15 13:05 UTC (helpers.ts FIXED_NOW): the
-// day's hours around it, as each test needs.
+// The tests' clock is 2026-11-15 13:05 UTC (helpers.ts FIXED_NOW), in
+// Oslo: a round's hours around it, as each test needs (14:15–14:00
+// Helsinki time is 13:15–13:00 in Oslo).
 const HOURS = {
-  before: { opensAt: '2026-11-15T15:00:00.000Z', closesAt: '2026-11-15T20:00:00.000Z' },
-  open: { opensAt: '2026-11-15T12:00:00.000Z', closesAt: '2026-11-15T17:00:00.000Z' },
-  closed: { opensAt: '2026-11-15T07:00:00.000Z', closesAt: '2026-11-15T12:00:00.000Z' },
+  before: { opensAt: '2026-11-15T13:15:00.000Z', closesAt: '2026-11-16T13:00:00.000Z' },
+  open: { opensAt: '2026-11-15T12:15:00.000Z', closesAt: '2026-11-16T12:00:00.000Z' },
+  closed: { opensAt: '2026-11-14T12:15:00.000Z', closesAt: '2026-11-15T12:00:00.000Z' },
 };
 const TIMES = { date: DATE, ...HOURS.open };
 const PLAYER = /^[A-Za-z0-9_-]{22}$/;
@@ -115,9 +117,13 @@ test.describe('daily drift challenge', () => {
     await expect(dialog(page)).toContainText(/Snowy road · .?16 °C · wind 7 mph/);
     await expect(dialog(page)).toContainText('Dark there now');
     await expect(dialog(page)).toContainText('7 drivers so far');
-    await expect(dialog(page)).toContainText('(9–14 in Helsinki)');
-    // No results while it's open.
-    await expect(dialog(page).getByRole('list', { name: 'Results' })).toHaveCount(0);
+    // The hours in the player's own time zone, named: anyone anywhere can join.
+    await expect(dialog(page).locator('.daily__hours')).toHaveText(
+      'Every day: a new place at 13:15, the results at 13:00. Times in your time zone, Europe/Oslo.',
+    );
+    await expect(dialog(page)).toContainText('Closes in 22 h 55 min.');
+    // While a round is open, only the last round's results show.
+    await expect(dialog(page)).toContainText('Last round: Fairbanks');
 
     const name = dialog(page).getByRole('textbox', { name: 'Nickname' });
     await name.fill('x!');
@@ -127,7 +133,7 @@ test.describe('daily drift challenge', () => {
     await dialog(page).getByRole('button', { name: 'Drive' }).click();
     await expect(page.locator('.drift__canvas')).toBeVisible();
     await expect(title(page)).toHaveText('Daily drift: Fairbanks');
-    await expect(dialog(page)).toContainText('The weather as it was at 9:00 Helsinki time');
+    await expect(dialog(page)).toContainText('The weather as it was when this round opened');
     // The day's course, not the usual "next course" line.
     await expect(page.locator('.drift__next')).toHaveCount(0);
 
@@ -200,11 +206,11 @@ test.describe('daily drift challenge', () => {
     await expect(dialog(page).getByRole('textbox', { name: 'Nickname' })).toHaveValue('');
   });
 
-  test('before 9: when it opens, and yesterday’s results', async ({ page }) => {
+  test('between rounds: when the next opens, and the last round’s results', async ({ page }) => {
     await openDaily(page, { status: 'before', runs: [] });
     await expect(title(page)).toHaveText('Daily drift');
-    await expect(dialog(page)).toContainText('Today’s place is revealed in');
-    await expect(dialog(page)).toContainText('Yesterday’s results: Fairbanks');
+    await expect(dialog(page)).toContainText('The next place is revealed in 10 min.');
+    await expect(dialog(page)).toContainText('Last round: Fairbanks');
     await expect(
       dialog(page).getByRole('list', { name: 'Results' }).getByRole('listitem'),
     ).toHaveCount(4);
@@ -232,7 +238,7 @@ test.describe('daily drift challenge', () => {
     ]);
     await expect(rows.nth(3)).toHaveClass(/daily__row--you/);
     await expect(dialog(page)).toContainText('You: #4 of 12, 2,500');
-    await expect(dialog(page)).toContainText('The next place is revealed at');
+    await expect(dialog(page)).toContainText('The next place is revealed at 13:15 your time.');
 
     await dialog(page).getByRole('button', { name: 'Share result' }).click();
     await expect

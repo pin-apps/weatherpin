@@ -451,8 +451,10 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   deleted 180 days after its last use (owner, 2026-12-04).
   `daily-drift.ts` (+ `daily-drift-places.ts`): the daily drift challenge,
   `GET /api/daily-drift/today`, `POST …/run`, `GET …/board`; one
-  SQLite-backed Durable Object per Helsinki date (`DailyDrift`, EU
-  jurisdiction), open 9–14 Helsinki time, the board after 14:00. The
+  SQLite-backed Durable Object per round (`DailyDrift`, EU jurisdiction),
+  named by the Helsinki date it closes: open 14:15 the day before to
+  14:00 Helsinki time (owner: play any time, from any time zone), the
+  board after 14:00 (the lobby shows the time zone it uses). The
   day's place by an HMAC of the date (secret `DAILY_DRIFT_SECRET`, set in
   the dashboard), its weather read once (one Open-Meteo call a day) and
   frozen; each run is the steering per step, replayed on the server with

@@ -136,7 +136,22 @@ test.describe('daily drift challenge', () => {
     await expect(dialog(page)).toContainText('You: #4 of 12, 2,500');
     await expect(dialog(page)).toContainText('Final at 13:00 your time.');
     // The leader's run isn't given away while the round is open.
-    await expect(dialog(page).getByRole('button', { name: 'Race the winner' })).toHaveCount(0);
+    await expect(
+      dialog(page).locator('.daily__standings').getByRole('button', { name: 'Race the winner' }),
+    ).toHaveCount(0);
+
+    // The last round's winner, to race straight from here (all round long).
+    await expect(dialog(page).locator('.daily__winner')).toHaveText(
+      '🥇 Last round’s winner: Snowqueen, 5,120 in Fairbanks',
+    );
+    await dialog(page)
+      .locator('.daily__last')
+      .getByRole('button', { name: 'Race the winner' })
+      .click();
+    await expect(dialog(page)).toContainText('Beat 5,120');
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toBeVisible();
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
 
     // The last round's final results, its winner to race, and back.
     await dialog(page).getByRole('button', { name: 'Last round’s results' }).click();
@@ -367,7 +382,7 @@ test.describe('daily drift challenge', () => {
       await expect(title(page)).toHaveText('Päivän drifti: Fairbanks');
       await expect(dialog(page)).toContainText('7 kuljettajaa tähän mennessä');
       await expect(dialog(page).getByRole('textbox', { name: 'Nimimerkki' })).toBeVisible();
-      await expect(dialog(page).getByRole('button', { name: 'Aja' })).toBeVisible();
+      await expect(dialog(page).getByRole('button', { name: 'Aja', exact: true })).toBeVisible();
     });
   });
 });

@@ -363,11 +363,44 @@ function standings(today: Today): HTMLElement {
   return box;
 }
 
+/**
+ * The last round's winner, raced from here (a ghost, not sent) without
+ * opening its results first; and the results. Both all round long.
+ */
 function lastRoundButton(date: string): HTMLElement {
-  const button = el('button', 'button daily__last', dd('lastRound'));
+  const last = previousDay(date);
+  const box = el('div', 'daily__last');
+  const button = el('button', 'button daily__last-results', dd('lastRound'));
   button.type = 'button';
-  button.addEventListener('click', () => void results(previousDay(date), false));
-  return button;
+  button.addEventListener('click', () => void results(last, false));
+  box.append(button);
+  getJson<Board>(`${API}/board?date=${last}&player=${loadSaved().player}`)
+    .then((board) => {
+      const winner = board.winner;
+      if (!winner || !board.place || !board.road) return;
+      const place = board.place;
+      const road = board.road;
+      const race = el('button', 'button fun-primary daily__race', dd('raceWinner'));
+      race.type = 'button';
+      race.addEventListener('click', () =>
+        practice(last, false, Date.parse(board.closesAt) + 24 * 3600 * 1000, place, road, winner),
+      );
+      box.replaceChildren(
+        el(
+          'p',
+          'daily__winner',
+          dd('lastWinner', {
+            name: winner.nickname,
+            score: number(winner.score),
+            place: place.name,
+          }),
+        ),
+        race,
+        button,
+      );
+    })
+    .catch(() => undefined);
+  return box;
 }
 
 /** "2026-12-16" → "2026-12-15". */

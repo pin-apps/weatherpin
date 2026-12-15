@@ -7,8 +7,8 @@
 // through how the car drives. Numbers are starting points, tuned on the
 // user's iPhone.
 
-import type { Surface } from './physics';
-import { exp } from './exact-math';
+import type { Surface } from './physics.ts';
+import { exp } from './exact-math.ts';
 
 export const TYRES = ['allSeason', 'summer', 'studded', 'slicks'] as const;
 export const ENGINES = ['medium', 'small', 'big', 'electric'] as const;

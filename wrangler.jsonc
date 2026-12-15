@@ -27,8 +27,16 @@
   // Durable Object per sync key, holding only an encrypted copy. Free plan
   // (SQLite-backed objects only): 100,000 requests and 100,000 row writes
   // a day, 5 GB in all.
+  // The daily drift challenge (worker/daily-drift.ts): one per day, deleted
+  // 2 days after its board opens.
   "durable_objects": {
-    "bindings": [{ "name": "SYNC", "class_name": "SyncStore" }],
+    "bindings": [
+      { "name": "SYNC", "class_name": "SyncStore" },
+      { "name": "DAILY", "class_name": "DailyDrift" },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncStore"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SyncStore"] },
+    { "tag": "v2", "new_sqlite_classes": ["DailyDrift"] },
+  ],
 }

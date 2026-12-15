@@ -439,7 +439,18 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   free plan, EU jurisdiction: runs and stores only in the EU): an encrypted blob the Worker can't read (the app encrypts;
   the id and the write proof are derived from the key, only the proof's
   SHA-256 is kept), version check (412), ≤ 96 KB,
-  deleted 180 days after its last use (owner, 2026-12-04)
+  deleted 180 days after its last use (owner, 2026-12-04).
+  `daily-drift.ts` (+ `daily-drift-places.ts`): the daily drift challenge,
+  `GET /api/daily-drift/today`, `POST …/run`, `GET …/board`; one
+  SQLite-backed Durable Object per Helsinki date (`DailyDrift`, EU
+  jurisdiction), open 9–14 Helsinki time, the board after 14:00. The
+  day's place by an HMAC of the date (secret `DAILY_DRIFT_SECRET`, set in
+  the dashboard), its weather read once (one Open-Meteo call a day) and
+  frozen; each run is the steering per step, replayed on the server with
+  `src/drift` (bit-identical: `exact-math.ts`), so the server's score is
+  the score. A random player id and a nickname (unique per day, rude
+  words refused, the owner hides others with `DAILY_DRIFT_HIDDEN`), ≤ 30
+  runs a day; no IPs; deleted 2 days after the board opens
 - `.github/workflows/cleanup.yml` — deletes old CI test reports (keeps the
   newest 3) and finished raw shard results: once on landing, Mondays, and
   from Run workflow; the free plan has 0.5 GB of Actions storage, reports

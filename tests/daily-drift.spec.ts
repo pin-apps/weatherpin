@@ -85,7 +85,13 @@ async function fakeServer(page: Page, fake: Fake) {
               },
       });
     }
-    if (action === 'board') return route.fulfill({ json: board });
+    if (action === 'board') {
+      // This round while open: the standings so far, no winner's run yet.
+      const thisRound = url.searchParams.get('date') === DATE && fake.status === 'open';
+      return route.fulfill({
+        json: thisRound ? { ...board, ...HOURS.open, status: 'open', winner: undefined } : board,
+      });
+    }
     if (action === 'run') {
       const body = route.request().postDataJSON() as Record<string, string>;
       fake.runs.push(body);
@@ -122,8 +128,20 @@ test.describe('daily drift challenge', () => {
       'Every day: a new place at 13:15, the results at 13:00. Times in your time zone, Europe/Oslo.',
     );
     await expect(dialog(page)).toContainText('Closes in 22 h 55 min.');
-    // While a round is open, only the last round's results show.
-    await expect(dialog(page)).toContainText('Last round: Fairbanks');
+    // The standings are always there; final at 14:00 Helsinki time.
+    await expect(dialog(page)).toContainText('Standings now');
+    await expect(
+      dialog(page).getByRole('list', { name: 'Results' }).getByRole('listitem'),
+    ).toHaveText(['🥇Snowqueen5,120', '🥈Mika_774,810', '🥉Åsa3,990', '4.Tester2,500']);
+    await expect(dialog(page)).toContainText('You: #4 of 12, 2,500');
+    await expect(dialog(page)).toContainText('Final at 13:00 your time.');
+    // The leader's run isn't given away while the round is open.
+    await expect(dialog(page).getByRole('button', { name: 'Race the winner' })).toHaveCount(0);
+
+    // The last round's final results, its winner to race, and back.
+    await dialog(page).getByRole('button', { name: 'Last round’s results' }).click();
+    await expect(dialog(page).getByRole('button', { name: 'Race the winner' })).toBeVisible();
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
 
     const name = dialog(page).getByRole('textbox', { name: 'Nickname' });
     await name.fill('x!');

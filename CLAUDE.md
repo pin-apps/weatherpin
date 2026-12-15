@@ -454,7 +454,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   SQLite-backed Durable Object per round (`DailyDrift`, EU jurisdiction),
   named by the Helsinki date it closes: open 14:15 the day before to
   14:00 Helsinki time (owner: play any time, from any time zone), the
-  board after 14:00 (the lobby shows the time zone it uses). The
+  standings always (final at 14:00, the winner's run for a ghost only
+  then; the lobby shows the time zone it uses). The
   day's place by an HMAC of the date (secret `DAILY_DRIFT_SECRET`, set in
   the dashboard), its weather read once (one Open-Meteo call a day) and
   frozen; each run is the steering per step, replayed on the server with

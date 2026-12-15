@@ -98,3 +98,7 @@
 .daily__score {
   font-variant-numeric: tabular-nums;
 }
+
+.daily__last {
+  margin-top: 4px;
+}

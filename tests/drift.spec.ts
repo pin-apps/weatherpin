@@ -360,6 +360,7 @@ test.describe('drift game', () => {
       'close button': '.drift__close',
       'sound button': '#drift .fun-sound',
       'garage button': '.drift__garage',
+      'daily drift button': '.drift__daily-link',
     });
     expect(boxes.map((b) => b.name)).toEqual([
       'drift card',
@@ -367,6 +368,7 @@ test.describe('drift game', () => {
       'close button',
       'sound button',
       'garage button',
+      'daily drift button',
     ]);
     expect(offScreen(page, boxes)).toEqual([]);
     const track = boxes.find((b) => b.name === 'track')!;

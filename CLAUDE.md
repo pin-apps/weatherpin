@@ -318,8 +318,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `src/slalom/CLAUDE.md`
 - `src/daily-drift/` — the daily drift challenge (Beta), opened only by
   `#daily-drift` or `weatherpin.app/drift` (`public/drift/index.html`, a
-  no-script redirect, noindex, not in the sitemap; nothing on the main
-  screen yet): the day's place and frozen road from the Worker
+  no-script redirect, noindex, not in the sitemap), or "🏁 Daily drift"
+  beside the garage in the drift game (its only way in from the app;
+  owner, 2026-12-15: nothing on the main screen): the day's place and frozen road from the Worker
   (`worker/daily-drift.ts`), a nickname, runs in the drift game's own
   dialog (`openDailyDrift`, each finished run's steering sent and
   replayed by the server), the results after 14:00 Helsinki time and the

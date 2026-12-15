@@ -39,6 +39,13 @@ only when working here. The root file's rules still apply.
   and are drawn over the track; a windsock shows the wind (not in a
   friend's link: day and clear).
   Texts side by side in `texts.ts`
+- `exact-math.ts` (2026-12-15): the game's own `sin`, `cos`, `acos`,
+  `atan2`, `exp` and `hypot`, from + − × ÷ and `Math.sqrt` only, so a run
+  gives the very same bits in Safari, Chrome and on the server (Math's own
+  may differ in the last digit, and a 30 s run can grow that into another
+  score). The daily challenge replays runs on the server: never use
+  `Math.sin` & co. in `physics.ts`, `course.ts`, `car.ts` or `surface.ts`
+  (`tests/drift-exact.spec.ts` fails)
 - The garage (`car.ts`, 2026-11-30, the user's design): optional ("Drive"
   uses the standard car, exactly the pre-garage car: a test replays
   recorded runs), all parts open, each a trade-off, no score bonuses (a

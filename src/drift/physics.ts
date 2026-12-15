@@ -7,6 +7,7 @@
 
 import { BASE_GRIP, STANDARD_STATS, type CarStats } from './car';
 import type { Course } from './course';
+import { acos, cos, hypot, sin } from './exact-math';
 
 // Shared with the other games; drift's own modules import them from here.
 export { seededRandom, stepsDue } from '../game-steps';
@@ -122,7 +123,7 @@ export interface World {
 export function windPush(speed: number, fromDegrees: number): Point {
   const push = Math.min(Math.max(speed, 0) * 0.0025, MAX_WIND_PUSH);
   const towards = ((fromDegrees + 180) * Math.PI) / 180;
-  return { x: Math.sin(towards) * push, y: -Math.cos(towards) * push };
+  return { x: sin(towards) * push, y: -cos(towards) * push };
 }
 
 export function newWorld(
@@ -167,9 +168,9 @@ export function newWorld(
   };
 }
 
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const distance = (a: Point, b: Point) => hypot(a.x - b.x, a.y - b.y);
 
-export const speedOf = (world: World) => Math.hypot(world.vx, world.vy);
+export const speedOf = (world: World) => hypot(world.vx, world.vy);
 export const finished = (world: World) => world.steps >= world.endAt;
 export const secondsLeft = (world: World) =>
   Math.max(0, Math.ceil((world.endAt - world.steps) / STEPS_PER_SECOND));
@@ -178,8 +179,8 @@ export const secondsLeft = (world: World) =>
 export function driftAngle(world: World): number {
   const speed = speedOf(world);
   if (speed === 0) return 0;
-  const along = (world.vx * Math.cos(world.heading) + world.vy * Math.sin(world.heading)) / speed;
-  return Math.acos(Math.min(1, Math.max(-1, along)));
+  const along = (world.vx * cos(world.heading) + world.vy * sin(world.heading)) / speed;
+  return acos(Math.min(1, Math.max(-1, along)));
 }
 
 /** Did the move from p to q cross the line a–b? */
@@ -203,8 +204,8 @@ export function step(world: World, steer: Steer): void {
   // Front-wheel drive turns less the faster it goes (understeer).
   const understeer = 1 - car.understeer * Math.min(1, speed / car.maxSpeed);
   world.heading += world.steer * car.steerRate * Math.min(1, speed / FULL_STEER_SPEED) * understeer;
-  const fx = Math.cos(world.heading);
-  const fy = Math.sin(world.heading);
+  const fx = cos(world.heading);
+  const fy = sin(world.heading);
   let vx = world.vx + fx * car.accel;
   let vy = world.vy + fy * car.accel;
 
@@ -217,7 +218,7 @@ export function step(world: World, steer: Steer): void {
   const sideways = (-vx * fy + vy * fx) * (1 - grip);
   vx = forward * fx - sideways * fy + world.wind.x * car.wind;
   vy = forward * fy + sideways * fx + world.wind.y * car.wind;
-  const newSpeed = Math.hypot(vx, vy);
+  const newSpeed = hypot(vx, vy);
   if (newSpeed > car.maxSpeed) {
     vx *= car.maxSpeed / newSpeed;
     vy *= car.maxSpeed / newSpeed;
@@ -278,7 +279,7 @@ function bounceOffWalls(world: World) {
     world.x = left ? CAR_RADIUS + 1 : WIDTH - CAR_RADIUS - 1;
     world.vx = (left ? 1 : -1) * Math.abs(world.vx) * WALL_BOUNCE;
     world.vy *= WALL_BOUNCE;
-    if (left === Math.cos(world.heading) < 0) world.heading = Math.PI - world.heading;
+    if (left === cos(world.heading) < 0) world.heading = Math.PI - world.heading;
     bounced = true;
   }
   if (world.y < CAR_RADIUS || world.y > HEIGHT - CAR_RADIUS) {
@@ -286,7 +287,7 @@ function bounceOffWalls(world: World) {
     world.y = top ? CAR_RADIUS + 1 : HEIGHT - CAR_RADIUS - 1;
     world.vy = (top ? 1 : -1) * Math.abs(world.vy) * WALL_BOUNCE;
     world.vx *= WALL_BOUNCE;
-    if (top === Math.sin(world.heading) < 0) world.heading = -world.heading;
+    if (top === sin(world.heading) < 0) world.heading = -world.heading;
     bounced = true;
   }
   // Scraping along a wall costs once, not every step.
@@ -305,8 +306,8 @@ function score(world: World) {
     world.combo = combo;
     world.pending += ((angle * 180) / Math.PI) * speed * SCORE_RATE * world.combo;
     world.skids.push({
-      x: world.x - Math.cos(world.heading) * CAR_RADIUS,
-      y: world.y - Math.sin(world.heading) * CAR_RADIUS,
+      x: world.x - cos(world.heading) * CAR_RADIUS,
+      y: world.y - sin(world.heading) * CAR_RADIUS,
     });
   } else {
     if (world.drifting) world.skids.push(null);

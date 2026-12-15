@@ -8,6 +8,7 @@
 // user's iPhone.
 
 import type { Surface } from './physics';
+import { exp } from './exact-math';
 
 export const TYRES = ['allSeason', 'summer', 'studded', 'slicks'] as const;
 export const ENGINES = ['medium', 'small', 'big', 'electric'] as const;
@@ -138,7 +139,7 @@ export function airPower(air: Air): number {
   if (air.temperature === undefined && air.pressure === undefined && air.elevation === undefined) {
     return 1;
   }
-  const pressure = air.pressure ?? 1013.25 * Math.exp(-(air.elevation ?? 0) / 8400);
+  const pressure = air.pressure ?? 1013.25 * exp(-(air.elevation ?? 0) / 8400);
   const kelvin = (air.temperature ?? 15) + 273.15;
   const density = (pressure / 1013.25) * (288.15 / kelvin);
   return clamp(density, 0.88, 1.08);

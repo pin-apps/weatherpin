@@ -4,6 +4,7 @@
 // Tried and tuned in the drift lab (2026-11-28).
 
 import { HEIGHT, WIDTH, seededRandom, type Point } from './physics';
+import { atan2, cos, hypot, sin } from './exact-math';
 
 export interface Gate {
   a: Point;
@@ -72,12 +73,12 @@ export function makeCourse(day: string): Course {
     t *= direction;
     if (eight) {
       return {
-        x: cx + a * 0.78 * Math.sin(2 * t) * (1 + k2 * Math.sin(t + p2)),
-        y: cy + b * Math.sin(t),
+        x: cx + a * 0.78 * sin(2 * t) * (1 + k2 * sin(t + p2)),
+        y: cy + b * sin(t),
       };
     }
-    const wobble = 1 + k1 * Math.sin(2 * t + p1) + k2 * Math.sin(3 * t + p2);
-    return { x: cx + a * Math.cos(t) * wobble, y: cy + b * Math.sin(t) * wobble };
+    const wobble = 1 + k1 * sin(2 * t + p1) + k2 * sin(3 * t + p2);
+    return { x: cx + a * cos(t) * wobble, y: cy + b * sin(t) * wobble };
   };
 
   const count = 4 + Math.floor(r() * 3);
@@ -98,7 +99,7 @@ export function makeCourse(day: string): Course {
     // could give no direction at all).
     const here = at(t);
     const next = at(t + 0.02);
-    const length = Math.hypot(next.x - here.x, next.y - here.y) || 1;
+    const length = hypot(next.x - here.x, next.y - here.y) || 1;
     const nx = -(next.y - here.y) / length;
     const ny = (next.x - here.x) / length;
     gates.push({
@@ -128,7 +129,7 @@ export function makeCourse(day: string): Course {
   return {
     gates,
     pylons,
-    start: { ...s0, heading: Math.atan2(s1.y - s0.y, s1.x - s0.x) },
+    start: { ...s0, heading: atan2(s1.y - s0.y, s1.x - s0.x) },
     puddles,
     eight,
   };

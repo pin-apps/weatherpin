@@ -316,6 +316,15 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   today's best run skis along as a ghost; "Share this run" sends a
   `#slalom=` link with the run as a ghost to beat; sound when turned on: see
   `src/slalom/CLAUDE.md`
+- `src/daily-drift/` — the daily drift challenge (Beta), opened only by
+  `#daily-drift` or `weatherpin.app/drift` (`public/drift/index.html`, a
+  no-script redirect, noindex, not in the sitemap; nothing on the main
+  screen yet): the day's place and frozen road from the Worker
+  (`worker/daily-drift.ts`), a nickname, runs in the drift game's own
+  dialog (`openDailyDrift`, each finished run's steering sent and
+  replayed by the server), the results after 14:00 Helsinki time and the
+  winner's run as a ghost. Saved as `daily-drift` (a random player id,
+  the nickname, today's best; not in Export). Tests: `tests/daily-drift.spec.ts`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`

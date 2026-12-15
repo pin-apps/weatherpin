@@ -121,6 +121,8 @@ export const test = base.extend<Options>({
       // Playwright's own screenshot stylesheet, blocked by our CSP in WebKit
       // (see snapshot()). Only while a screenshot is being taken.
       if (screenshotting.has(page) && message.text().includes('style-src')) return;
+      // A test that has the app's own server say no (expectRefusals()).
+      if (refusals.has(page) && REFUSAL.test(message.text())) return;
       // After goOffline(): the browser logs each request that fails.
       if (offline.has(page) && NETWORK_FAILURE.test(message.text())) return;
       // A request cut off while offline can be logged just after the
@@ -600,6 +602,16 @@ export function offScreen(page: Page, boxes: Box[]): string[] {
 const screenshotting = new WeakSet<Page>();
 
 const offline = new WeakSet<Page>();
+const refusals = new WeakSet<Page>();
+const REFUSAL = /Failed to load resource: the server responded with a status of (409|422|429|503)/;
+
+/**
+ * The test has the app's own server refuse a request on purpose (a name
+ * taken, a busy server): the browser logs each such answer; not an error.
+ */
+export function expectRefusals(page: Page): void {
+  refusals.add(page);
+}
 const wentOffline = new WeakSet<Page>();
 // Chromium's and WebKit's words for a request that failed offline.
 const NETWORK_FAILURE =

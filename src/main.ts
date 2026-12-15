@@ -799,7 +799,9 @@ const startPlace =
   // A friend's drift, maze or slalom run, the advent calendar, a guide
   // page's link to a feature: opened by their buttons' code
   // (drift-button.ts, …, feature-link.ts), loaded right after start-up.
-  /^#(drift=|maze=|slalom=|advent$|where$|ski-wax(&|$)|past-weather(&|$)|radar$)/.test(window.location.hash)
+  /^#(drift=|maze=|slalom=|advent$|where$|ski-wax(&|$)|past-weather(&|$)|radar$|daily-drift$)/.test(
+    window.location.hash,
+  )
     ? undefined
     : loadStartPlace());
 // Quick view: at #homescreen, or opening with no address of its own when

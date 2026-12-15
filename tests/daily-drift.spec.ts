@@ -1,0 +1,315 @@
+// The daily drift challenge (src/daily-drift/, #daily-drift or /drift):
+// the lobby before, during and after the 9–14 Helsinki window, nicknames,
+// a full run sent as its steering (and replayed here with the server's own
+// code: the score this browser showed must be the server's), the results
+// and racing the winner. The server is faked (/api/daily-drift/*); its own
+// tests are worker/daily-drift.test.ts.
+
+import AxeBuilder from '@axe-core/playwright';
+import type { Page, Route } from '@playwright/test';
+import { STANDARD_CAR, carCode } from '../src/drift/car';
+import { decodeSteer, encodeSteer, replayScore, type DailyRoad } from '../worker/daily-drift';
+import { expect, expectRefusals, test } from './helpers';
+
+const DATE = '2026-11-15';
+const PLACE = { name: 'Fairbanks', country: 'United States', lat: 64.84, lng: -147.72 };
+const ROAD: DailyRoad = {
+  surface: 'snow',
+  temperature: -16.5,
+  windSpeed: 3.3,
+  windFrom: 236,
+  night: true,
+  fog: false,
+  power: 1.08,
+};
+// The tests' clock is 2026-11-15 13:05 UTC (helpers.ts FIXED_NOW): the
+// day's hours around it, as each test needs.
+const HOURS = {
+  before: { opensAt: '2026-11-15T15:00:00.000Z', closesAt: '2026-11-15T20:00:00.000Z' },
+  open: { opensAt: '2026-11-15T12:00:00.000Z', closesAt: '2026-11-15T17:00:00.000Z' },
+  closed: { opensAt: '2026-11-15T07:00:00.000Z', closesAt: '2026-11-15T12:00:00.000Z' },
+};
+const TIMES = { date: DATE, ...HOURS.open };
+const PLAYER = /^[A-Za-z0-9_-]{22}$/;
+
+const dialog = (page: Page) => page.locator('#drift');
+const title = (page: Page) => page.locator('.drift__title-text');
+
+interface Fake {
+  status: 'before' | 'open' | 'closed';
+  /** The run endpoint's answer; default: the server's own replay. */
+  answer?: (body: Record<string, string>) => { status: number; json: unknown };
+  runs: Record<string, string>[];
+}
+
+function winnerRun() {
+  // A run that always ends: straight on until time is up.
+  return encodeSteer(Array(1800).fill(0));
+}
+
+const board = {
+  date: DATE,
+  ...HOURS.closed,
+  status: 'closed',
+  place: PLACE,
+  road: ROAD,
+  drivers: 12,
+  top: [
+    { place: 1, nickname: 'Snowqueen', score: 5120, car: carCode(STANDARD_CAR) },
+    { place: 2, nickname: 'Mika_77', score: 4810, car: carCode(STANDARD_CAR) },
+    { place: 3, nickname: 'Åsa', score: 3990, car: carCode(STANDARD_CAR) },
+    { place: 4, nickname: 'Tester', score: 2500, car: carCode(STANDARD_CAR) },
+  ],
+  you: { place: 4, score: 2500, nickname: 'Tester' },
+  winner: { nickname: 'Snowqueen', score: 5120, car: carCode(STANDARD_CAR), steer: winnerRun() },
+};
+
+async function fakeServer(page: Page, fake: Fake) {
+  await page.route('**/api/daily-drift/**', async (route: Route) => {
+    const url = new URL(route.request().url());
+    const action = url.pathname.split('/').pop();
+    if (action === 'today') {
+      return route.fulfill({
+        json:
+          fake.status === 'before'
+            ? { date: DATE, ...HOURS.before, status: 'before' }
+            : {
+                date: DATE,
+                ...HOURS[fake.status],
+                status: fake.status,
+                place: PLACE,
+                road: ROAD,
+                drivers: 7,
+              },
+      });
+    }
+    if (action === 'board') return route.fulfill({ json: board });
+    if (action === 'run') {
+      const body = route.request().postDataJSON() as Record<string, string>;
+      fake.runs.push(body);
+      if (fake.answer) {
+        const { status, json } = fake.answer(body);
+        return route.fulfill({ status, json });
+      }
+      const score = replayScore(DATE, ROAD, body.car!, decodeSteer(body.steer!)!);
+      return route.fulfill({
+        json: { score, best: score, nickname: body.nickname, triesLeft: 29, drivers: 8 },
+      });
+    }
+    return route.fulfill({ status: 404, json: { error: 'Not found' } });
+  });
+}
+
+async function openDaily(page: Page, fake: Fake) {
+  await fakeServer(page, fake);
+  await page.goto('/#daily-drift');
+  await expect(dialog(page)).toBeVisible();
+}
+
+test.describe('daily drift challenge', () => {
+  test('open: today’s place and road, a nickname, then the game', async ({ page }) => {
+    await openDaily(page, { status: 'open', runs: [] });
+    await expect(title(page)).toHaveText('Daily drift: Fairbanks');
+    await expect(page.locator('.drift__title-emoji')).toHaveText('🏁');
+    await expect(dialog(page)).toContainText('Fairbanks, United States');
+    await expect(dialog(page)).toContainText(/Snowy road · .?16 °C · wind 7 mph/);
+    await expect(dialog(page)).toContainText('Dark there now');
+    await expect(dialog(page)).toContainText('7 drivers so far');
+    await expect(dialog(page)).toContainText('(9–14 in Helsinki)');
+    // No results while it's open.
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toHaveCount(0);
+
+    const name = dialog(page).getByRole('textbox', { name: 'Nickname' });
+    await name.fill('x!');
+    await dialog(page).getByRole('button', { name: 'Drive' }).click();
+    await expect(dialog(page).getByRole('alert')).toHaveText(/^Use 3–16 letters or digits/);
+    await name.fill('  Test   Driver ');
+    await dialog(page).getByRole('button', { name: 'Drive' }).click();
+    await expect(page.locator('.drift__canvas')).toBeVisible();
+    await expect(title(page)).toHaveText('Daily drift: Fairbanks');
+    await expect(dialog(page)).toContainText('The weather as it was at 9:00 Helsinki time');
+    // The day's course, not the usual "next course" line.
+    await expect(page.locator('.drift__next')).toHaveCount(0);
+
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
+    await expect(name).toHaveValue('Test Driver');
+  });
+
+  test('a full run goes as its steering, and the server’s replay gives the very score shown', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const fake: Fake = { status: 'open', runs: [] };
+    await openDaily(page, fake);
+    await dialog(page).getByRole('textbox', { name: 'Nickname' }).fill('Tester');
+    await dialog(page).getByRole('button', { name: 'Drive' }).click();
+    await page.locator('.drift__canvas').focus();
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(1200);
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.down('ArrowLeft');
+    await expect(page.locator('.drift__overlay')).toContainText('Score', { timeout: 80_000 });
+    await page.keyboard.up('ArrowLeft');
+
+    await expect(page.locator('.drift__status')).toHaveText(
+      /^Run saved: [\d,]+\. Your best today: [\d,]+\.$/,
+    );
+    expect(fake.runs).toHaveLength(1);
+    const run = fake.runs[0]!;
+    expect(run.player).toMatch(PLAYER);
+    expect(run.nickname).toBe('Tester');
+    expect(run.car).toBe(carCode(STANDARD_CAR));
+    const steer = decodeSteer(run.steer!)!;
+    // 30 s, less 2 s for each knock, more for each bonus.
+    expect(steer.length).toBeGreaterThan(300);
+    // What this browser showed is what the server will store.
+    const shown = Number(
+      (await page.locator('.drift__overlay .fun-result__value').textContent())!.replace(/\D/g, ''),
+    );
+    expect(replayScore(DATE, ROAD, run.car!, steer)).toBe(shown);
+
+    // Kept on this device: the same player next time, the name held today.
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('nordic-weather:daily-drift') ?? 'null'),
+    );
+    expect(saved).toMatchObject({ player: run.player, nickname: 'Tester', nicknameDate: DATE });
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
+    await expect(dialog(page)).toContainText('Driving as Tester');
+    await expect(dialog(page).getByRole('textbox', { name: 'Nickname' })).toHaveCount(0);
+  });
+
+  test('a nickname someone took today: asked again', async ({ page }) => {
+    test.setTimeout(120_000);
+    const fake: Fake = {
+      status: 'open',
+      runs: [],
+      answer: () => ({ status: 409, json: { error: 'Nickname taken' } }),
+    };
+    expectRefusals(page);
+    await openDaily(page, fake);
+    await dialog(page).getByRole('textbox', { name: 'Nickname' }).fill('Mika_77');
+    await dialog(page).getByRole('button', { name: 'Drive' }).click();
+    await page.locator('.drift__canvas').focus();
+    await page.keyboard.down('ArrowLeft');
+    await expect(page.locator('.drift__status')).toHaveText(
+      'Someone took that nickname today. Try another.',
+      { timeout: 80_000 },
+    );
+    await page.keyboard.up('ArrowLeft');
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
+    await expect(dialog(page).getByRole('textbox', { name: 'Nickname' })).toHaveValue('');
+  });
+
+  test('before 9: when it opens, and yesterday’s results', async ({ page }) => {
+    await openDaily(page, { status: 'before', runs: [] });
+    await expect(title(page)).toHaveText('Daily drift');
+    await expect(dialog(page)).toContainText('Today’s place is revealed in');
+    await expect(dialog(page)).toContainText('Yesterday’s results: Fairbanks');
+    await expect(
+      dialog(page).getByRole('list', { name: 'Results' }).getByRole('listitem'),
+    ).toHaveCount(4);
+    await expect(dialog(page).getByRole('textbox', { name: 'Nickname' })).toHaveCount(0);
+  });
+
+  test('after 14: the results, your place, race the winner (not sent), share', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          (window as unknown as { shared?: ShareData }).shared = data;
+        },
+      });
+    });
+    const fake: Fake = { status: 'closed', runs: [] };
+    await openDaily(page, fake);
+    await expect(title(page)).toHaveText('Daily drift: Fairbanks');
+    const rows = dialog(page).getByRole('list', { name: 'Results' }).getByRole('listitem');
+    await expect(rows).toHaveText([
+      '🥇Snowqueen5,120',
+      '🥈Mika_774,810',
+      '🥉Åsa3,990',
+      '4.Tester2,500',
+    ]);
+    await expect(rows.nth(3)).toHaveClass(/daily__row--you/);
+    await expect(dialog(page)).toContainText('You: #4 of 12, 2,500');
+    await expect(dialog(page)).toContainText('The next place is revealed at');
+
+    await dialog(page).getByRole('button', { name: 'Share result' }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { shared?: ShareData }).shared?.text))
+      .toMatch(/^#4 of 12 in the daily drift at Fairbanks 🏁\nhttps:\/\/.+\/drift$/);
+
+    await dialog(page).getByRole('button', { name: 'Race the winner' }).click();
+    await expect(page.locator('.drift__canvas')).toBeVisible();
+    await expect(page.locator('.drift__overlay')).toHaveText('Beat 5,120: tap to start');
+    await expect(dialog(page)).toContainText('Practice: the results are in');
+    await dialog(page).getByRole('button', { name: '‹ Daily drift' }).click();
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toBeVisible();
+    expect(fake.runs).toHaveLength(0);
+  });
+
+  test('weatherpin.app/drift opens it; closing leaves the plain map', async ({ page }) => {
+    await fakeServer(page, { status: 'open', runs: [] });
+    await page.goto('/drift');
+    await expect(dialog(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/#daily-drift$/);
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+  });
+
+  test('no connection: says so, and tries again', async ({ page }) => {
+    expectRefusals(page);
+    let fail = true;
+    await page.route('**/api/daily-drift/**', (route) =>
+      fail
+        ? route.fulfill({ status: 503, body: 'busy' })
+        : route.fulfill({
+            json: { ...TIMES, status: 'open', place: PLACE, road: ROAD, drivers: 0 },
+          }),
+    );
+    await page.goto('/#daily-drift');
+    await expect(dialog(page)).toContainText('The daily drift couldn’t be loaded.');
+    fail = false;
+    await dialog(page).getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog(page)).toContainText('0 drivers so far');
+  });
+
+  const scan = async (page: Page) =>
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .include('#drift')
+        .analyze()
+    ).violations.map((v) => `${v.id}: ${v.help}`);
+
+  test('accessible: the lobby', async ({ page }) => {
+    await openDaily(page, { status: 'open', runs: [] });
+    await expect(dialog(page).getByRole('textbox', { name: 'Nickname' })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  });
+
+  test('accessible: the results', async ({ page }) => {
+    await openDaily(page, { status: 'closed', runs: [] });
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  });
+
+  test('fits the screen', { tag: '@layout' }, async ({ page }) => {
+    await openDaily(page, { status: 'closed', runs: [] });
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toBeVisible();
+    const overflow = await dialog(page).evaluate((card) => card.scrollWidth - card.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test.describe('in Finnish', () => {
+    test.use({ locale: 'fi-FI' });
+
+    test('the lobby in Finnish', async ({ page }) => {
+      await openDaily(page, { status: 'open', runs: [] });
+      await expect(title(page)).toHaveText('Päivän drifti: Fairbanks');
+      await expect(dialog(page)).toContainText('7 kuljettajaa tähän mennessä');
+      await expect(dialog(page).getByRole('textbox', { name: 'Nimimerkki' })).toBeVisible();
+      await expect(dialog(page).getByRole('button', { name: 'Aja' })).toBeVisible();
+    });
+  });
+});

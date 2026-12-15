@@ -32,17 +32,19 @@ import {
   type Steer,
   type Surface,
 } from '../src/drift/physics.ts';
+import { decodeSteer } from '../src/drift/steer-code.ts';
 import { roadFor } from '../src/drift/surface.ts';
 import { seedOf } from '../src/game-steps.ts';
 import type { Forecast } from '../src/weather/api.ts';
 import { PLACES } from './daily-drift-places.ts';
 
+export { decodeSteer, encodeSteer } from '../src/drift/steer-code.ts';
+
 export const OPEN_HOUR = 9;
 export const CLOSE_HOUR = 14;
 /** Runs a player may send a day (best counts). */
 export const MAX_TRIES = 30;
-/** Longest run, in steps: 30 s plus every bonus second there could be. */
-export const MAX_STEPS = 3600;
+export { MAX_STEPS } from '../src/drift/steer-code.ts';
 export const BOARD_SIZE = 50;
 /** The day's data goes this long after the board opens. */
 export const KEEP_MS = 2 * 24 * 3600 * 1000;
@@ -52,7 +54,6 @@ const MAX_BODY_CHARS = 8 * 1024;
 
 const PLAYER = /^[A-Za-z0-9_-]{22}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const STEER_RUNS = /^(?:[LNR][1-9]\d{0,3})+$/;
 const NICKNAME = /^[\p{L}\p{N}][\p{L}\p{N} _-]{1,14}[\p{L}\p{N}_-]$/u;
 
 export type Status = 'before' | 'open' | 'closed';
@@ -175,30 +176,6 @@ export const isDate = (text: string | null): text is string =>
   !!text && DATE.test(text) && !Number.isNaN(Date.parse(text));
 
 // ── The run ──
-
-/** "N12R40L3" → 12 × straight, 40 × right, 3 × left; undefined if odd. */
-export function decodeSteer(text: string): Steer[] | undefined {
-  if (!STEER_RUNS.test(text)) return undefined;
-  const steer: Steer[] = [];
-  for (const [, key, count] of text.matchAll(/([LNR])(\d+)/g)) {
-    const value: Steer = key === 'L' ? -1 : key === 'R' ? 1 : 0;
-    for (let i = 0; i < Number(count); i++) steer.push(value);
-    if (steer.length > MAX_STEPS) return undefined;
-  }
-  return steer;
-}
-
-/** The steering as runs (the app sends it so): see decodeSteer. */
-export function encodeSteer(steer: readonly Steer[]): string {
-  let text = '';
-  for (let i = 0; i < steer.length;) {
-    let j = i;
-    while (j < steer.length && steer[j] === steer[i] && j - i < 9999) j++;
-    text += `${steer[i] === -1 ? 'L' : steer[i] === 1 ? 'R' : 'N'}${j - i}`;
-    i = j;
-  }
-  return text;
-}
 
 /**
  * The run's score, replayed exactly as the game plays it (drift.ts): the

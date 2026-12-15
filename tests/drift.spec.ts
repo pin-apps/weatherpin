@@ -49,7 +49,9 @@ test.describe('drift game', () => {
 
     await placeAction(page, 'Drift here');
     await expect(card(page)).toBeVisible();
-    expect(seen.game).toBe(1);
+    // The game, and the tiny re-export file Vite adds since the daily drift
+    // loads the same code (both preloaded together).
+    expect(seen.game).toBeGreaterThanOrEqual(1);
     await expect(road(page)).toHaveText(/^Wet road, .?5 °C, grip 50 %$/);
     await expect(page.locator('.drift__wind')).toHaveText(/^Wind .+ from SW: it pushes the car\.$/);
     await expect(overlay(page)).toHaveText('Tap to start drifting');

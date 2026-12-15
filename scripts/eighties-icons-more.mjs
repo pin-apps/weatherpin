@@ -31,6 +31,25 @@ const face = (skin, features) =>
     features,
   );
 
+/** A medal on a ribbon, in `metal` with a glint of `shine`. */
+const place = (metal, shine) =>
+  art(
+    [
+      '.bbb...RRR.',
+      '..bbb.RRR..',
+      '...bbbRR...',
+      '....bRR....',
+      '...mmmmm...',
+      '..mmmmmmm..',
+      '.mmmsmmmmm.',
+      '.mmsmmmmmm.',
+      '.mmmmmmmmm.',
+      '.mmmmmmmmm.',
+      '..mmmmmmm..',
+      '...mmmmm...',
+    ].map((row) => row.replace(/m/g, metal).replace(/s/g, shine)),
+  );
+
 const square = (fill, light) =>
   shape((x, y) => {
     if (x < 1 || x > 14 || y < 1 || y > 14) return '';
@@ -817,6 +836,28 @@ export const MORE_ICONS = {
       '.yyyyyyyyy.',
       '..yyyyyyy..',
       '...yyyyy...',
+    ]),
+  },
+  // The daily drift's results: gold, silver and bronze, the 🏅's shape.
+  gold: { emoji: ['🥇'], grid: place('y', 'w') },
+  silver: { emoji: ['🥈'], grid: place('l', 'w') },
+  bronze: { emoji: ['🥉'], grid: place('o', 'y') },
+  chequeredFlag: {
+    emoji: ['🏁'],
+    grid: art([
+      'lkwkwkwkwkw',
+      'lwkwkwkwkwk',
+      'lkwkwkwkwkw',
+      'lwkwkwkwkwk',
+      'lkwkwkwkwkw',
+      'lwkwkwkwkwk',
+      'l..........',
+      'l..........',
+      'l..........',
+      'l..........',
+      'l..........',
+      'l..........',
+      'l..........',
     ]),
   },
   trophy: {

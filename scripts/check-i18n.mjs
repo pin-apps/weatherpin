@@ -100,6 +100,7 @@ const sideBySide = [
     'src/balloon',
     'src/layer',
     'src/drift',
+    'src/daily-drift',
     'src/maze',
     'src/advent',
     'src/sky-view',

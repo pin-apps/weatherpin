@@ -117,6 +117,27 @@ const clock = (iso: string | number) =>
     hour12: currentUnits().hour12,
   }).format(new Date(iso));
 
+/**
+ * A moment on Helsinki's clock with its official abbreviation, "14:00 EET"
+ * (EEST in summer): the share texts name the closing time for anyone,
+ * anywhere.
+ */
+function helsinkiClock(ms: number): string {
+  const time = new Intl.DateTimeFormat(currentUnits().dateLocale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: currentUnits().hour12,
+    timeZone: 'Europe/Helsinki',
+  }).format(ms);
+  const offset = new Intl.DateTimeFormat('en', {
+    timeZone: 'Europe/Helsinki',
+    timeZoneName: 'shortOffset',
+  })
+    .formatToParts(ms)
+    .find((part) => part.type === 'timeZoneName')?.value;
+  return `${time} ${offset === 'GMT+3' ? 'EEST' : 'EET'}`;
+}
+
 const placeName = (place: Place) => `${place.name}, ${place.country}`;
 
 function roadOf(road: DailyRoad): Road {
@@ -365,7 +386,7 @@ function play(today: Today, place: Place, road: DailyRoad, nickname: string) {
     back: () => void lobby(),
     submit: (steer, car) => send(today, nickname, steer, car),
     shareText: (score) =>
-      `${dd('shareOpen', { score: number(score), place: place.name })}\n${location.origin}/drift`,
+      `${dd('shareOpen', { score: number(score), place: place.name, time: helsinkiClock(Date.parse(today.closesAt)) })}\n${location.origin}/drift`,
   };
   openDailyDrift(pointOf(place), roadOf(road), today.date, mode);
 }
@@ -490,7 +511,11 @@ async function results(date: string, isToday: boolean) {
     race.type = 'button';
     const place = board.place;
     const road = board.road;
-    race.addEventListener('click', () => practice(board.date, isToday, place, road, winner));
+    // Shared from practice: beat it in the round open now, closing a day later.
+    const nextClose = Date.parse(board.closesAt) + 24 * 3600 * 1000;
+    race.addEventListener('click', () =>
+      practice(board.date, isToday, nextClose, place, road, winner),
+    );
     actions.append(race);
   }
   if (board.you) {
@@ -524,6 +549,7 @@ async function results(date: string, isToday: boolean) {
 function practice(
   date: string,
   isToday: boolean,
+  nextClose: number,
   place: Place,
   road: DailyRoad,
   winner: NonNullable<Board['winner']>,
@@ -536,7 +562,7 @@ function practice(
     sending: '',
     back: () => void results(date, isToday),
     shareText: (score) =>
-      `${dd('shareOpen', { score: number(score), place: place.name })}\n${location.origin}/drift`,
+      `${dd('shareOpen', { score: number(score), place: place.name, time: helsinkiClock(nextClose) })}\n${location.origin}/drift`,
   };
   openDailyDrift(pointOf(place), roadOf(road), date, mode, ghostOf(date, place, road, winner));
 }

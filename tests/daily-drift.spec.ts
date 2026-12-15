@@ -163,6 +163,14 @@ test.describe('daily drift challenge', () => {
     page,
   }) => {
     test.setTimeout(120_000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          (window as unknown as { shared?: ShareData }).shared = data;
+        },
+      });
+    });
     const fake: Fake = { status: 'open', runs: [] };
     await openDaily(page, fake);
     await dialog(page).getByRole('textbox', { name: 'Nickname' }).fill('Tester');
@@ -191,6 +199,15 @@ test.describe('daily drift challenge', () => {
       (await page.locator('.drift__overlay .fun-result__value').textContent())!.replace(/\D/g, ''),
     );
     expect(replayScore(DATE, ROAD, run.car!, steer)).toBe(shown);
+
+    // Shared: the closing time on Helsinki's clock, with its official
+    // abbreviation (EET in winter), so it means the same anywhere.
+    await page.locator('.drift__overlay').getByRole('button', { name: 'Share result' }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { shared?: ShareData }).shared?.text))
+      .toMatch(
+        /^I drove [\d,]+ in today’s daily drift at Fairbanks 🏁 Can you beat it before 14:00 EET\?\nhttps:\/\/.+\/drift$/,
+      );
 
     // Kept on this device: the same player next time, the name held today.
     const saved = await page.evaluate(() =>

@@ -230,10 +230,10 @@ const TEXTS = {
     nb: 'Neste sted avsløres kl. {time} din tid.',
   },
   shareOpen: {
-    en: 'I drove {score} in today’s daily drift at {place} 🏁 Can you beat it before 14:00 Helsinki time?',
-    fi: 'Ajoin {score} pistettä päivän driftissä paikassa {place} 🏁 Pystytkö parempaan ennen klo 14 Helsingin aikaa?',
-    sv: 'Jag körde {score} i dagens drift i {place} 🏁 Kan du slå det före kl. 14 Helsingforstid?',
-    nb: 'Jeg kjørte {score} i dagens drift i {place} 🏁 Klarer du å slå det før kl. 14 Helsingfors-tid?',
+    en: 'I drove {score} in today’s daily drift at {place} 🏁 Can you beat it before {time}?',
+    fi: 'Ajoin {score} pistettä päivän driftissä paikassa {place} 🏁 Pystytkö parempaan ennen klo {time}?',
+    sv: 'Jag körde {score} i dagens drift i {place} 🏁 Kan du slå det före kl. {time}?',
+    nb: 'Jeg kjørte {score} i dagens drift i {place} 🏁 Klarer du å slå det før kl. {time}?',
   },
   sharePlace: {
     en: '#{place} of {count} in the daily drift at {where} 🏁',

@@ -19,7 +19,9 @@ only when working here. The root file's rules still apply.
   rain → glare ice; snowfall → snowy; ≤ 0 °C after rain or snow in the last
   6 h (or freezing fog) → black ice; snow on the ground ≥ 1 cm → snowy;
   rain → wet (puddles on the line); else dry; grip 0.20/0.10/0.05/0.02/0.008,
-  shown as a % of dry. The wind pushes the car downwind. `physics.ts` is pure
+  shown as a % of dry. Breakaway (2026-12-15, owner: "slide a bit more"):
+  past ~10° of slide at speed the grip drops to 45 % (never below 0.06,
+  so snow and ice are unchanged): a dry road drifts after a flick. The wind pushes the car downwind. `physics.ts` is pure
   (no page): fixed 60 steps a second (`stepsDue`), steering that builds up,
   top speed 3.5; it reports events, which `drift.ts` turns into pops and
   sounds. `draw.ts` draws it with the app's colour variables. `sound.ts`:

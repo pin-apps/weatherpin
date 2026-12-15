@@ -220,13 +220,13 @@ function hoursLine(today: { opensAt: string; closesAt: string }) {
 /** The last round's results, under the lobby (a bonus: silent if they fail). */
 function lastResults(): HTMLElement {
   const box = el('div', 'daily__yesterday');
-  getJson<Board>(`${API}/board?player=${loadSaved().player}`).then(
-    (board) =>
+  getJson<Board>(`${API}/board?player=${loadSaved().player}`)
+    .then((board) =>
       box.replaceChildren(
         ...boardElements(board, dd('yesterday', { place: board.place?.name ?? '–' })),
       ),
-    () => undefined,
-  );
+    )
+    .catch(() => undefined);
   return box;
 }
 
@@ -393,6 +393,7 @@ async function send(today: Today, nickname: string, steer: Steer[], car: string)
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 function boardElements(board: Board, heading: string): HTMLElement[] {
+  if (!Array.isArray(board.top)) throw new Error('Not a board');
   const parts: HTMLElement[] = [el('h3', 'fun-heading daily__results', heading)];
   if (board.road) parts.push(...roadLines(board.road).slice(0, 1));
   if (!board.top.length) {

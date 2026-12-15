@@ -267,7 +267,7 @@ test.describe('daily drift challenge', () => {
     expectRefusals(page);
     let fail = true;
     await page.route('**/api/daily-drift/**', (route) =>
-      fail
+      fail || !route.request().url().includes('/today')
         ? route.fulfill({ status: 503, body: 'busy' })
         : route.fulfill({
             json: { ...TIMES, status: 'open', place: PLACE, road: ROAD, drivers: 0 },
@@ -278,6 +278,9 @@ test.describe('daily drift challenge', () => {
     fail = false;
     await dialog(page).getByRole('button', { name: 'Try again' }).click();
     await expect(dialog(page)).toContainText('0 drivers so far');
+    // The last round's results are a bonus: none, and nothing said.
+    await page.waitForTimeout(500);
+    await expect(dialog(page).getByRole('list', { name: 'Results' })).toHaveCount(0);
   });
 
   const scan = async (page: Page) =>

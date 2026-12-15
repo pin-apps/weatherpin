@@ -1,6 +1,6 @@
 // The daily drift challenge (#daily-drift, or weatherpin.app/drift): one
-// place a day for everyone, open 9:00–14:00 Helsinki time, the results
-// after. Its screens live in the drift game's own dialog: the lobby (the
+// place a day for everyone, each round open from 14:15 to 14:00 the next
+// day, Helsinki time, the results after (worker/daily-drift.ts). Its screens live in the drift game's own dialog: the lobby (the
 // day's place and road, a nickname, Drive), then the game in daily mode
 // (drift/drift.ts `openDailyDrift`, each finished run sent to the server,
 // which replays it: worker/daily-drift.ts), and the results once closed.
@@ -185,7 +185,10 @@ function countdown(until: number, text: (time: string) => string, done: () => vo
       done();
       return;
     }
-    line.textContent = text(formatDuration(Math.max(60, left)));
+    // The 15 minutes between rounds read "10 min", not "0 h 10 min".
+    line.textContent = text(
+      left < 3600 ? `${Math.max(1, Math.round(left / 60))} min` : formatDuration(left),
+    );
   };
   update();
   // Set after render() cleared the last one (the caller renders first).
@@ -196,16 +199,38 @@ function countdown(until: number, text: (time: string) => string, done: () => vo
   return line;
 }
 
+/** The device's time zone, as people read it ("America/New York"). */
+function timeZone(): string {
+  return (Intl.DateTimeFormat().resolvedOptions().timeZone ?? '').replace(/_/g, ' ');
+}
+
+/** When rounds start and end, in the player's own time zone, named. */
 function hoursLine(today: { opensAt: string; closesAt: string }) {
   return el(
     'p',
     'daily__hours',
-    dd('hours', { opens: clock(today.opensAt), closes: clock(today.closesAt) }),
+    dd('hours', {
+      opens: clock(today.opensAt),
+      closes: clock(today.closesAt),
+      zone: timeZone() || 'UTC',
+    }),
   );
 }
 
-async function before(today: Today) {
-  const yesterday = el('div', 'daily__yesterday');
+/** The last round's results, under the lobby (a bonus: silent if they fail). */
+function lastResults(): HTMLElement {
+  const box = el('div', 'daily__yesterday');
+  getJson<Board>(`${API}/board?player=${loadSaved().player}`)
+    .then((board) =>
+      box.replaceChildren(
+        ...boardElements(board, dd('yesterday', { place: board.place?.name ?? '–' })),
+      ),
+    )
+    .catch(() => undefined);
+  return box;
+}
+
+function before(today: Today) {
   render(
     dd('title'),
     el('p', 'daily__intro', dd('intro')),
@@ -215,16 +240,8 @@ async function before(today: Today) {
       (time) => dd('opensIn', { time }),
       () => void lobby(),
     ),
-    yesterday,
+    lastResults(),
   );
-  try {
-    const board = await getJson<Board>(`${API}/board`);
-    yesterday.replaceChildren(
-      ...boardElements(board, dd('yesterday', { place: board.place?.name ?? '–' })),
-    );
-  } catch {
-    // Yesterday's results are a bonus here: nothing to say if they fail.
-  }
 }
 
 function roadLines(road: DailyRoad): HTMLElement[] {
@@ -300,6 +317,7 @@ function open(today: Today, place: Place, road: DailyRoad) {
     problem,
     drive,
     el('p', 'daily__intro', dd('intro')),
+    lastResults(),
   );
 }
 
@@ -375,6 +393,7 @@ async function send(today: Today, nickname: string, steer: Steer[], car: string)
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 function boardElements(board: Board, heading: string): HTMLElement[] {
+  if (!Array.isArray(board.top)) throw new Error('Not a board');
   const parts: HTMLElement[] = [el('h3', 'fun-heading daily__results', heading)];
   if (board.road) parts.push(...roadLines(board.road).slice(0, 1));
   if (!board.top.length) {
@@ -449,8 +468,8 @@ async function results(date: string, isToday: boolean) {
   }
   const status = el('p', 'daily__status');
   status.setAttribute('role', 'status');
-  // Tomorrow's 9:00 Helsinki time, give or take a clock change.
-  const next = Date.parse(board.closesAt) + 19 * 3600 * 1000;
+  // The next round opens 15 minutes after this one closed.
+  const next = Date.parse(board.closesAt) + 15 * 60 * 1000;
   render(
     dd('titlePlace', { place: where }),
     ...boardElements(board, dd('results', { place: board.place ? placeName(board.place) : where })),

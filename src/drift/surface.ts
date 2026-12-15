@@ -1,9 +1,9 @@
 // What the drift game drives on, from the weather now at the place shown
 // (the forecast already loaded: no request of its own).
 
-import type { Forecast } from '../weather/api';
-import { airPower } from './car';
-import { windPush, type Point, type Surface } from './physics';
+import type { Forecast } from '../weather/api.ts';
+import { airPower } from './car.ts';
+import { windPush, type Point, type Surface } from './physics.ts';
 
 export interface Road {
   surface: Surface;

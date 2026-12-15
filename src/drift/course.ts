@@ -3,8 +3,8 @@
 // around pylons, with 4–6 gates across the racing line, either direction.
 // Tried and tuned in the drift lab (2026-11-28).
 
-import { HEIGHT, WIDTH, seededRandom, type Point } from './physics';
-import { atan2, cos, hypot, sin } from './exact-math';
+import { HEIGHT, WIDTH, seededRandom, type Point } from './physics.ts';
+import { atan2, cos, hypot, sin } from './exact-math.ts';
 
 export interface Gate {
   a: Point;

@@ -5,12 +5,12 @@
 // step comes back as events (drift.ts turns them into words and sounds).
 // Numbers tuned with the user in the drift lab (2026-11-28).
 
-import { BASE_GRIP, STANDARD_STATS, type CarStats } from './car';
-import type { Course } from './course';
-import { acos, cos, hypot, sin } from './exact-math';
+import { BASE_GRIP, STANDARD_STATS, type CarStats } from './car.ts';
+import type { Course } from './course.ts';
+import { acos, cos, hypot, sin } from './exact-math.ts';
 
 // Shared with the other games; drift's own modules import them from here.
-export { seededRandom, stepsDue } from '../game-steps';
+export { seededRandom, stepsDue } from '../game-steps.ts';
 
 export type Surface = 'dry' | 'rain' | 'snow' | 'ice' | 'glare';
 export type Steer = -1 | 0 | 1;

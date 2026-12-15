@@ -247,9 +247,11 @@ test.describe('drift car (the garage)', () => {
     return total;
   };
 
-  test('the standard car drives exactly as before the garage', () => {
+  test('the standard car drives exactly as recorded', () => {
     // Recorded with the physics before car.ts (2026-11-30): two steering
     // patterns on the day's course, in wind: score, steps, where it ended.
+    // Dry and wet recorded again with the breakaway (2026-12-15); ice as
+    // it always was (the breakaway leaves it alone).
     // The course as it was then (two of its gates were widened later).
     const course: Course = {
       ...makeCourse('2026-11-30'),
@@ -275,13 +277,13 @@ test.describe('drift car (the garage)', () => {
     };
     const expected = {
       weave: {
-        dry: [34, 747, 369, 50.048503],
-        rain: [649, 840, 294.791637, 62.901017],
+        dry: [907, 900, 172.047871, 351.883233],
+        rain: [0, 720, 331.018778, 408.128731],
         ice: [0, 698, 11, 313.519399],
       },
       circle: {
-        dry: [5, 660, 369, 236.125422],
-        rain: [313, 840, 47.980148, 40.110144],
+        dry: [51, 745, 302.611798, 11],
+        rain: [241, 740, 230.86789, 11],
         ice: [1579, 870, 200.552264, 143.157779],
       },
     };

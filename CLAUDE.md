@@ -465,6 +465,23 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   the id and the write proof are derived from the key, only the proof's
   SHA-256 is kept), version check (412), ≤ 96 KB,
   deleted 180 days after its last use (owner, 2026-12-04).
+  `eu-warnings.ts`: the rest of Europe's warnings (MeteoAlarm through
+  MeteoGate, CC BY 4.0), `GET /api/eu/warnings/<CC>` (the warnings in
+  effect or within 2 days, yellow to red, each area's box),
+  `/api/eu/warning/<CC>/<id>` (one, compact, English, with the CAP
+  `references` an update replaces) and `/api/eu/shape/<CC>/<area>` (an
+  outline, 0.005°); one SQLite-backed Durable Object per country
+  (`EuWarnings`, EU jurisdiction) so MeteoGate is read once for all: a
+  full read (4 "sent" windows, every page, 2 pages per call, the rest by
+  its alarm) on first ask and every 6 h, else every 10 min only what was
+  sent since; only while asked for, deleted after a week unasked; slower
+  when MeteoGate's hourly count is low, nothing until reset on 429, the
+  last list marked `stale` on failure. Texts and outlines read on demand
+  (their links are signed for ~1 h: renewed by one small query) and kept
+  a week; Cloudflare's cache in front (list 60 s). The key is an optional
+  Worker secret, `METEOGATE_KEY` (500 requests/h; 50 without), set in the
+  dashboard: never in the repo, never logged. Not used by the app yet
+  (BACKLOG).
   `daily-drift.ts` (+ `daily-drift-places.ts`): the daily drift challenge,
   `GET /api/daily-drift/today`, `POST …/run`, `GET …/board`; one
   SQLite-backed Durable Object per round (`DailyDrift`, EU jurisdiction),

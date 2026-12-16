@@ -1,0 +1,202 @@
+{
+  "code": [
+    "id:2.49.0.0.276.0.DWD.PVW.1797404160000.742a4cb7-1f8b-4bbf-bad9-7dae01777336",
+    "MCP:v2.0"
+  ],
+  "identifier": "2.49.0.0.276.0.DWD.PVW.1797404160000.742a4cb7-1f8b-4bbf-bad9-7dae01777336.MUL",
+  "incidents": "Alert",
+  "info": [
+    {
+      "area": [
+        {
+          "altitude": 0.0,
+          "areaDesc": "Insel Borkum",
+          "ceiling": 9842.5197,
+          "geocode": [
+            {
+              "value": "DE039",
+              "valueName": "EMMA_ID"
+            },
+            {
+              "value": "903457002",
+              "valueName": "WARNCELLID"
+            }
+          ]
+        },
+        {
+          "altitude": 0.0,
+          "areaDesc": "Kreis Friesland - Küste",
+          "ceiling": 9842.5197,
+          "geocode": [
+            {
+              "value": "DE104",
+              "valueName": "EMMA_ID"
+            },
+            {
+              "value": "903455002",
+              "valueName": "WARNCELLID"
+            }
+          ]
+        }
+      ],
+      "category": ["Met"],
+      "certainty": "Likely",
+      "contact": "Deutscher Wetterdienst",
+      "description": "Es treten Windböen mit Geschwindigkeiten um 55 km/h (15 m/s, 30 kn, Bft 7) aus südwestlicher Richtung auf.",
+      "event": "WINDBÖEN",
+      "eventCode": [
+        {
+          "value": "2.1.14",
+          "valueName": "PROFILE_VERSION"
+        },
+        {
+          "value": "© GeoBasis-DE / BKG 2021 (Daten modifiziert)",
+          "valueName": "LICENSE"
+        },
+        {
+          "value": "51",
+          "valueName": "II"
+        },
+        {
+          "value": "WIND",
+          "valueName": "GROUP"
+        },
+        {
+          "value": "255 235 59",
+          "valueName": "AREA_COLOR"
+        }
+      ],
+      "expires": "2026-12-17T00:00:00+01:00",
+      "headline": "Amtliche WARNUNG vor WINDBÖEN",
+      "instruction": "Hinweis auf: umherfliegende leichte Gegenstände. \nHandlungsempfehlungen: \nlose Gegenstände sichern; z.B. Zelte und Abdeckungen befestigen",
+      "language": "de-DE",
+      "onset": "2026-12-16T10:00:00+01:00",
+      "parameter": [
+        {
+          "value": "south-west",
+          "valueName": "wind direction"
+        },
+        {
+          "value": "~55 [km/h]",
+          "valueName": "gusts"
+        },
+        {
+          "value": "umherfliegende leichte Gegenstände",
+          "valueName": "impacts"
+        },
+        {
+          "value": "2; yellow; Moderate",
+          "valueName": "awareness_level"
+        },
+        {
+          "value": "1; Wind",
+          "valueName": "awareness_type"
+        }
+      ],
+      "responseType": ["Prepare"],
+      "senderName": "Deutscher Wetterdienst",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "https://dwd.de/warnungen"
+    },
+    {
+      "area": [
+        {
+          "altitude": 0.0,
+          "areaDesc": "Insel Borkum",
+          "ceiling": 9842.5197,
+          "geocode": [
+            {
+              "value": "DE039",
+              "valueName": "EMMA_ID"
+            },
+            {
+              "value": "903457002",
+              "valueName": "WARNCELLID"
+            }
+          ]
+        },
+        {
+          "altitude": 0.0,
+          "areaDesc": "Kreis Friesland - Küste",
+          "ceiling": 9842.5197,
+          "geocode": [
+            {
+              "value": "DE104",
+              "valueName": "EMMA_ID"
+            },
+            {
+              "value": "903455002",
+              "valueName": "WARNCELLID"
+            }
+          ]
+        }
+      ],
+      "category": ["Met"],
+      "certainty": "Likely",
+      "contact": "Deutscher Wetterdienst",
+      "description": "There is a risk of wind gusts (level 1 of 4).\nMax. gusts: ~ 55 km/h; Wind direction: south-west",
+      "event": "wind gusts",
+      "eventCode": [
+        {
+          "value": "2.1.14",
+          "valueName": "PROFILE_VERSION"
+        },
+        {
+          "value": "© GeoBasis-DE / BKG 2021 (Daten modifiziert)",
+          "valueName": "LICENSE"
+        },
+        {
+          "value": "51",
+          "valueName": "II"
+        },
+        {
+          "value": "WIND",
+          "valueName": "GROUP"
+        },
+        {
+          "value": "255 235 59",
+          "valueName": "AREA_COLOR"
+        }
+      ],
+      "expires": "2026-12-17T00:00:00+01:00",
+      "headline": "Official WARNING of WIND GUSTS",
+      "instruction": "Hazard(s) to expect: light objects flying through the air. \nRecommendations for what to do: \nSecure loose objects. For example, fasten tents and coverings.",
+      "language": "en",
+      "onset": "2026-12-16T10:00:00+01:00",
+      "parameter": [
+        {
+          "value": "south-west",
+          "valueName": "wind direction"
+        },
+        {
+          "value": "~55 [km/h]",
+          "valueName": "gusts"
+        },
+        {
+          "value": "light objects flying through the air",
+          "valueName": "impacts"
+        },
+        {
+          "value": "2; yellow; Moderate",
+          "valueName": "awareness_level"
+        },
+        {
+          "value": "1; Wind",
+          "valueName": "awareness_type"
+        }
+      ],
+      "responseType": ["Prepare"],
+      "senderName": "Deutscher Wetterdienst",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "https://dwd.de/warnungen"
+    }
+  ],
+  "msgType": "Alert",
+  "scope": "Public",
+  "sender": "opendata@dwd.de",
+  "sent": "2026-12-16T07:56:00+01:00",
+  "source": "PVW",
+  "status": "Actual"
+}

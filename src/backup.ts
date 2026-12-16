@@ -37,6 +37,9 @@ export const KEYS = [
   'drift',
   'slalom',
   'advent',
+  // The daily drift's random player id and nickname: one driver on all of
+  // a user's devices (else another device's nickname reads "taken").
+  'daily-drift',
 ];
 
 interface Backup {

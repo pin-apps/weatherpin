@@ -193,6 +193,38 @@ test.describe('sync between devices', () => {
     await other.page.context().close();
   });
 
+  test('the daily drift player syncs: one driver, one nickname, on every device', async ({
+    page,
+  }, testInfo) => {
+    const server = fakeSyncServer();
+    await serve(page, server);
+    const driver = { player: 'AbCdEfGhIjKlMnOpQrStUv', nickname: 'Snowqueen' };
+    await page.addInitScript(
+      (value) => localStorage.setItem('nordic-weather:daily-drift', value),
+      JSON.stringify(driver),
+    );
+    await openApp(page);
+    const settings = await turnOn(page);
+    await settings.getByRole('button', { name: 'Start new sync' }).click();
+    const link = await linkOf(page);
+
+    const other = await anotherDevice(page, testInfo);
+    await serve(other.page, server);
+    await openApp(other.page);
+    const otherSettings = await turnOn(other.page);
+    await otherSettings.getByLabel('Or paste the link from your other device').fill(link);
+    await otherSettings.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect
+      .poll(() =>
+        other.page.evaluate(() =>
+          JSON.parse(localStorage.getItem('nordic-weather:daily-drift') ?? 'null'),
+        ),
+      )
+      .toEqual(driver);
+    expect(other.problems).toEqual([]);
+    await other.page.context().close();
+  });
+
   test('a sync link opened in the browser: joins, and leaves the address', async ({
     page,
   }, testInfo) => {

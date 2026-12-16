@@ -12,6 +12,9 @@ const FAVOURITES = {
   places: [{ lat: 60.17, lng: 24.94, name: 'Helsinki, Finland' }],
 };
 
+/** A daily drift player id (22 base64url characters). */
+const DRIVER = 'AbCdEfGhIjKlMnOpQrStUv';
+
 async function seed(page: Page, items: Record<string, unknown>) {
   await page.addInitScript((data) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -49,6 +52,7 @@ test.describe('move to another device', () => {
       journey: { points: 120, badges: ['thunder'], reachedId: 'rainbow' },
       squares: { version: 1, squares: { '6656:598': 'r' } },
       'saved-forecasts': { places: [] },
+      'daily-drift': { player: DRIVER, nickname: 'Snowqueen' },
     });
     await openApp(page);
     const settings = await openSettings(page);
@@ -65,6 +69,8 @@ test.describe('move to another device', () => {
     // (Plus a point or two for today's visit.)
     expect(backup.saved.journey.points).toBeGreaterThanOrEqual(120);
     expect(backup.saved['saved-forecasts']).toBeUndefined();
+    // The daily drift's player: the same driver on the next device.
+    expect(backup.saved['daily-drift']).toEqual({ player: DRIVER, nickname: 'Snowqueen' });
     await expect(settings.getByText('Backup saved')).toBeVisible();
   });
 

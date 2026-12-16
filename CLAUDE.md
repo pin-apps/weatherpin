@@ -268,7 +268,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 - `src/backup.ts` + `src/storage-more.ts` — "Move to another device" in
   Settings (loaded on the first press): "📤 Export my data" puts the app's
   own items (favourites, start place, units, language, theme, skin, layer
-  choices, folded sections, levels, squares, quiz, balloon, drift, slalom, advent; no
+  choices, folded sections, levels, squares, quiz, balloon, drift, slalom, advent, daily drift; no
   caches) in `weatherpin-backup-<date>.json` (`{ app, version: 1, saved }`;
   the share sheet, else a download); "📥 Import data" reads one (≤ 2 MB,
   only known keys, each checked again when read), asks, replaces those
@@ -325,7 +325,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   dialog (`openDailyDrift`, each finished run's steering sent and
   replayed by the server), the results after 14:00 Helsinki time and the
   winner's run as a ghost. Saved as `daily-drift` (a random player id,
-  the nickname, today's best; not in Export). Tests: `tests/daily-drift.spec.ts`
+  the nickname, today's best; in Export and sync, so a user's devices
+  are one driver). Tests: `tests/daily-drift.spec.ts`
 - `src/advent-button.ts` + `src/advent/` — "🎄 Advent calendar" in the ⋯
   menu's main level through December (this device's date; the owner chose
   the menu: nothing over the map): see `src/advent/CLAUDE.md`

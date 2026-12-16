@@ -52,6 +52,7 @@ export const SWEDISH: Record<string, string> = {
   Tomorrow: 'I morgon',
   'Picture saved': 'Bilden sparad',
   "Couldn't make the picture": 'Det gick inte att göra bilden',
+  'Show the tips again': 'Visa tipsen igen',
   'Start here': 'Starta här',
   'The app will open here.': 'Appen öppnas här från och med nu.',
   'The app will open at the world map.': 'Appen öppnas vid världskartan från och med nu.',

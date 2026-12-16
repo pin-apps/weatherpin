@@ -54,6 +54,7 @@ export const FINNISH: Record<string, string> = {
   Tomorrow: 'Huomenna',
   'Picture saved': 'Kuva tallennettu',
   "Couldn't make the picture": 'Kuvan tekeminen ei onnistunut',
+  'Show the tips again': 'Näytä vinkit uudelleen',
   'Start here': 'Aloita tästä',
   'The app will open here.': 'Sovellus avautuu jatkossa tähän paikkaan.',
   'The app will open at the world map.': 'Sovellus avautuu jatkossa maailmankarttaan.',

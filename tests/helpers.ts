@@ -77,6 +77,11 @@ interface Options {
    * row; false keeps the app's own first-visit defaults (some folded).
    */
   sectionsOpen: boolean;
+  /**
+   * The first tips (src/first-tips/) for a new visitor: off by default, as
+   * for someone who put them away (every test starts as a new visitor).
+   */
+  firstTips: boolean;
 }
 
 /**
@@ -92,6 +97,7 @@ export const test = base.extend<Options>({
   marineMode: ['land', { option: true }],
   placeNameMode: ['none', { option: true }],
   sectionsOpen: [true, { option: true }],
+  firstTips: [false, { option: true }],
 
   page: async (
     {
@@ -103,6 +109,7 @@ export const test = base.extend<Options>({
       marineMode,
       placeNameMode,
       sectionsOpen,
+      firstTips,
     },
     use,
   ) => {
@@ -143,6 +150,7 @@ export const test = base.extend<Options>({
     // stop every animation at its first frame.
     await page.clock.setSystemTime(FIXED_NOW);
     if (sectionsOpen) await openAllSections(page);
+    if (!firstTips) await tipsSeen(page);
     await fakeNetwork(
       page,
       { forecastMode, airQualityMode, radarMode, warningsMode, marineMode, placeNameMode },
@@ -156,6 +164,19 @@ export const test = base.extend<Options>({
 });
 
 export { expect };
+
+/** The first tips put away, once per tab (as openAllSections). */
+async function tipsSeen(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      if (sessionStorage.getItem('test:tips-seen')) return;
+      sessionStorage.setItem('test:tips-seen', '1');
+      localStorage.setItem('nordic-weather:tips', JSON.stringify({ seen: true }));
+    } catch {
+      // Blocked storage: no tips are saved as seen; nothing to do.
+    }
+  });
+}
 
 /**
  * Saves "every section open" once per tab, as a user who unfolded them all
@@ -189,7 +210,7 @@ async function fakeNetwork(
     warningsMode,
     marineMode,
     placeNameMode,
-  }: Omit<Options, 'sectionsOpen'>,
+  }: Omit<Options, 'sectionsOpen' | 'firstTips'>,
   problems: string[],
 ) {
   await page.route('**/*', async (route) => {

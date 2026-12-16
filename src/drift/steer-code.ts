@@ -2,10 +2,10 @@
 // "N12R40L3" is 12 steps straight, 40 right, 3 left. The daily drift
 // challenge sends runs so, and the server replays them (worker/daily-drift.ts).
 
-import type { Steer } from './physics.ts';
+import { MAX_RUN_STEPS, type Steer } from './physics.ts';
 
-/** Longest run, in steps: 30 s plus every bonus second there could be. */
-export const MAX_STEPS = 3600;
+/** Longest run, in steps: 30 s plus bonus seconds, at most 90 s. */
+export const MAX_STEPS = MAX_RUN_STEPS;
 const STEER_RUNS = /^(?:[LNR][1-9]\d{0,3})+$/;
 
 /** "N12R40L3" → 12 × straight, 40 × right, 3 × left; undefined if odd. */

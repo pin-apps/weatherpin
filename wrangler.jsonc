@@ -29,14 +29,18 @@
   // a day, 5 GB in all.
   // The daily drift challenge (worker/daily-drift.ts): one per day, deleted
   // 2 days after its board opens.
+  // Europe's warnings (worker/eu-warnings.ts): one per country, MeteoGate
+  // read once for all; deleted after a week nobody asked.
   "durable_objects": {
     "bindings": [
       { "name": "SYNC", "class_name": "SyncStore" },
       { "name": "DAILY", "class_name": "DailyDrift" },
+      { "name": "EU", "class_name": "EuWarnings" },
     ],
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["SyncStore"] },
     { "tag": "v2", "new_sqlite_classes": ["DailyDrift"] },
+    { "tag": "v3", "new_sqlite_classes": ["EuWarnings"] },
   ],
 }

@@ -20,31 +20,21 @@ CORS) are dropped.
 
 ## Next
 
-- More warning areas: the rest of Europe (MeteoAlarm: no CORS headers).
-  Finland has FMI's warnings through the site's own broker; more countries
-  only through a broker on the Workers free tier (10 ms CPU per request),
-  never a paid plan (option A below).
-- Warnings broker for Europe ("option A", agreed 2026-11-21, not built):
-  a Cloudflare Worker on the **free plan only** that reads MeteoAlarm's
-  keyless country feeds (`feeds.meteoalarm.org/api/v1/warnings/feeds-<country>`,
-  CC BY 4.0, no CORS) and answers the app per point (country from the
-  time zone; cache ~10 min per country). Measured: parsing costs ~20 ms
-  CPU per MB and the free plan allows 10 ms, so only feeds ≤ ~0.3 MB fit:
-  ~25 countries incl. Finland (0.08 MB, matched FMI's own count), Norway,
-  Sweden, UK, Ireland, Netherlands, Denmark, Poland, Czechia, Portugal.
-  Too big: Austria, Hungary, Estonia (~0.4), Belgium, Croatia, Serbia,
-  Ukraine, France 1.1, Italy 1.5, Spain 1.8, Israel 4.9, Germany 9.9,
-  Switzerland 22.9 MB: keep the "not supported" link (Germany could come
-  straight from DWD, which browsers can read). Sizes grow in storms; on
-  failure the app falls back to the link. Area matching: EMMA_ID geocodes
-  need MeteoAlarm's region shapes (not yet located); the UK sends
-  polygons. Built so a country can move to MeteoGate later. MeteoGate
-  (`api.meteogate.eu/warnings`, key in an `apikey` header, 500 req/h; the
-  user has a key, stored outside the repo) is the better design (bbox list
-  - per-warning files, little CPU) but on 2026-11-21 it held only
-    Germany's warnings. The user also applied for a MeteoAlarm API token.
-    Only official warnings: the app's own forecast-based warning hints were
-    removed on purpose.
+- Warnings for the rest of Europe from MeteoAlarm through MeteoGate
+  (replaces November's "option A", which read MeteoAlarm's per-country
+  feeds: too big for 10 ms, no area shapes). Step 1 (2026-12-16), the
+  Worker: `worker/eu-warnings.ts`, `/api/eu/warnings|warning|shape/<CC>`,
+  one Durable Object per country, MeteoGate read once for everyone, works
+  without a key (50 requests/h) until the owner adds the Worker secret
+  `METEOGATE_KEY` (500/h). Next: step 2, the app (country by time zone,
+  a first set: DE NL BE AT CH PL CZ UK IE FR ES IT DK EE LV LT; the
+  Nordics keep FMI, SMHI and MET Norway), About's sources and licence
+  (CC BY 4.0, "MeteoAlarm" and the national service), e2e tests; step 3,
+  the rest after a week of watching the hourly count. Open: MeteoGate's
+  terms for re-users (the warnings pages say CC BY 4.0; the MeteoAlarm
+  Redistribution Guide couldn't be read): check before step 2 goes live.
+  Only official warnings: the app's own forecast-based hints were removed
+  on purpose.
 - Nearby warnings: also list warnings a few km around the
   point, separately ("Nearby: Wind Advisory · San Francisco"). Needs extra
   requests or zone shapes; mind the APIs' load.

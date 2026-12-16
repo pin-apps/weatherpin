@@ -50,3 +50,52 @@ export type Box = [number, number, number, number];
 
 /** Polygon units per degree (0.005° grid). */
 export const GRID = 200;
+
+// ── The rest of Europe: MeteoAlarm's warnings through MeteoGate (eu-warnings.ts) ──
+
+/** One area of a warning: its id (for its outline) and its box (GRID units). */
+export interface EuArea {
+  id: string;
+  box: Box;
+}
+
+export interface EuWarningList {
+  /** When the broker last read MeteoGate's list for the country (ISO). */
+  updated?: string;
+  /** True when MeteoGate couldn't be reached lately: the last good list. */
+  stale?: boolean;
+  /** False until the broker has read the whole country once (first visit). */
+  complete: boolean;
+  /** The warnings in effect (or issued ahead), each with its areas' boxes. */
+  warnings: { id: string; areas: EuArea[] }[];
+}
+
+/** One warning, compact, in English (from its CAP file; never changes). */
+export interface EuWarning {
+  id: string;
+  /** The CAP identifier, which later updates name in `references`. */
+  identifier: string;
+  msgType: 'Alert' | 'Update' | 'Cancel';
+  /** Identifiers of the earlier versions this one replaces. */
+  references: string[];
+  level: 'yellow' | 'orange' | 'red';
+  /** E.g. "Wind", from MeteoAlarm's awareness type. */
+  type?: string;
+  event: string;
+  headline?: string;
+  description: string;
+  instruction?: string;
+  /** ISO times with offset, as given. */
+  onset?: string;
+  expires?: string;
+  /** The national service, e.g. "Deutscher Wetterdienst", and its page. */
+  sender?: string;
+  web?: string;
+}
+
+/** An area's exact outline, as FmiWarning.polygons. */
+export interface EuShape {
+  id: string;
+  polygons: number[][];
+  box: Box;
+}

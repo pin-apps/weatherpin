@@ -2,9 +2,11 @@
 // /api/* reaches this script (wrangler.jsonc: run_worker_first): FMI's
 // warnings for Finland (fmi.ts) and sync between a user's own devices
 // (sync.ts, one Durable Object per sync key), and the daily drift
-// challenge (daily-drift.ts, one Durable Object per day).
+// challenge (daily-drift.ts, one Durable Object per day), and the rest of
+// Europe's warnings from MeteoAlarm (eu-warnings.ts, one per country).
 
 import { dailyRoute, handleDailyObject, type DailyDeps, type DailyStorage } from './daily-drift.ts';
+import { euAlarm, euRoute, handleEuObject, type EuDeps, type EuStorage } from './eu-warnings.ts';
 import { fromOurPages, handleApi } from './fmi.ts';
 import { handleSyncObject, syncIdOf, type SyncStorage } from './sync.ts';
 
@@ -21,10 +23,38 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   SYNC: Namespace & { jurisdiction(name: 'eu'): Namespace };
   DAILY: Namespace & { jurisdiction(name: 'eu'): Namespace };
+  EU: Namespace & { jurisdiction(name: 'eu'): Namespace };
+  /** MeteoGate's API key (a Worker secret, set in the dashboard): optional. */
+  METEOGATE_KEY?: string;
   /** Picks the day's place unseen (a Worker secret, set in the dashboard). */
   DAILY_DRIFT_SECRET?: string;
   /** Nicknames the owner hid from the boards, comma-separated (a setting). */
   DAILY_DRIFT_HIDDEN?: string;
+}
+
+interface Context {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+/**
+ * MeteoAlarm answers from Cloudflare's cache where it can (the list a
+ * minute, a warning's text or outline a week: they never change), so most
+ * asks never reach the country's object. Keyed by the address alone.
+ */
+async function euCached(
+  request: Request,
+  ctx: Context,
+  ask: () => Promise<Response>,
+): Promise<Response> {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(request.url).toString());
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const response = await ask();
+  if (response.status === 200 && /max-age=\d/.test(response.headers.get('Cache-Control') ?? '')) {
+    ctx.waitUntil(cache.put(key, response.clone()));
+  }
+  return response;
 }
 
 /**
@@ -43,7 +73,7 @@ function inEu(namespace: Namespace & { jurisdiction(name: 'eu'): Namespace }): N
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const { pathname } = new URL(request.url);
     const syncId = syncIdOf(pathname);
     if (syncId !== undefined) {
@@ -59,6 +89,19 @@ export default {
       const days = inEu(env.DAILY);
       const forward = new Request(new URL(route.path, request.url), request);
       return days.get(days.idFromName(route.date)).fetch(forward);
+    }
+    if (pathname.startsWith('/api/eu/')) {
+      if (!fromOurPages(request)) return new Response('Only for weatherpin.app', { status: 403 });
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+      }
+      const route = euRoute(pathname);
+      if (!route) return new Response('Not found', { status: 404 });
+      return euCached(request, ctx, () => {
+        const countries = inEu(env.EU);
+        const get = new Request(request.url, { method: 'GET' });
+        return countries.get(countries.idFromName(route.country)).fetch(get);
+      });
     }
     if (pathname.startsWith('/api/')) {
       return handleApi(request, {
@@ -116,5 +159,34 @@ export class DailyDrift {
 
   alarm(): Promise<void> {
     return this.state.storage.deleteAll();
+  }
+}
+
+/**
+ * One country's warnings from MeteoAlarm (SQLite-backed Durable Object,
+ * free plan, EU jurisdiction): MeteoGate is read here once for every
+ * Cloudflare location. The alarm reads the rest of a long list, a few pages
+ * at a time, or deletes a country nobody asked about for a week.
+ */
+export class EuWarnings {
+  private readonly deps: EuDeps;
+
+  constructor(
+    private readonly state: { storage: EuStorage },
+    env: Env,
+  ) {
+    this.deps = {
+      fetch: (input, init) => fetch(input, init),
+      now: () => Date.now(),
+      key: env.METEOGATE_KEY,
+    };
+  }
+
+  fetch(request: Request): Promise<Response> {
+    return handleEuObject(request, this.state.storage, this.deps);
+  }
+
+  alarm(): Promise<void> {
+    return euAlarm(this.state.storage, this.deps);
   }
 }

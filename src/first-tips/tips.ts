@@ -70,6 +70,7 @@ const TIPS: Tip[] = [
   // Owner, 2026-12-16: Start here deserves its own tip.
   { target: '.panel__start', text: 'startHere', inMenu: true },
   { target: '#level-button', text: 'level' },
+  { target: '#settings-button', text: 'settings' },
 ];
 
 const MENU_BUTTON = '.panel__more';

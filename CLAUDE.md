@@ -308,8 +308,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   visit) and only someone new (`seen.ts`: no start place, favourites or
   second day of use), a line under the search box ("Tap anywhere…", after
   the level's own welcome toast), then, by the first place's weather, a
-  card at the top of the panel with four tips (☆, ⋯ More, Start here in
-  it, the level) and
+  card at the top of the panel with five tips (☆, ⋯ More, Start here in
+  it, the level, ⚙️ Settings) and
   "Show me", which outlines each control in turn with a line beside it
   (opening the ⋯ menu for Start here).
   Put away once (saved as `tips`), never again; Settings → App → "Show the

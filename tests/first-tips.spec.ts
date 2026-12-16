@@ -37,6 +37,7 @@ test.describe('first tips', () => {
       /^⋯ More has the games/,
       /^⌂ Start here, in ⋯ More, makes the app open at this place/,
       /^Your level, up here/,
+      /^⚙️ Settings: °C or °F, language/,
     ]);
     await card(page).getByRole('button', { name: 'Got it' }).click();
     await expect(card(page)).toHaveCount(0);
@@ -50,7 +51,7 @@ test.describe('first tips', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
-  test('Show me: the star, ⋯ More, Start here and the level, in turn; Escape ends it', async ({
+  test('Show me: the star, ⋯ More, Start here, the level and Settings, in turn; Escape ends it', async ({
     page,
   }) => {
     await openApp(page);
@@ -70,11 +71,13 @@ test.describe('first tips', () => {
     await bubble(page).getByRole('button', { name: 'Next' }).click();
     await expect(page.locator('.panel__more')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#level-button')).toHaveClass(/first-spot/);
+    await bubble(page).getByRole('button', { name: 'Next' }).click();
+    await expect(page.locator('#settings-button')).toHaveClass(/first-spot/);
     await expect(bubble(page).getByRole('button', { name: 'Done' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(bubble(page)).toHaveCount(0);
     await expect(page.locator('.first-spot')).toHaveCount(0);
-    await expect(page.locator('#level-button')).toBeFocused();
+    await expect(page.locator('#settings-button')).toBeFocused();
     // Escape ended the tour only: the weather is still there.
     await expect(page.locator('.current__temp')).toBeVisible();
   });
@@ -134,7 +137,7 @@ test.describe('first tips', () => {
       await firstPlace(page);
       await expect(card(page)).toBeVisible();
       await card(page).getByRole('button', { name: 'Show me' }).click();
-      for (let step = 0; step < 4; step++) {
+      for (let step = 0; step < 5; step++) {
         await expect(page.locator('.first-spot')).toHaveCount(1);
         const boxes = await visibleBoxes(page, { step: '.first-bubble', spot: '.first-spot' });
         expect(boxes.map((b) => b.name)).toEqual(['step', 'spot']);
@@ -147,7 +150,7 @@ test.describe('first tips', () => {
           line!.x >= spot!.x + spot!.width ||
           line!.x + line!.width <= spot!.x;
         expect(apart).toBe(true);
-        const next = bubble(page).getByRole('button', { name: step < 3 ? 'Next' : 'Done' });
+        const next = bubble(page).getByRole('button', { name: step < 4 ? 'Next' : 'Done' });
         await next.click();
       }
       await expect(bubble(page)).toHaveCount(0);

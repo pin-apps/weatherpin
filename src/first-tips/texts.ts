@@ -43,6 +43,12 @@ const TEXTS = {
     sv: 'Din nivå här uppe växer med poäng och märken när du utforskar vädret.',
     nb: 'Nivået ditt her oppe vokser med poeng og merker når du utforsker været.',
   },
+  settings: {
+    en: '⚙️ Settings: °C or °F, language, light or dark, colours, and these tips again.',
+    fi: '⚙️ Asetukset: °C tai °F, kieli, vaalea tai tumma, värit ja nämä vinkit uudelleen.',
+    sv: '⚙️ Inställningar: °C eller °F, språk, ljust eller mörkt, färger och de här tipsen igen.',
+    nb: '⚙️ Innstillinger: °C eller °F, språk, lyst eller mørkt, farger og disse tipsene igjen.',
+  },
   showMe: { en: 'Show me', fi: 'Näytä', sv: 'Visa mig', nb: 'Vis meg' },
   gotIt: { en: 'Got it', fi: 'Selvä', sv: 'Uppfattat', nb: 'Skjønner' },
   next: { en: 'Next', fi: 'Seuraava', sv: 'Nästa', nb: 'Neste' },

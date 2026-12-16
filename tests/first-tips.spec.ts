@@ -11,7 +11,7 @@ import { expect, offScreen, openApp, openSettings, pickPoint, test, visibleBoxes
 test.use({ firstTips: true });
 
 const hint = (page: Page) => page.locator('.first-hint');
-const card = (page: Page) => page.getByRole('region', { name: 'New here? Three quick tips' });
+const card = (page: Page) => page.getByRole('region', { name: 'New here? A few quick tips' });
 const bubble = (page: Page) => page.locator('.first-bubble');
 
 async function firstPlace(page: Page) {
@@ -35,6 +35,7 @@ test.describe('first tips', () => {
     await expect(card(page).getByRole('listitem')).toHaveText([
       /^☆ keeps a place in your favourites/,
       /^⋯ More has the games/,
+      /^⌂ Start here, in ⋯ More, makes the app open at this place/,
       /^Your level, up here/,
     ]);
     await card(page).getByRole('button', { name: 'Got it' }).click();
@@ -49,7 +50,9 @@ test.describe('first tips', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
-  test('Show me: the star, ⋯ More and the level, in turn; Escape ends it', async ({ page }) => {
+  test('Show me: the star, ⋯ More, Start here and the level, in turn; Escape ends it', async ({
+    page,
+  }) => {
     await openApp(page);
     await firstPlace(page);
     await card(page).getByRole('button', { name: 'Show me' }).click();
@@ -60,6 +63,12 @@ test.describe('first tips', () => {
     await expect(page.locator('.panel__more')).toHaveClass(/first-spot/);
     await expect(page.locator('.panel__favourite')).not.toHaveClass(/first-spot/);
     await bubble(page).getByRole('button', { name: 'Next' }).click();
+    // Start here is in the ⋯ menu: it opens to show it, and closes after.
+    await expect(page.locator('.panel__more')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.panel__start')).toHaveClass(/first-spot/);
+    await expect(bubble(page)).toContainText('Start here, in ⋯ More');
+    await bubble(page).getByRole('button', { name: 'Next' }).click();
+    await expect(page.locator('.panel__more')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#level-button')).toHaveClass(/first-spot/);
     await expect(bubble(page).getByRole('button', { name: 'Done' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -125,7 +134,7 @@ test.describe('first tips', () => {
       await firstPlace(page);
       await expect(card(page)).toBeVisible();
       await card(page).getByRole('button', { name: 'Show me' }).click();
-      for (let step = 0; step < 3; step++) {
+      for (let step = 0; step < 4; step++) {
         await expect(page.locator('.first-spot')).toHaveCount(1);
         const boxes = await visibleBoxes(page, { step: '.first-bubble', spot: '.first-spot' });
         expect(boxes.map((b) => b.name)).toEqual(['step', 'spot']);
@@ -138,7 +147,7 @@ test.describe('first tips', () => {
           line!.x >= spot!.x + spot!.width ||
           line!.x + line!.width <= spot!.x;
         expect(apart).toBe(true);
-        const next = bubble(page).getByRole('button', { name: step < 2 ? 'Next' : 'Done' });
+        const next = bubble(page).getByRole('button', { name: step < 3 ? 'Next' : 'Done' });
         await next.click();
       }
       await expect(bubble(page)).toHaveCount(0);
@@ -154,7 +163,7 @@ test.describe('first tips', () => {
         timeout: 10000,
       });
       await firstPlace(page);
-      const finnish = page.getByRole('region', { name: 'Uusi täällä? Kolme pikavinkkiä' });
+      const finnish = page.getByRole('region', { name: 'Uusi täällä? Muutama pikavinkki' });
       await expect(finnish.getByRole('button', { name: 'Näytä' })).toBeVisible();
       await expect(finnish.getByRole('button', { name: 'Selvä' })).toBeVisible();
     });

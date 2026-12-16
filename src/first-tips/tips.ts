@@ -60,17 +60,29 @@ export function hideMapHint(): void {
 interface Tip {
   target: string;
   text: TextName;
+  /** Inside the ⋯ menu: Show me opens it to point there. */
+  inMenu?: boolean;
 }
 
 const TIPS: Tip[] = [
   { target: '.panel__favourite', text: 'favourite' },
   { target: '.panel__more', text: 'more' },
+  // Owner, 2026-12-16: Start here deserves its own tip.
+  { target: '.panel__start', text: 'startHere', inMenu: true },
   { target: '#level-button', text: 'level' },
 ];
 
+const MENU_BUTTON = '.panel__more';
+const menuOpen = () =>
+  document.querySelector(MENU_BUTTON)?.getAttribute('aria-expanded') === 'true';
+/** Opens or closes the ⋯ menu as a press of ⋯ would. */
+function setMenu(open: boolean) {
+  if (menuOpen() !== open) document.querySelector<HTMLElement>(MENU_BUTTON)?.click();
+}
+
 let card: HTMLElement | undefined;
 
-/** The three tips at the top of the weather, with Show me and Got it. */
+/** The tips at the top of the weather, with Show me and Got it. */
 export function showTipsCard(): void {
   hideMapHint();
   const content = document.querySelector<HTMLElement>('.panel__content');
@@ -97,7 +109,12 @@ export function showTipsCard(): void {
   });
   show.addEventListener('click', () => {
     putAway();
-    pointAt(0);
+    // A control not there (☆ before the weather's place): left out.
+    const steps = TIPS.filter((tip) => {
+      const target = document.querySelector<HTMLElement>(tip.target);
+      return tip.inMenu ? !!target && !target.hidden : visible(target);
+    });
+    pointAt(steps, 0);
   });
 }
 
@@ -111,15 +128,17 @@ function putAway() {
 
 let ending: AbortController | undefined;
 
-function pointAt(index: number): void {
+function pointAt(steps: Tip[], index: number): void {
   ending?.abort();
   document.querySelector('.first-spot')?.classList.remove('first-spot');
   document.querySelector('.first-bubble')?.remove();
-  // A control not there (☆ before the weather's place): the next.
-  const steps = TIPS.filter((tip) => visible(document.querySelector<HTMLElement>(tip.target)));
   const tip = steps[index];
-  const target = tip && document.querySelector<HTMLElement>(tip.target);
-  if (!tip || !target) return;
+  if (!tip) return;
+  setMenu(!!tip.inMenu);
+  const target = document.querySelector<HTMLElement>(tip.target);
+  if (!target) return;
+  // Where focus goes when it ends here (a menu item hides with its menu).
+  const after = () => (tip.inMenu ? document.querySelector<HTMLElement>(MENU_BUTTON) : target);
 
   target.classList.add('first-spot');
   const bubble = el('div', 'first-bubble');
@@ -145,14 +164,15 @@ function pointAt(index: number): void {
     ending?.abort();
     target.classList.remove('first-spot');
     bubble.remove();
+    if (tip.inMenu) setMenu(false);
   };
   next.addEventListener(
     'click',
     () => {
       if (last) {
         end();
-        target.focus();
-      } else pointAt(index + 1);
+        after()?.focus();
+      } else pointAt(steps, index + 1);
     },
     { signal },
   );
@@ -162,7 +182,7 @@ function pointAt(index: number): void {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       end();
-      target.focus();
+      after()?.focus();
     },
     { signal },
   );

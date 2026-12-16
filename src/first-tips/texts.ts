@@ -14,10 +14,10 @@ const TEXTS = {
     nb: 'Trykk hvor som helst på kartet for været der, eller søk etter et sted.',
   },
   title: {
-    en: 'New here? Three quick tips',
-    fi: 'Uusi täällä? Kolme pikavinkkiä',
-    sv: 'Ny här? Tre snabba tips',
-    nb: 'Ny her? Tre raske tips',
+    en: 'New here? A few quick tips',
+    fi: 'Uusi täällä? Muutama pikavinkki',
+    sv: 'Ny här? Några snabba tips',
+    nb: 'Ny her? Noen raske tips',
   },
   favourite: {
     en: '☆ keeps a place in your favourites: tap the search box to see them all.',
@@ -26,10 +26,16 @@ const TEXTS = {
     nb: '☆ lagrer et sted blant favorittene dine: trykk på søkefeltet for å se alle.',
   },
   more: {
-    en: '⋯ More has the games, a postcard to share and Start here, to open the app at this place.',
-    fi: '⋯ Lisää-valikosta löytyvät pelit, jaettava postikortti ja Aloita tästä, jolla sovellus avautuu tähän paikkaan.',
-    sv: '⋯ Mer har spelen, ett vykort att dela och Starta här, så att appen öppnas på den här platsen.',
-    nb: '⋯ Mer har spillene, et postkort å dele og Start her, så appen åpnes på dette stedet.',
+    en: '⋯ More has the games and a postcard of the weather to share.',
+    fi: '⋯ Lisää-valikosta löytyvät pelit ja jaettava sääpostikortti.',
+    sv: '⋯ Mer har spelen och ett vykort med vädret att dela.',
+    nb: '⋯ Mer har spillene og et postkort med været å dele.',
+  },
+  startHere: {
+    en: '⌂ Start here, in ⋯ More, makes the app open at this place every time.',
+    fi: '⌂ Aloita tästä (⋯ Lisää-valikossa) avaa sovelluksen aina tähän paikkaan.',
+    sv: '⌂ Starta här (under ⋯ Mer) gör att appen alltid öppnas på den här platsen.',
+    nb: '⌂ Start her (under ⋯ Mer) gjør at appen alltid åpnes på dette stedet.',
   },
   level: {
     en: 'Your level, up here, grows with points and badges as you explore the weather.',

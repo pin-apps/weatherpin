@@ -67,3 +67,13 @@
   --swatch-bg: #0a0a0a;
   --swatch-accent: #ffff55;
 }
+
+/* Under Add to home screen, on a row of its own. */
+.settings__tips {
+  display: block;
+  margin-top: 8px;
+}
+
+.settings__install[hidden] {
+  display: none;
+}

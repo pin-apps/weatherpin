@@ -115,12 +115,12 @@ test.describe('add to home screen', () => {
       });
     });
 
-    test('nothing to add: no App section', async ({ page }) => {
+    test('nothing to add: App has only the tips', async ({ page }) => {
       await openApp(page);
       const settings = await openSettings(page);
       await expect(settings.getByRole('heading', { name: 'Appearance' })).toBeVisible();
-      await expect(settings.getByRole('heading', { name: 'App', exact: true })).toBeHidden();
       await expect(installButton(settings)).toBeHidden();
+      await expect(settings.getByRole('button', { name: 'Show the tips again' })).toBeVisible();
     });
   });
 

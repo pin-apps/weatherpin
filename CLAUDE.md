@@ -215,7 +215,8 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   screen; the browser's install dialog where
   there is one, else how to do it: iPhone/iPad Share → Add to Home
   Screen, Firefox ⋮ → Install, others the menu; "Added to the home
-  screen." once installed), appearance (Automatic/Light/Dark) and colours
+  screen." once installed; "Show the tips again" under it, also in the
+  app opened from the home screen), appearance (Automatic/Light/Dark) and colours
   (Classic, Nordic night, Sauna, Retro, High contrast, 1990s, 1980s), °C/°F with wind,
   rain and pressure under "More units" (a `<details>`, open when one is
   the user's own), language, the
@@ -302,6 +303,17 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   day, Share as a picture: each presses its ⋯ menu item and shows only
   while that item does); and a soft fade at the panel's bottom while
   there's more below (`.panel__content--more`)
+- `src/first-tips/` — first tips for a new visitor (owner, 2026-12-16:
+  not a wizard in front of the map): on the plain map only (never a link
+  visit) and only someone new (`seen.ts`: no start place, favourites or
+  second day of use), a line under the search box ("Tap anywhere…", after
+  the level's own welcome toast), then, by the first place's weather, a
+  card at the top of the panel with three tips (☆, ⋯ More, the level) and
+  "Show me", which outlines each control in turn with a line beside it.
+  Put away once (saved as `tips`), never again; Settings → App → "Show the
+  tips again". Loaded by `panel-actions.ts` only for those visitors.
+  Tests start with the tips put away (`firstTips` option in
+  `tests/helpers.ts`); `tests/first-tips.spec.ts` turns them on
 - `src/ski-wax-button.ts` + `src/ski-wax/` — "⛷️ Ski wax" in the ⋯ menu
   (after the snail) and More to explore, only with ≥ 5 cm of snow: a card
   with today's temperature range and kind of snow (new, old, icy, wet,

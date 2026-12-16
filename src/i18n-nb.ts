@@ -53,6 +53,7 @@ export const NORWEGIAN: Record<string, string> = {
   Tomorrow: 'I morgen',
   'Picture saved': 'Bildet er lagret',
   "Couldn't make the picture": 'Kunne ikke lage bildet',
+  'Show the tips again': 'Vis tipsene igjen',
   'Start here': 'Start her',
   'The app will open here.': 'Appen åpnes her fra nå av.',
   'The app will open at the world map.': 'Appen åpnes ved verdenskartet fra nå av.',

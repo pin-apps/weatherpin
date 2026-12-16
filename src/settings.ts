@@ -43,7 +43,6 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   const languageMessage = dialog.querySelector<HTMLElement>('.settings__language-message')!;
   const backupMessage = dialog.querySelector<HTMLElement>('.settings__backup-message')!;
   const deleteMessage = dialog.querySelector<HTMLElement>('.settings__delete-message')!;
-  const appSection = dialog.querySelector<HTMLElement>('.settings__app')!;
   const startSection = dialog.querySelector<HTMLElement>('.settings__start')!;
   const startText = dialog.querySelector<HTMLElement>('.settings__start-text')!;
   const startRemove = dialog.querySelector<HTMLButtonElement>('.settings__start-remove')!;
@@ -97,9 +96,10 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
     });
   }
 
-  // Nothing to add in the app opened from the home screen: no section.
+  // Nothing to add in the app opened from the home screen: only the tips.
   function renderInstall() {
-    appSection.hidden = runsInstalled();
+    installButton.hidden = runsInstalled();
+    if (runsInstalled()) installHint.hidden = true;
   }
 
   function render() {
@@ -143,6 +143,11 @@ export function setUpSettings(dialog: HTMLDialogElement): () => void {
   // "About Weatherpin" at the bottom: About opens in its place (about.ts
   // handles every link to #about).
   dialog.querySelector('a[href="#about"]')!.addEventListener('click', () => dialog.close());
+  // The first tips (first-tips/), shown again over the map or the weather.
+  dialog.querySelector('.settings__tips')!.addEventListener('click', () => {
+    dialog.close();
+    window.dispatchEvent(new Event('weatherpin:tips-again'));
+  });
 
   // Add to home screen: the browser's own dialog where there is one, else
   // how to do it from the browser's menu.

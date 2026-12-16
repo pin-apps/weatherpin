@@ -185,7 +185,9 @@ describe('daily drift: runs', () => {
     for (const odd of ['', 'N0', 'X3', 'N3R', 'N012', 'n3', 'N3 R2']) {
       assert.equal(decodeSteer(odd), undefined, odd);
     }
-    assert.equal(decodeSteer('N3601'), undefined);
+    // At most 90 s (the game's own limit, bonus seconds included).
+    assert.equal(decodeSteer('N5400')?.length, 5400);
+    assert.equal(decodeSteer('N5401'), undefined);
   });
 
   it('a run replays to the very score the game gave; cut or padded runs don’t', () => {

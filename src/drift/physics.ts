@@ -22,6 +22,11 @@ export const WIDTH = 380;
 export const HEIGHT = 420;
 export const STEPS_PER_SECOND = 60;
 export const RUN_STEPS = 30 * STEPS_PER_SECOND;
+// Bonus seconds stop here: with the breakaway a good driver could earn
+// time for ever, and the daily challenge's server replays every step of a
+// run within the free plan's CPU time (owner's report, 2026-12-16: runs
+// over 20,000 points, past the old 60 s limit, were refused).
+export const MAX_RUN_STEPS = 90 * STEPS_PER_SECOND;
 
 // The car's own numbers (accel, top speed, steering, grip) come from its
 // build (car.ts, `world.stats`); the standard car's top speed is 3.5.
@@ -198,6 +203,11 @@ export function crosses(p: Point, q: Point, a: Point, b: Point): boolean {
   return side(a, b, p) * side(a, b, q) < 0 && side(p, q, a) * side(p, q, b) < 0;
 }
 
+/** Bonus time, up to the longest run there is. */
+export function addTime(world: World, steps: number) {
+  world.endAt = Math.min(world.endAt + steps, MAX_RUN_STEPS);
+}
+
 /** One step (1/60 s) of the run. */
 export function step(world: World, steer: Steer): void {
   if (finished(world)) return;
@@ -272,7 +282,7 @@ function bank(world: World) {
   if (points <= 0) return;
   const long = world.driftSteps >= LONG_DRIFT_STEPS;
   world.score += points;
-  if (long) world.endAt += LONG_DRIFT_BONUS;
+  if (long) addTime(world, LONG_DRIFT_BONUS);
   world.events.push({ type: 'banked', points, long });
 }
 
@@ -356,7 +366,7 @@ function passGates(world: World, before: Point) {
   // Holding a slide into a gate is the big move: 150 × (1 + combo) and 2 s.
   const points = world.drifting ? GATE_POINTS * (1 + world.combo) : GATE_POINTS;
   world.score += points;
-  if (world.drifting) world.endAt += DRIFT_GATE_STEPS;
+  if (world.drifting) addTime(world, DRIFT_GATE_STEPS);
   world.events.push({ type: 'gate', points, drifting: world.drifting, combo: world.combo });
   world.gate = (world.gate + 1) % gates.length;
   if (world.gate !== 0) return;
@@ -364,7 +374,7 @@ function passGates(world: World, before: Point) {
   const clean = world.cleanLap;
   if (clean) {
     world.score += LAP_POINTS;
-    world.endAt += LAP_STEPS;
+    addTime(world, LAP_STEPS);
   }
   world.events.push({ type: 'lap', clean, points: clean ? LAP_POINTS : 0 });
   world.cleanLap = true;

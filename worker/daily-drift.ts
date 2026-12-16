@@ -56,7 +56,8 @@ export const BOARD_SIZE = 50;
 export const KEEP_MS = 2 * 24 * 3600 * 1000;
 /** A failed weather read is tried again this often, until someone drives. */
 const WEATHER_RETRY_MS = 5 * 60 * 1000;
-const MAX_BODY_CHARS = 8 * 1024;
+// A 90 s run steered left and right every step is ~11 KB of steering.
+const MAX_BODY_CHARS = 16 * 1024;
 
 const PLAYER = /^[A-Za-z0-9_-]{22}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

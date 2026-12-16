@@ -20,6 +20,8 @@ import { courseDay, makeCourse, type Course } from '../src/drift/course';
 import {
   GRIP,
   HEIGHT,
+  MAX_RUN_STEPS,
+  addTime,
   RUN_STEPS,
   WIDTH,
   driftAngle,
@@ -219,6 +221,16 @@ test.describe('drift physics', () => {
     expect(eights).toBeGreaterThan(5);
     expect(newWorld('rain', still, makeCourse('2026-11-28')).puddles).toHaveLength(3);
     expect(newWorld('dry', still, makeCourse('2026-11-28')).puddles).toHaveLength(0);
+  });
+
+  test('bonus seconds stop at 90 s (the daily challenge replays every step)', () => {
+    const world = openTrack();
+    addTime(world, 60);
+    expect(world.endAt).toBe(RUN_STEPS + 60);
+    world.endAt = MAX_RUN_STEPS - 30;
+    addTime(world, 120);
+    expect(world.endAt).toBe(MAX_RUN_STEPS);
+    expect(MAX_RUN_STEPS).toBe(90 * 60);
   });
 
   test('wind pushes the car downwind, capped', () => {

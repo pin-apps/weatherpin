@@ -417,21 +417,35 @@ function play(today: Today, place: Place, road: DailyRoad, nickname: string) {
     backLabel: dd('back'),
     sending: dd('sending'),
     back: () => void lobby(),
-    submit: (steer, car) => send(today, nickname, steer, car),
+    submit: (steer, car, score) => send(today, nickname, steer, car, score),
     shareText: (score) =>
       `${dd('shareOpen', { score: number(score), place: place.name, time: helsinkiClock(Date.parse(today.closesAt)) })}\n${location.origin}/drift`,
   };
   openDailyDrift(pointOf(place), roadOf(road), today.date, mode);
 }
 
-async function send(today: Today, nickname: string, steer: Steer[], car: string): Promise<string> {
+async function send(
+  today: Today,
+  nickname: string,
+  steer: Steer[],
+  car: string,
+  score: number,
+): Promise<string> {
   const saved = loadSaved();
   let response: Response;
   try {
     response = await fetch(`${API}/run`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ player: saved.player, nickname, car, steer: encodeSteer(steer) }),
+      // The score too: the server answers at once and replays the run in
+      // short slices after (a long run in one go took too much CPU there).
+      body: JSON.stringify({
+        player: saved.player,
+        nickname,
+        car,
+        steer: encodeSteer(steer),
+        score,
+      }),
       signal: timeLimit(),
     });
   } catch {

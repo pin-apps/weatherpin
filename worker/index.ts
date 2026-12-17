@@ -5,7 +5,13 @@
 // challenge (daily-drift.ts, one Durable Object per day), and the rest of
 // Europe's warnings from MeteoAlarm (eu-warnings.ts, one per country).
 
-import { dailyRoute, handleDailyObject, type DailyDeps, type DailyStorage } from './daily-drift.ts';
+import {
+  dailyAlarm,
+  dailyRoute,
+  handleDailyObject,
+  type DailyDeps,
+  type DailyStorage,
+} from './daily-drift.ts';
 import { euAlarm, euRoute, handleEuObject, type EuDeps, type EuStorage } from './eu-warnings.ts';
 import { fromOurPages, handleApi } from './fmi.ts';
 import { handleSyncObject, syncIdOf, type SyncStorage } from './sync.ts';
@@ -157,8 +163,11 @@ export class DailyDrift {
     return handleDailyObject(request, this.state.storage, this.deps);
   }
 
-  alarm(): Promise<void> {
-    return this.state.storage.deleteAll();
+  /** Checks sent runs a slice at a time; deletes the day 2 days after close. */
+  async alarm(): Promise<void> {
+    const date = await this.state.storage.get<string>('date');
+    if (!date) return this.state.storage.deleteAll();
+    return dailyAlarm(date, this.state.storage, this.deps);
   }
 }
 

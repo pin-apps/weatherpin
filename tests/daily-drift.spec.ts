@@ -214,6 +214,8 @@ test.describe('daily drift challenge', () => {
       (await page.locator('.drift__overlay .fun-result__value').textContent())!.replace(/\D/g, ''),
     );
     expect(replayScore(DATE, ROAD, run.car!, steer)).toBe(shown);
+    // The game's own score goes along, for the server's quick answer.
+    expect(run.score as unknown).toBe(shown);
 
     // Shared: the closing time on Helsinki's clock, with its official
     // abbreviation (EET in winter), so it means the same anywhere.

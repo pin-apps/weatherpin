@@ -17,6 +17,8 @@ import {
 import { carStats } from '../src/drift/car.ts';
 import {
   MAX_TRIES,
+  STEPS_PER_WAKE,
+  dailyAlarm,
   dailyRoute,
   decodeSteer,
   encodeSteer,
@@ -82,6 +84,9 @@ function memoryStorage(): DailyStorage & { data: Map<string, unknown>; alarm: nu
         [...data].filter(([key]) => key.startsWith(prefix)).map(([k, v]) => [k, v as T]),
       );
     },
+    async delete(key: string) {
+      return data.delete(key);
+    },
     async deleteAll() {
       data.clear();
     },
@@ -133,7 +138,17 @@ function day(now: string, deps: Partial<DailyDeps> = {}) {
       storage,
       all,
     );
-  return { storage, clock, net, call };
+  /** Runs the day's alarm while it's due now, as Cloudflare would; returns how many times. */
+  const alarms = async () => {
+    let wakes = 0;
+    while (storage.alarm !== null && storage.alarm <= clock.now && wakes < 100) {
+      storage.alarm = null;
+      await dailyAlarm(DAY, storage, all);
+      wakes++;
+    }
+    return wakes;
+  };
+  return { storage, clock, net, call, alarms, deps: all };
 }
 
 const player = (n: number) => `player-${String(n).padStart(15, '0')}`;
@@ -300,6 +315,83 @@ describe('daily drift: the day', () => {
     }
     const tooMany = await call('run', { player: player(1), car: CAR, steer: encodeSteer(steer) });
     assert.equal(tooMany.status, 429);
+  });
+
+  it('a run with the game’s score: answered at once, checked a slice per call, the server’s score counts', async () => {
+    const { call, alarms, storage } = day('2026-12-15T08:00:00Z');
+    const info = await (await call('today')).json();
+    const steer = playRun(5, info.road);
+    const expected = replayScore(DAY, info.road, CAR, steer)!;
+    const sent = await call('run', {
+      player: player(1),
+      nickname: 'Mika',
+      car: CAR,
+      steer: encodeSteer(steer),
+      score: expected,
+    });
+    assert.equal(sent.status, 200);
+    const result = await sent.json();
+    assert.equal(result.checking, true);
+    assert.equal(result.score, expected);
+    assert.equal(result.best, expected);
+    // Not on the board until checked.
+    assert.equal((await (await call('board')).json()).top.length, 0);
+
+    const wakes = await alarms();
+    // One call per slice (and one to find the queue empty).
+    assert.equal(wakes, Math.ceil(steer.length / STEPS_PER_WAKE) + 1);
+    const board = await (await call('board')).json();
+    assert.deepEqual(
+      board.top.map((r: { nickname: string; score: number }) => [r.nickname, r.score]),
+      [['Mika', expected]],
+    );
+    assert.equal([...storage.data.keys()].filter((k) => k.startsWith('pending:')).length, 0);
+  });
+
+  it('a claimed score that isn’t the run’s: the server’s own counts; a made-up run only uses a try', async () => {
+    const { call, alarms, storage } = day('2026-12-15T08:00:00Z');
+    const info = await (await call('today')).json();
+    const steer = playRun(6, info.road);
+    const expected = replayScore(DAY, info.road, CAR, steer)!;
+    const send = (steerText: string, score: number) =>
+      call('run', { player: player(1), nickname: 'Mika', car: CAR, steer: steerText, score });
+    await send(encodeSteer(steer), 99_999);
+    await alarms();
+    await send('R1800', 50_000);
+    await alarms();
+    const kept = storage.data.get(`player:${player(1)}`) as { best: number; tries: number };
+    assert.equal(kept.best, expected);
+    assert.equal(kept.tries, 2);
+    const board = await (await call('board')).json();
+    assert.equal(board.top[0].score, expected);
+  });
+
+  it('a first run that doesn’t replay never shows on the board', async () => {
+    const { call, alarms } = day('2026-12-15T08:00:00Z');
+    await call('today');
+    await call('run', { player: player(1), nickname: 'Mika', car: CAR, steer: 'R1800', score: 9 });
+    await alarms();
+    const board = await (await call('board')).json();
+    assert.equal(board.top.length, 0);
+    assert.equal(board.drivers, 0);
+  });
+
+  it('with no runs to check, the alarm waits to delete the day 2 days after it closes', async () => {
+    const { call, alarms, storage, clock, deps } = day('2026-12-15T08:00:00Z');
+    const info = await (await call('today')).json();
+    const steer = playRun(7, info.road);
+    await call('run', {
+      player: player(1),
+      nickname: 'Mika',
+      car: CAR,
+      steer: encodeSteer(steer),
+      score: 1,
+    });
+    await alarms();
+    assert.equal(storage.alarm, windowOf(DAY).closesAt + 2 * 24 * 3600 * 1000);
+    clock.now = storage.alarm!;
+    await dailyAlarm(DAY, storage, deps);
+    assert.equal(storage.data.size, 0);
   });
 
   it('no runs outside the round, and no board before it opens', async () => {

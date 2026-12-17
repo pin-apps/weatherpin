@@ -169,7 +169,8 @@ export interface DailyMode {
   sending: string;
   back(): void;
   /** A finished run; resolves with the line to show. Absent: practice. */
-  submit?(steer: Steer[], car: string): Promise<string>;
+  /** The game's score goes too: the server answers at once and checks the run after. */
+  submit?(steer: Steer[], car: string, score: number): Promise<string>;
   shareText(score: number): string;
 }
 
@@ -626,7 +627,7 @@ class Game {
     if (!daily.submit) return;
     const steer = this.runSteer;
     this.announce.textContent = daily.sending;
-    void daily.submit(steer, carCode(this.car)).then((line) => {
+    void daily.submit(steer, carCode(this.car), score).then((line) => {
       this.announce.textContent = line;
     });
   }

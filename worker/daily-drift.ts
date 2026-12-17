@@ -56,6 +56,14 @@ export const BOARD_SIZE = 50;
 export const KEEP_MS = 2 * 24 * 3600 * 1000;
 /** A failed weather read is tried again this often, until someone drives. */
 const WEATHER_RETRY_MS = 5 * 60 * 1000;
+/**
+ * Steps replayed per call when checking a run later. A 90 s run is 5,400
+ * steps: ~9 ms of CPU warm but 30–90 ms when the object has just woken
+ * (measured, Node), past the free plan's 10 ms a call, and Cloudflare cut
+ * such runs off (a 50,000-point run wasn't saved, 2026-12-17). In slices of
+ * 300 a cold start's first costs 10–25 ms, the rest mostly 1–5 ms.
+ */
+export const STEPS_PER_WAKE = 300;
 // A 90 s run steered left and right every step is ~11 KB of steering.
 const MAX_BODY_CHARS = 16 * 1024;
 
@@ -96,9 +104,18 @@ interface PlayerRecord {
   at: number;
 }
 
+/** A run sent but not yet checked (key `pending:<at>:<player>`, oldest first). */
+interface PendingRun {
+  player: string;
+  car: string;
+  steer: string;
+  at: number;
+}
+
 export interface DailyStorage {
   get<T>(key: string): Promise<T | undefined>;
   put(entries: Record<string, unknown>): Promise<void>;
+  delete(key: string): Promise<boolean>;
   list<T>(options: { prefix: string }): Promise<Map<string, T>>;
   deleteAll(): Promise<void>;
   getAlarm(): Promise<number | null>;
@@ -207,6 +224,19 @@ export function replayScore(
   carCode: string,
   steer: readonly Steer[],
 ): number | undefined {
+  const replay = startReplay(date, road, carCode);
+  if (!replay) return undefined;
+  const result = replayOn(replay, steer, steer.length);
+  return result === 'more' ? undefined : result;
+}
+
+/** A replay under way: the world and how many steps are done. */
+export interface Replay {
+  world: ReturnType<typeof newWorld>;
+  done: number;
+}
+
+export function startReplay(date: string, road: DailyRoad, carCode: string): Replay | undefined {
   const car = carFromCode(carCode);
   if (!car) return undefined;
   const world = newWorld(
@@ -215,10 +245,25 @@ export function replayScore(
     makeCourse(date),
     carStats(car, { temperature: road.temperature, power: road.power }),
   );
-  for (let i = 0; i < steer.length; i++) {
+  return { world, done: 0 };
+}
+
+/**
+ * Up to `count` more steps: 'more' while steps are left, then the score,
+ * or undefined if the run doesn't end exactly at its last step.
+ */
+export function replayOn(
+  replay: Replay,
+  steer: readonly Steer[],
+  count: number,
+): number | 'more' | undefined {
+  const { world } = replay;
+  const until = Math.min(steer.length, replay.done + count);
+  for (; replay.done < until; replay.done++) {
     if (finished(world)) return undefined;
-    step(world, steer[i]!);
+    step(world, steer[replay.done]!);
   }
+  if (replay.done < steer.length) return 'more';
   if (!finished(world)) return undefined;
   finish(world);
   return Math.round(world.score);
@@ -439,7 +484,13 @@ async function handleRun(
 ): Promise<Response> {
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) return error(413, 'Too big');
-  let body: { player?: unknown; nickname?: unknown; car?: unknown; steer?: unknown };
+  let body: {
+    player?: unknown;
+    nickname?: unknown;
+    car?: unknown;
+    steer?: unknown;
+    score?: unknown;
+  };
   try {
     body = JSON.parse(text) ?? {};
   } catch {
@@ -467,6 +518,31 @@ async function handleRun(
   }
   const tries = (record?.tries ?? 0) + 1;
   if (tries > MAX_TRIES) return error(429, 'No more runs today');
+
+  // The game's own score (apps since 2026-12-17): the run is checked
+  // afterwards, a few steps a call (STEPS_PER_WAKE), and the server's
+  // score is what counts. Older apps send none: checked at once, as before.
+  const claimed = body.score;
+  if (typeof claimed === 'number' && Number.isInteger(claimed) && claimed >= 0 && claimed < 1e7) {
+    const now = deps.now();
+    entries[key] = record
+      ? { ...record, tries }
+      : { nickname: name, tries, best: 0, car, steer: '', at: now };
+    const pending: PendingRun = { player, car, steer, at: now };
+    entries[`pending:${String(now).padStart(15, '0')}:${player}`] = pending;
+    // The alarm needs the day (index.ts reads it back).
+    entries.date = date;
+    await storage.put(entries);
+    await storage.setAlarm(now);
+    return json({
+      score: claimed,
+      best: Math.max(record?.best ?? 0, claimed),
+      nickname: name,
+      triesLeft: MAX_TRIES - tries,
+      drivers: (entries.count as number | undefined) ?? (await storage.get<number>('count')) ?? 0,
+      checking: true,
+    });
+  }
 
   const info = await dayInfo(date, storage, deps);
   const score = replayScore(date, info.road, car, steps);
@@ -501,7 +577,8 @@ async function handleBoard(
   );
   const players = [...(await storage.list<PlayerRecord>({ prefix: 'player:' })).entries()]
     .map(([key, record]) => ({ player: key.slice('player:'.length), ...record }))
-    .filter((record) => !hidden.has(nicknameKey(record.nickname)))
+    // A first run still being checked (a second or two) has no steering yet.
+    .filter((record) => record.steer !== '' && !hidden.has(nicknameKey(record.nickname)))
     .sort((a, b) => b.best - a.best || a.at - b.at);
   const info = await storage.get<DayInfo>('info');
   const you = new URL(request.url).searchParams.get('player');
@@ -532,6 +609,53 @@ async function handleBoard(
         ? { nickname: winner.nickname, score: winner.best, car: winner.car, steer: winner.steer }
         : undefined,
   });
+}
+
+// ── Checking runs later ──
+
+// The replay under way per object, kept between its calls (each its own
+// CPU allowance). If Cloudflare drops the object meanwhile, it starts again.
+const replays = new WeakMap<object, { key: string; replay: Replay }>();
+
+/**
+ * The day's alarm: checks the oldest sent run a slice at a time, then the
+ * next; with none left, waits for the day's deletion (2 days after close).
+ */
+export async function dailyAlarm(
+  date: string,
+  storage: DailyStorage,
+  deps: DailyDeps,
+): Promise<void> {
+  const deleteAt = windowOf(date).closesAt + KEEP_MS;
+  const queue = await storage.list<PendingRun>({ prefix: 'pending:' });
+  const [key, run] = [...queue.entries()].sort(([a], [b]) => (a < b ? -1 : 1))[0] ?? [];
+  if (!key || !run) {
+    if (deps.now() >= deleteAt) await storage.deleteAll();
+    else await storage.setAlarm(deleteAt);
+    return;
+  }
+  const steer = decodeSteer(run.steer) ?? [];
+  let under = replays.get(storage);
+  if (under?.key !== key) {
+    const info = await dayInfo(date, storage, deps);
+    const replay = startReplay(date, info.road, run.car);
+    under = replay && { key, replay };
+    if (under) replays.set(storage, under);
+  }
+  const result = under ? replayOn(under.replay, steer, STEPS_PER_WAKE) : undefined;
+  if (result !== 'more') {
+    replays.delete(storage);
+    const entries: Record<string, unknown> = {};
+    const recordKey = `player:${run.player}`;
+    const record = await storage.get<PlayerRecord>(recordKey);
+    // A run that doesn't replay (made up, or a bug) only used up a try.
+    if (record && result !== undefined && (result > record.best || record.steer === '')) {
+      entries[recordKey] = { ...record, best: result, car: run.car, steer: run.steer, at: run.at };
+    }
+    if (Object.keys(entries).length) await storage.put(entries);
+    await storage.delete(key);
+  }
+  await storage.setAlarm(deps.now());
 }
 
 // ── The front: which day's object a request goes to ──

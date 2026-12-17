@@ -493,7 +493,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   the dashboard), its weather read once (one Open-Meteo call a day) and
   frozen; each run is the steering per step, replayed on the server with
   `src/drift` (bit-identical: `exact-math.ts`), so the server's score is
-  the score. A random player id and a nickname (unique per day, rude
+  the score: queued with the game's score for a quick answer, then
+  replayed 300 steps per call by the day's alarm (a 90 s run in one call
+  was past the free plan's CPU), on the board once checked. A random player id and a nickname (unique per day, rude
   words refused, the owner hides others with `DAILY_DRIFT_HIDDEN`), ≤ 30
   runs a day; no IPs; deleted 2 days after the board opens
 - `.github/workflows/cleanup.yml` — deletes old CI test reports (keeps the

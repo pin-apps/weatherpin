@@ -75,6 +75,9 @@ licence: all rights reserved).
   the fallback. Always request a time the capabilities list (a wrong time
   returns an error, not an image). No radar refreshes while the page is
   hidden.
+- Lake ice in Finland: [Syke](https://www.vesi.fi/jaatilanne/)'s measured
+  ice thickness (CC BY 4.0) at the nearest site within 50 km, October to
+  May, with a note never to judge safety from it: see `src/ice/CLAUDE.md`.
 - Weather warnings, by the place's time zone (from the forecast):
   Environment Canada (`api.weather.gc.ca` weather-alerts, a tiny bbox
   around the point; drop `ended`/`cancelled`, dedupe areas), US National
@@ -414,7 +417,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   `marine-api.open-meteo.com`, `api.rainviewer.com`, `geo.weather.gc.ca`,
   and the warning services `api.weather.gc.ca`, `api.weather.gov`,
   `api.met.no` and `opendata-download-warnings.smhi.se`, Fintraffic's road
-  weather `tie.digitraffic.fi`; `script-src` and
+  weather `tie.digitraffic.fi`, Syke's lake ice `rajapinnat.ymparisto.fi`; `script-src` and
   `connect-src` also allow Cloudflare Web Analytics
   (`static.cloudflareinsights.com`, `cloudflareinsights.com`); nothing
   else external
@@ -509,7 +512,7 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   that already passed CI, so update a PR from `main` before merging if
   `main` has moved (saves Actions minutes; see README)
 - Feature folders keep their own notes in a `CLAUDE.md` there (loaded when
-  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/ski-wax/`, `src/sky-view/`, `src/slalom/`, `src/snail/`, `src/warnings/`, `src/weather/`.
+  working in that folder): `src/advent/`, `src/balloon/`, `src/drift/`, `src/favourites/`, `src/frog/`, `src/ice/`, `src/journey/`, `src/layer/`, `src/maze/`, `src/places/`, `src/quick-view/`, `src/quips/`, `src/quiz/`, `src/radar/`, `src/render/`, `src/roads/`, `src/ski-wax/`, `src/sky-view/`, `src/slalom/`, `src/snail/`, `src/warnings/`, `src/weather/`.
 - `tests/visual.spec.ts` — screenshot comparisons (CI only, Chromium,
   iPhone + computer) of the calm weather panel and Settings and the bold
   levels card and advent calendar, against `tests/visual.spec.ts-snapshots/`.

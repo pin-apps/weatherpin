@@ -17,6 +17,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     'Drift-pelin auton osat ja varikon vinkit ovat vain peliä varten, eivät ajo-ohjeita. Oikeilla teillä noudata paikallisia sääntöjä ja havaitsemiasi olosuhteita.',
   'Air quality, pollen and UV are general information, not medical advice.':
     'Ilmanlaatu, siitepöly ja UV ovat yleistä tietoa, eivät lääketieteellisiä neuvoja.',
+  "Lake ice in Finland is Syke's measurement at one spot, on the day shown. Ice thickness varies a lot within a lake and changes quickly with thaw, currents and snow. Never use it to decide whether ice is safe to walk, ski or drive on: check the ice yourself, carry ice claws, and follow local safety advice.":
+    'Suomen järvien jäätieto on Syken mittaus yhdestä kohdasta näytettynä päivänä. Jään paksuus vaihtelee paljon saman järven eri kohdissa ja muuttuu nopeasti suojasään, virtausten ja lumen vuoksi. Älä koskaan päätä sen perusteella, onko jäällä turvallista kävellä, hiihtää tai ajaa: tarkista jää itse, pidä mukana naskalit ja noudata paikallisia turvallisuusohjeita.',
   'The northern lights chance is a model estimate for the next hour or so, and the aurora can change within minutes. Stargazing, golden hour and the other sky times are calculated from the sun, moon and cloud forecast, and are approximate.':
     'Revontulten todennäköisyys on malliarvio noin seuraavalle tunnille, ja revontulet voivat muuttua minuuteissa. Tähtien katselu, kultainen tunti ja muut taivaan ajat lasketaan auringon, kuun ja pilvisyysennusteen perusteella, ja ne ovat likimääräisiä.',
   "The atmospheric correction for surveying instruments and the air values (pollutants, CO₂, methane) are model estimates, not measurements. Don't use them where accuracy matters without measuring on site.":
@@ -55,6 +57,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     '<strong>Säävaroitukset:</strong> Environment and Climate Change Canada, Yhdysvaltain National Weather Service, MET Norway (CC BY 4.0), SMHI (CC BY 4.0) ja Ilmatieteen laitos (CC BY 4.0), Kanadaan, Yhdysvaltoihin, Norjaan, Ruotsiin ja Suomeen. Suomen varoitukset tulevat tämän sivuston oman palvelimen kautta, koska selaimet eivät voi lukea Ilmatieteen laitoksen varoitussyötettä suoraan; sijaintiasi ei lähetetä sille (sovellus tarkistaa itse, mitkä varoitukset koskevat paikkaa)',
   'html:sources-roads':
     '<strong>Tieolosuhteet Suomessa:</strong> <a href="https://www.digitraffic.fi/">Fintraffic / digitraffic.fi</a> (CC BY 4.0), paikkaa lähin päätie; ladataan koko maasta, joten sijaintia ei lähetetä',
+  'html:sources-ice':
+    '<strong>Järvien jää Suomessa:</strong> <a href="https://www.vesi.fi/jaatilanne/">Syke</a> (Suomen ympäristökeskus, CC BY 4.0), jään paksuus lähimmältä mittauspaikalta 50 km:n säteellä; ladataan koko maasta, joten sijaintia ei lähetetä',
   'html:privacy-tracking':
     'Ei tiliä, ei evästeitä eikä seurantaa. Käynnit lasketaan nimettömästi Cloudflare Web Analyticsilla, ilman evästeitä tai mitään, mistä sinut voisi tunnistaa.',
   'html:privacy-saved':

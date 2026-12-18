@@ -115,22 +115,6 @@ function whereToLook(state: WarningsState, timeZone: string): { name: string; hr
   return { name: t('WMO severe weather'), href: 'https://severeweather.wmo.int/' };
 }
 
-/**
- * "Road weather: Fintraffic (Vt 4: Oulu - Kemi)", as its licence asks; the
- * link opens Fintraffic's traffic map there with road conditions shown.
- */
-export function roadCredit(roads: { road: string; mapLink: string }, inline = false): HTMLElement {
-  const line = el(
-    inline ? 'span' : 'p',
-    inline ? 'road-credit' : 'warning__source',
-    `${t('Road weather:')} `,
-  );
-  const link = el('a', undefined, 'Fintraffic');
-  link.href = roads.mapLink;
-  line.append(link, ` (${roads.road})`);
-  return line;
-}
-
 function issuedBy(source: WarningSource): HTMLElement {
   const line = el('p', 'warning__source', `${t('Issued by')} `);
   const link = el('a', undefined, sourceName(source));

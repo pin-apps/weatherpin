@@ -18,6 +18,7 @@ import {
 } from './helpers';
 import { forecastFixture } from './fixtures/forecast';
 import { roadForecastsFixture } from './fixtures/roads';
+import { iceReadingsFixture } from './fixtures/ice';
 
 // Light and dark, phone and desktop: enough to cover both layouts and both
 // colour themes without scanning every device.
@@ -321,15 +322,19 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
-  test("Fintraffic's road conditions in Finland", async ({ page }) => {
+  test("Fintraffic's road conditions and Syke's lake ice in Finland", async ({ page }) => {
     await page.route('https://api.open-meteo.com/v1/forecast**', (route) =>
       route.fulfill({ json: { ...forecastFixture(), timezone: 'Europe/Helsinki' } }),
     );
     await page.route('https://tie.digitraffic.fi/**/forecasts', (route) =>
       route.fulfill({ json: roadForecastsFixture('poor') }),
     );
+    await page.route('https://rajapinnat.ymparisto.fi/**/Jaanpaksuus**', (route) =>
+      route.fulfill({ json: iceReadingsFixture('measured') }),
+    );
     await page.goto('/#at=60.17,24.94&name=Helsinki,+Finland');
     await expect(page.locator('.current__roads')).toBeVisible();
+    await expect(page.locator('.current__ice-note')).toBeVisible();
     expect(await violations(page)).toEqual([]);
   });
 

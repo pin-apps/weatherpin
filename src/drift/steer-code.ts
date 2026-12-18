@@ -4,7 +4,7 @@
 
 import { MAX_RUN_STEPS, type Steer } from './physics.ts';
 
-/** Longest run, in steps: 30 s plus bonus seconds, at most 90 s. */
+/** Longest run, in steps: 30 s plus bonus seconds, at most 5 minutes. */
 export const MAX_STEPS = MAX_RUN_STEPS;
 const STEER_RUNS = /^(?:[LNR][1-9]\d{0,3})+$/;
 

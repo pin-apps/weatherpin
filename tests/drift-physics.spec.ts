@@ -223,14 +223,14 @@ test.describe('drift physics', () => {
     expect(newWorld('dry', still, makeCourse('2026-11-28')).puddles).toHaveLength(0);
   });
 
-  test('bonus seconds stop at 90 s (the daily challenge replays every step)', () => {
+  test('bonus seconds stop at 5 minutes', () => {
     const world = openTrack();
     addTime(world, 60);
     expect(world.endAt).toBe(RUN_STEPS + 60);
     world.endAt = MAX_RUN_STEPS - 30;
     addTime(world, 120);
     expect(world.endAt).toBe(MAX_RUN_STEPS);
-    expect(MAX_RUN_STEPS).toBe(90 * 60);
+    expect(MAX_RUN_STEPS).toBe(5 * 60 * 60);
   });
 
   test('wind pushes the car downwind, capped', () => {

@@ -22,13 +22,16 @@ only when working here. The root file's rules still apply.
   shown as a % of dry. Breakaway (2026-12-15, owner: "slide a bit more"):
   past ~10° of slide at speed the grip drops to 45 % (never below 0.06,
   so snow and ice are unchanged): a dry road drifts after a flick.
-  Bonus seconds stop at 90 s in all (`MAX_RUN_STEPS`, 2026-12-16): the
-  daily challenge's server replays each step (~8 ms for 90 s) and refused
-  runs past its old 60 s limit (scores over ~20,000). A 90 s replay at
-  once took 30–90 ms of CPU on a cold start and Cloudflare cut it off
-  (a 50,000 run lost, 2026-12-17): the app now sends its score too, the
-  server answers at once and replays the run 300 steps per call by its
-  alarm (`STEPS_PER_WAKE`, `dailyAlarm`); the server's score still counts. The wind pushes the car downwind. `physics.ts` is pure
+  Bonus seconds stop at 5 minutes in all (`MAX_RUN_STEPS`; owner,
+  2026-12-18): drift gates and laps give time back, so without a cap a good
+  driver could go on for ever; the run ends there as any run does, its
+  points kept. History: 60 s, then 90 s (2026-12-16), because the daily
+  challenge's server replayed a run in one call and a cold start took
+  30–90 ms of CPU for 90 s (a 50,000 run lost, 2026-12-17). Now the app
+  sends its score too, the server answers at once and replays the run 300
+  steps per call by its alarm (`STEPS_PER_WAKE`, `dailyAlarm`; 60 calls for
+  the longest run); the server's score still counts. Older apps send no
+  score and are replayed at once: only up to 90 s. The wind pushes the car downwind. `physics.ts` is pure
   (no page): fixed 60 steps a second (`stepsDue`), steering that builds up,
   top speed 3.5; it reports events, which `drift.ts` turns into pops and
   sounds. `draw.ts` draws it with the app's colour variables. `sound.ts`:

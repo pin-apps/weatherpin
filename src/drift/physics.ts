@@ -22,11 +22,12 @@ export const WIDTH = 380;
 export const HEIGHT = 420;
 export const STEPS_PER_SECOND = 60;
 export const RUN_STEPS = 30 * STEPS_PER_SECOND;
-// Bonus seconds stop here: with the breakaway a good driver could earn
-// time for ever, and the daily challenge's server replays every step of a
-// run within the free plan's CPU time (owner's report, 2026-12-16: runs
-// over 20,000 points, past the old 60 s limit, were refused).
-export const MAX_RUN_STEPS = 90 * STEPS_PER_SECOND;
+// Bonus seconds stop here, at 5 minutes: drift gates and laps give time
+// back, so a good driver could otherwise drive for ever. The run then ends
+// as any run does, its points kept. (90 s from 2026-12-16 while the daily
+// challenge's server replayed a run in one call; raised by the owner on
+// 2026-12-18 once it replayed in slices.)
+export const MAX_RUN_STEPS = 5 * 60 * STEPS_PER_SECOND;
 
 // The car's own numbers (accel, top speed, steering, grip) come from its
 // build (car.ts, `world.stats`); the standard car's top speed is 3.5.

@@ -64,8 +64,11 @@ const WEATHER_RETRY_MS = 5 * 60 * 1000;
  * 300 a cold start's first costs 10–25 ms, the rest mostly 1–5 ms.
  */
 export const STEPS_PER_WAKE = 300;
-// A 90 s run steered left and right every step is ~11 KB of steering.
-const MAX_BODY_CHARS = 16 * 1024;
+// A 5-minute run steered left and right every step is ~36 KB of steering.
+const MAX_BODY_CHARS = 48 * 1024;
+// Older apps send no score and are checked at once, in one call: their
+// runs end at 90 s, so nothing longer goes that way (CPU).
+const MAX_STEPS_AT_ONCE = 90 * 60;
 
 const PLAYER = /^[A-Za-z0-9_-]{22}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -544,6 +547,7 @@ async function handleRun(
     });
   }
 
+  if (steps.length > MAX_STEPS_AT_ONCE) return error(400, 'Bad run');
   const info = await dayInfo(date, storage, deps);
   const score = replayScore(date, info.road, car, steps);
   if (score === undefined) return error(422, 'The run doesn’t replay');

@@ -667,19 +667,17 @@ async function loadWeather(
     },
   );
 
-  // Finland: Fintraffic's road conditions on the nearest main road. Extra
-  // too: a failure just leaves the line out. Its code loads only for places
+  // Finland: road conditions and lake ice nearby (local-lines.ts). Extra
+  // too: a failure just leaves a line out. Its code loads only for places
   // in Finland.
   if (inFinland(forecast.timezone)) {
-    import('./roads/digitraffic')
-      .then(({ fetchRoadConditions }) => fetchRoadConditions(point.lat, point.lng))
+    import('./local-lines')
+      .then(({ localLines }) => localLines(point.lat, point.lng))
       .then(
-        (roads) => {
-          if (!controller.signal.aborted) panel.showRoads(roads);
+        (lines) => {
+          if (!controller.signal.aborted) panel.showLocal(lines);
         },
-        () => {
-          if (!controller.signal.aborted && !quiet) panel.showRoads('failed');
-        },
+        () => {},
       );
   }
 

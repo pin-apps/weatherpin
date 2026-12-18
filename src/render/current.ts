@@ -28,7 +28,6 @@ import { edmCorrectionPpm } from '../weather/edm';
 import { sunProtectionWindow, todaysUvPeak, uvLevel } from '../weather/uv';
 import { nowcast } from '../weather/nowcast';
 import { frostHints } from '../weather/frost';
-import type { RoadConditions } from '../roads/digitraffic';
 import { whatToWear } from '../weather/wear';
 import { describeWeather } from '../weather/wmo';
 import { t } from '../i18n';
@@ -46,19 +45,6 @@ function wearLine(forecast: Forecast): HTMLElement {
 /** "Scrape the windscreen tomorrow morning" and the plants, on frosty nights. */
 function frostLines(forecast: Forecast): HTMLElement[] {
   return frostHints(forecast).map((hint) => hintLine(hint));
-}
-
-/**
- * Finland: "🛣️ Poor road conditions: partly icy · Road weather: Fintraffic
- * (Vt 1: …)", from Fintraffic's road weather (added by panel.ts).
- */
-export function roadConditionsLine(roads: RoadConditions, credit: HTMLElement): HTMLElement {
-  const label =
-    roads.level === 'very-poor' ? t('Very poor road conditions') : t('Poor road conditions');
-  const text = roads.reason ? `${label}: ${t(roads.reason)}` : label;
-  const line = hintLine({ icon: '🛣️', text }, 'current__roads');
-  line.append(' · ', credit);
-  return line;
 }
 
 function hintLine(

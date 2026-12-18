@@ -3,6 +3,7 @@
 
 import { FMI_WARNINGS, fmiListFixture } from './fixtures/fmi';
 import { roadForecastsFixture, roadSectionsFixture } from './fixtures/roads';
+import { iceReadingsFixture, iceSitesFixture } from './fixtures/ice';
 import { readFileSync } from 'node:fs';
 import {
   test as base,
@@ -339,6 +340,14 @@ async function fakeNetwork(
     if (url.hostname === 'tie.digitraffic.fi') {
       return route.fulfill({
         json: url.pathname.endsWith('/forecasts') ? roadForecastsFixture() : roadSectionsFixture(),
+      });
+    }
+
+    // Syke's lake ice (Finland): the sites, and no readings unless a test
+    // routes its own.
+    if (url.hostname === 'rajapinnat.ymparisto.fi') {
+      return route.fulfill({
+        json: url.pathname.endsWith('/Paikka') ? iceSitesFixture() : iceReadingsFixture(),
       });
     }
 

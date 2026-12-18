@@ -1310,8 +1310,16 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
 
 .current__wear,
 .current__frost,
-.current__roads {
+.current__roads,
+.current__ice {
   margin: 4px 0 0;
+}
+
+/* Under the lake ice: one spot says nothing about the rest of the lake. */
+.current__ice-note {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
 }
 
 .current__updated {

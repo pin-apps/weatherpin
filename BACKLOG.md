@@ -20,6 +20,11 @@ CORS) are dropped.
 
 ## Next
 
+- Frost depth (roudan paksuus), asked 2026-12-18 with lake ice (shipped
+  first). Options: Open-Meteo's soil temperature at 0/6/18/54 cm in the
+  forecast request (world-wide, no new call, a model estimate, "over 54 cm"
+  deeper), or Syke's measured frost (vesi.fi shows a "Routatilanne"; not in
+  the hydrology API's tables: find its source first). Waits for the owner.
 - Warnings for the rest of Europe from MeteoAlarm through MeteoGate
   (replaces November's "option A", which read MeteoAlarm's per-country
   feeds: too big for 10 ms, no area shapes). Step 1 (2026-12-16), the

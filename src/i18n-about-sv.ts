@@ -55,6 +55,8 @@ export const SWEDISH_ABOUT: Record<string, string> = {
     '<strong>Vädervarningar:</strong> Environment and Climate Change Canada, USA:s National Weather Service, MET Norway (CC BY 4.0), SMHI (CC BY 4.0) och Meteorologiska institutet (CC BY 4.0), för Kanada, USA, Norge, Sverige och Finland. Finlands varningar kommer via den här webbplatsens egen server, eftersom webbläsare inte kan läsa Meteorologiska institutets varningsflöde direkt; din plats skickas inte dit (appen kontrollerar själv vilka varningar som gäller platsen)',
   'html:sources-roads':
     '<strong>Väglag i Finland:</strong> <a href="https://www.digitraffic.fi/">Fintraffic / digitraffic.fi</a> (CC BY 4.0), den huvudväg som ligger närmast platsen; hämtas för hela landet, så ingen plats skickas',
+  'html:sources-ice':
+    '<strong>Is på sjöar i Finland:</strong> <a href="https://www.vesi.fi/jaatilanne/">Syke</a> (Finlands miljöcentral, CC BY 4.0), istjockleken vid närmaste mätplats inom 50 km; hämtas för hela landet, så ingen plats skickas',
   'html:privacy-tracking':
     'Inget konto, inga kakor och ingen spårning. Besök räknas anonymt med Cloudflare Web Analytics, utan kakor eller något som identifierar dig.',
   'html:privacy-saved':

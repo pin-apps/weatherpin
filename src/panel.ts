@@ -8,20 +8,15 @@ import {
   renderAirQualitySection,
   showAirQualityMessage,
 } from './render/air-quality';
-import {
-  renderCurrent,
-  renderMoreDetails,
-  renderSkySection,
-  roadConditionsLine,
-} from './render/current';
+import { renderCurrent, renderMoreDetails, renderSkySection } from './render/current';
 import { renderDaily } from './render/daily';
 import { renderHourly } from './render/hourly';
 import { renderMarine } from './render/marine';
 import { isSaunaPoint } from './sauna';
 import { isSantaPoint } from './santa';
 import type { AirQuality } from './weather/air-quality';
-import { renderWarnings, roadCredit, warningsStatus, type WarningsState } from './render/warnings';
-import type { RoadState } from './roads/state';
+import { renderWarnings, warningsStatus, type WarningsState } from './render/warnings';
+import type { LocalLines } from './local-lines';
 import { onUnitsChange } from './units';
 import type { Forecast } from './weather/api';
 import type { Marine } from './weather/marine';
@@ -44,7 +39,7 @@ export interface Panel {
   /** Shows warnings at the top and their status in More details. */
   showWarnings(state: WarningsState): void;
   /** Fintraffic's road conditions (Finland): a line when they're poor. */
-  showRoads(state: RoadState): void;
+  showLocal(lines: LocalLines): void;
   /** Adds the Sea section after the 7 days (null: no sea here). */
   showMarine(marine: Marine | null): void;
   /** The point shown has just got its place name (see places/reverse.ts). */
@@ -80,7 +75,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
   let airQualityShown: AirQuality | 'unavailable' | undefined;
   let warningsShown: WarningsState | undefined;
   let marineShown: Marine | null | undefined;
-  let roadsShown: RoadState | undefined;
+  let localShown: LocalLines | undefined;
   // The 7-day row opened to show its hours, kept when the units change.
   let openDay: string | undefined;
   // The collapsed sheet's line without a warning in front of it.
@@ -102,7 +97,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     shown = undefined;
     airQualityShown = undefined;
     warningsShown = undefined;
-    roadsShown = undefined;
+    localShown = undefined;
     marineShown = undefined;
     root.hidden = false;
     current = point;
@@ -253,16 +248,12 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     if (section) fillAirQuality(section, airQuality);
   }
 
-  function showRoads(state: RoadState) {
+  /** Finland's road conditions and lake ice, under What to wear. */
+  function showLocal(lines: LocalLines) {
     if (!shown) return;
-    roadsShown = state;
-    body.querySelector('.current__roads')?.remove();
-    // No main road near, no answer, or normal conditions: nothing to say.
-    if (state && state !== 'failed' && state.level !== 'normal') {
-      body
-        .querySelector('.current__wear')
-        ?.after(roadConditionsLine(state, roadCredit(state, true)));
-    }
+    localShown = lines;
+    body.querySelectorAll('.current__local').forEach((line) => line.remove());
+    body.querySelector('.current__wear')?.after(...lines.render());
   }
 
   function showWarnings(state: WarningsState) {
@@ -330,7 +321,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     const airQuality = airQualityShown;
     const warnings = warningsShown;
     const marine = marineShown;
-    const roads = roadsShown;
+    const local = localShown;
     const scrollTop = body.scrollTop;
     // The body is a live region; without this a screen reader would read the
     // whole panel out again for the same place.
@@ -339,7 +330,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     if (airQuality === 'unavailable') showAirQualityUnavailable();
     else if (airQuality) showAirQuality(airQuality);
     if (warnings) showWarnings(warnings);
-    if (roads !== undefined) showRoads(roads);
+    if (local) showLocal(local);
     if (marine !== undefined) showMarine(marine);
     body.scrollTop = scrollTop;
     window.setTimeout(() => body.setAttribute('aria-live', 'polite'), 0);
@@ -353,7 +344,7 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     showAirQuality,
     showAirQualityUnavailable,
     showWarnings,
-    showRoads,
+    showLocal,
     showMarine,
     showName,
     hide,

@@ -10,3 +10,7 @@ only when working here. The root file's rules still apply.
   conditions: partly icy · Road weather: Fintraffic (Vt 1: …)" (the link
   opens Fintraffic's traffic map there, road conditions layer on) under
   What to wear; nothing when normal, no road near, or on a failure
+- The line is drawn by `line.ts`, loaded with the data through
+  `src/local-lines.ts` (Finland only, with the lake ice, `src/ice/`), so
+  none of it is start-up code; `panel.showLocal` puts the lines under What
+  to wear (class `current__local`) and draws them again on a redraw.

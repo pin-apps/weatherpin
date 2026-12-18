@@ -55,6 +55,8 @@ export const FINNISH_ABOUT: Record<string, string> = {
     '<strong>Säävaroitukset:</strong> Environment and Climate Change Canada, Yhdysvaltain National Weather Service, MET Norway (CC BY 4.0), SMHI (CC BY 4.0) ja Ilmatieteen laitos (CC BY 4.0), Kanadaan, Yhdysvaltoihin, Norjaan, Ruotsiin ja Suomeen. Suomen varoitukset tulevat tämän sivuston oman palvelimen kautta, koska selaimet eivät voi lukea Ilmatieteen laitoksen varoitussyötettä suoraan; sijaintiasi ei lähetetä sille (sovellus tarkistaa itse, mitkä varoitukset koskevat paikkaa)',
   'html:sources-roads':
     '<strong>Tieolosuhteet Suomessa:</strong> <a href="https://www.digitraffic.fi/">Fintraffic / digitraffic.fi</a> (CC BY 4.0), paikkaa lähin päätie; ladataan koko maasta, joten sijaintia ei lähetetä',
+  'html:sources-ice':
+    '<strong>Järvien jää Suomessa:</strong> <a href="https://www.vesi.fi/jaatilanne/">Syke</a> (Suomen ympäristökeskus, CC BY 4.0), jään paksuus lähimmältä mittauspaikalta 50 km:n säteellä; ladataan koko maasta, joten sijaintia ei lähetetä',
   'html:privacy-tracking':
     'Ei tiliä, ei evästeitä eikä seurantaa. Käynnit lasketaan nimettömästi Cloudflare Web Analyticsilla, ilman evästeitä tai mitään, mistä sinut voisi tunnistaa.',
   'html:privacy-saved':

@@ -1,8 +1,8 @@
 // "🧊 Lake ice 23 cm · Näsijärvi, Tampere, 12 km away, measured 14 Dec ·
-// Ice: Syke", and under it that one spot says nothing about the rest of the
-// lake. Under What to wear, with the road conditions (local-lines.ts).
+// Ice: Syke", and under it, always, a warning box: one spot says nothing
+// about the rest of the lake; never judge from it whether ice will hold. Under What to wear, with the road conditions (local-lines.ts).
 
-import { el, iconEl } from '../dom';
+import { el, estimateNote, iconEl } from '../dom';
 import { formatSnowDepth } from '../format';
 import { currentLanguage } from '../i18n';
 import { currentUnits } from '../units';
@@ -40,5 +40,12 @@ export function iceLines(lake: LakeIce): HTMLElement[] {
     ` ${s('line', { ice, site: lake.site, distance: distance(lake.km), date: day(lake.date) })} · `,
     credit,
   );
-  return [line, el('p', 'current__ice-note current__local', s('note'))];
+  // Always, and hard to miss: people use ice thickness to decide whether
+  // to walk on the ice.
+  const warning = estimateNote(
+    s('warningLead'),
+    lake.ice === 'weak' ? `${s('weakWarning')} ${s('warning')}` : s('warning'),
+  );
+  warning.classList.add('current__ice-note', 'current__local');
+  return [line, warning];
 }

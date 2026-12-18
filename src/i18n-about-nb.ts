@@ -17,6 +17,8 @@ export const NORWEGIAN_ABOUT: Record<string, string> = {
     'Driftspillets bildeler og garasjetips gjelder bare spillet, de er ikke kjøreråd. På ekte veier: følg lokale regler og forholdene du ser.',
   'Air quality, pollen and UV are general information, not medical advice.':
     'Luftkvalitet, pollen og UV er generell informasjon, ikke medisinske råd.',
+  "Lake ice in Finland is Syke's measurement at one spot, on the day shown. Ice thickness varies a lot within a lake and changes quickly with thaw, currents and snow. Never use it to decide whether ice is safe to walk, ski or drive on: check the ice yourself, carry ice claws, and follow local safety advice.":
+    'Is på innsjøer i Finland er Sykes måling på ett sted, den dagen som vises. Istykkelsen varierer mye innenfor en innsjø og endrer seg raskt med mildvær, strømmer og snø. Bruk den aldri til å avgjøre om isen er trygg å gå, gå på ski eller kjøre på: sjekk isen selv, ha med ispigger og følg lokale sikkerhetsråd.',
   'The northern lights chance is a model estimate for the next hour or so, and the aurora can change within minutes. Stargazing, golden hour and the other sky times are calculated from the sun, moon and cloud forecast, and are approximate.':
     'Sjansen for nordlys er et modellanslag for omtrent den neste timen, og nordlyset kan endre seg på få minutter. Stjernekikking, gyllen time og de andre tidene for himmelen beregnes fra sola, månen og skyvarselet og er omtrentlige.',
   "The atmospheric correction for surveying instruments and the air values (pollutants, CO₂, methane) are model estimates, not measurements. Don't use them where accuracy matters without measuring on site.":

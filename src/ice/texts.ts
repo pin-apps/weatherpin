@@ -19,11 +19,23 @@ const TEXTS = {
     nb: 'for svak til å måles',
   },
   none: { en: 'none', fi: 'ei jäätä', sv: 'ingen', nb: 'ingen' },
-  note: {
-    en: 'Measured at one spot: elsewhere on the lake the ice can be much thinner. Never judge from this whether ice is safe.',
-    fi: 'Mitattu yhdestä kohdasta: muualla järvellä jää voi olla paljon ohuempaa. Älä koskaan päättele tästä, onko jää turvallinen.',
-    sv: 'Uppmätt på ett ställe: på andra håll på sjön kan isen vara mycket tunnare. Bedöm aldrig utifrån detta om isen är säker.',
-    nb: 'Målt på ett sted: andre steder på vannet kan isen være mye tynnere. Vurder aldri ut fra dette om isen er trygg.',
+  warningLead: {
+    en: 'Not a safety check.',
+    fi: 'Ei kerro, onko jää turvallinen.',
+    sv: 'Inget besked om att isen är säker.',
+    nb: 'Ikke en sjekk av om isen er trygg.',
+  },
+  warning: {
+    en: 'This is one measured spot on the day shown. Ice changes from day to day and is often much thinner elsewhere: near shores, reeds, inlets, outlets and bridges, over currents and under snow. Never decide from this whether ice will hold you: check it yourself as you go, and carry ice claws.',
+    fi: 'Tämä on yksi mittauskohta näytettynä päivänä. Jää muuttuu päivästä toiseen ja on usein paljon ohuempaa muualla: rannoilla, kaislikoissa, salmissa, joensuissa ja siltojen lähellä, virtapaikoissa ja lumen alla. Älä koskaan päättele tästä, kantaako jää: tarkista se itse kulkiessasi ja pidä mukana naskalit.',
+    sv: 'Det här är en mätplats den dag som visas. Isen ändras från dag till dag och är ofta mycket tunnare på andra håll: nära stränder, vass, in- och utlopp och broar, över strömmar och under snö. Avgör aldrig utifrån detta om isen bär: kontrollera den själv medan du går, och ha isdubbar med dig.',
+    nb: 'Dette er ett målested den dagen som vises. Isen endrer seg fra dag til dag og er ofte mye tynnere andre steder: nær land, siv, innløp, utløp og bruer, over strøm og under snø. Avgjør aldri ut fra dette om isen bærer: sjekk den selv underveis, og ha med ispigger.',
+  },
+  weakWarning: {
+    en: 'Ice too weak to measure won’t hold anyone: stay off ice like this.',
+    fi: 'Mittaamiseen liian heikko jää ei kanna ketään: älä mene tällaiselle jäälle.',
+    sv: 'Is som är för svag för att mätas bär ingen: gå inte ut på sådan is.',
+    nb: 'Is som er for svak til å måles, bærer ingen: hold deg unna slik is.',
   },
   credit: { en: 'Ice:', fi: 'Jää:', sv: 'Is:', nb: 'Is:' },
 } satisfies Record<string, Texts>;

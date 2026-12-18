@@ -52,9 +52,12 @@ test.describe("Finland: Syke's lake ice", () => {
     await expect(line(page)).toHaveText(
       '🧊 Lake ice 12 cm · Tuusulanjärvi, Tuusula, 30 km away, measured 12 Nov · Ice: Syke',
     );
+    // Always under it: a warning box with a bold lead.
     await expect(note(page)).toHaveText(
-      'Measured at one spot: elsewhere on the lake the ice can be much thinner. Never judge from this whether ice is safe.',
+      '⚠️ Not a safety check. This is one measured spot on the day shown. Ice changes from day to day and is often much thinner elsewhere: near shores, reeds, inlets, outlets and bridges, over currents and under snow. Never decide from this whether ice will hold you: check it yourself as you go, and carry ice claws.',
     );
+    await expect(note(page).locator('strong')).toHaveText('Not a safety check.');
+    await expect(page.locator('.current__ice + .current__ice-note')).toHaveCount(1);
     await expect(line(page).getByRole('link', { name: 'Syke' })).toHaveAttribute(
       'href',
       'https://www.vesi.fi/jaatilanne/',
@@ -74,6 +77,9 @@ test.describe("Finland: Syke's lake ice", () => {
     await ice(page, 'weak');
     await open(page, HELSINKI);
     await expect(line(page)).toContainText('Lake ice too weak to measure · Tuusulanjärvi');
+    await expect(note(page)).toContainText(
+      'Not a safety check. Ice too weak to measure won’t hold anyone: stay off ice like this.',
+    );
   });
 
   test('no reading yet (the default): no line', async ({ page }) => {
@@ -144,7 +150,8 @@ test.describe("Finland: Syke's lake ice", () => {
       await expect(line(page)).toHaveText(
         '🧊 Järven jää 12 cm · Tuusulanjärvi, Tuusula, 30 km päässä, mitattu 12.11. · Jää: Syke',
       );
-      await expect(note(page)).toContainText('Älä koskaan päättele tästä, onko jää turvallinen.');
+      await expect(note(page)).toContainText('Ei kerro, onko jää turvallinen.');
+      await expect(note(page)).toContainText('pidä mukana naskalit');
     });
   });
 });

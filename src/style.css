@@ -1315,11 +1315,13 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   margin: 4px 0 0;
 }
 
-/* Under the lake ice: one spot says nothing about the rest of the lake. */
+/* Under the lake ice, always: a safety warning that stands out. */
 .current__ice-note {
-  margin: 2px 0 0;
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid var(--color-error);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
 }
 
 .current__updated {

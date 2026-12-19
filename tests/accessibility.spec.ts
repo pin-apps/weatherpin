@@ -336,6 +336,10 @@ test.describe('accessibility (WCAG 2.2 AA)', { tag: '@layout' }, () => {
     await expect(page.locator('.current__roads')).toBeVisible();
     await expect(page.locator('.current__ice-note')).toBeVisible();
     expect(await violations(page)).toEqual([]);
+    // The full ice advice opened too.
+    await page.getByText('More about ice safety').click();
+    await expect(page.getByText(/carry ice claws/)).toBeVisible();
+    expect(await violations(page)).toEqual([]);
   });
 
   test('the rain radar with its history bar', async ({ page }) => {

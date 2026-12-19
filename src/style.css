@@ -1177,7 +1177,8 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
 
 .current__headline {
   display: flex;
-  align-items: center;
+  /* Beside the big temperature, however many lines follow it. */
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -1315,13 +1316,33 @@ body:has(.quiz[open]) .leaflet-container .leaflet-control-attribution {
   margin: 4px 0 0;
 }
 
-/* Under the lake ice, always: a safety warning that stands out. */
-.current__ice-note {
-  margin: 6px 0 0;
-  padding: 8px 10px;
-  border-left: 4px solid var(--color-error);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+/* Road and lake ice lines: full width under the weather now. */
+.current > .current__local {
+  margin: 8px 0 0;
+}
+
+/* Under the lake ice, always: a short safety warning, the rest folded. */
+.current > .current__ice-note {
+  margin: 4px 0 0;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--color-error);
+}
+
+.current__ice-note .estimate-note {
+  margin: 0;
+}
+
+.current__ice-more summary {
+  padding: 4px 0;
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.current__ice-more p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
 .current__updated {

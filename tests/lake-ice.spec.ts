@@ -52,18 +52,25 @@ test.describe("Finland: Syke's lake ice", () => {
     await expect(line(page)).toHaveText(
       '🧊 Lake ice 12 cm · Tuusulanjärvi, Tuusula, 30 km away, measured 12 Nov · Ice: Syke',
     );
-    // Always under it: a warning box with a bold lead.
-    await expect(note(page)).toHaveText(
-      '⚠️ Not a safety check. This is one measured spot on the day shown. Ice changes from day to day and is often much thinner elsewhere: near shores, reeds, inlets, outlets and bridges, over currents and under snow. Never decide from this whether ice will hold you: check it yourself as you go, and carry ice claws.',
+    // Always under it: a short warning with a bold lead, the rest folded.
+    const more = note(page).locator('details');
+    const full =
+      'This is one measured spot on the day shown. Ice changes from day to day and is often much thinner elsewhere: near shores, reeds, inlets, outlets and bridges, over currents and under snow. Never decide from this whether ice will hold you: check it yourself as you go, and carry ice claws.';
+    await expect(note(page).locator('.estimate-note')).toHaveText(
+      '⚠️ Not a safety check. One spot on one day: ice is often much thinner elsewhere.',
     );
     await expect(note(page).locator('strong')).toHaveText('Not a safety check.');
+    await expect(more.getByText(full)).toBeHidden();
+    await more.getByText('More about ice safety').click();
+    await expect(more.getByText(full)).toBeVisible();
     await expect(page.locator('.current__ice + .current__ice-note')).toHaveCount(1);
     await expect(line(page).getByRole('link', { name: 'Syke' })).toHaveAttribute(
       'href',
       'https://www.vesi.fi/jaatilanne/',
     );
-    // Right under What to wear.
-    await expect(page.locator('.current__wear + .current__ice')).toHaveCount(1);
+    // Full width under the weather now (the icon's column), before at a glance.
+    await expect(page.locator('.current__headline + .current__ice')).toHaveCount(1);
+    await expect(page.locator('.current__ice-note + dl')).toHaveCount(1);
     // The whole country's lists: no location in what's sent; three weeks back.
     expect(asked.length).toBe(2);
     for (const url of asked) expect(url).not.toMatch(/60\.17|24\.94/);
@@ -77,9 +84,11 @@ test.describe("Finland: Syke's lake ice", () => {
     await ice(page, 'weak');
     await open(page, HELSINKI);
     await expect(line(page)).toContainText('Lake ice too weak to measure · Tuusulanjärvi');
-    await expect(note(page)).toContainText(
-      'Not a safety check. Ice too weak to measure won’t hold anyone: stay off ice like this.',
+    // On weak ice the "stay off" sentence always shows, not folded.
+    await expect(note(page).locator('.estimate-note')).toHaveText(
+      '⚠️ Not a safety check. Ice too weak to measure won’t hold anyone: stay off ice like this.',
     );
+    await expect(note(page).getByText('More about ice safety')).toBeVisible();
   });
 
   test('no reading yet (the default): no line', async ({ page }) => {
@@ -150,8 +159,11 @@ test.describe("Finland: Syke's lake ice", () => {
       await expect(line(page)).toHaveText(
         '🧊 Järven jää 12 cm · Tuusulanjärvi, Tuusula, 30 km päässä, mitattu 12.11. · Jää: Syke',
       );
-      await expect(note(page)).toContainText('Ei kerro, onko jää turvallinen.');
-      await expect(note(page)).toContainText('pidä mukana naskalit');
+      await expect(note(page)).toContainText(
+        'Ei kerro, onko jää turvallinen. Yksi mittauskohta yhtenä päivänä',
+      );
+      await note(page).getByText('Lisää jään turvallisuudesta').click();
+      await expect(note(page).getByText(/pidä mukana naskalit/)).toBeVisible();
     });
   });
 });

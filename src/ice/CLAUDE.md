@@ -14,8 +14,12 @@ Notes for this folder. The root CLAUDE.md's rules still apply.
   on demand: nothing at start-up).
 - `line.ts`: "🧊 Lake ice 12 cm · Tuusulanjärvi, Tuusula, 30 km away,
   measured 12 Nov · Ice: Syke" (link: vesi.fi's ice situation page) and
-  always under it the note that one spot says nothing about the rest of
-  the lake and never to judge safety from it. Measured values only: the
+  always under it a short warning (owner, 2026-12-19: the full one took
+  too much room): "⚠️ Not a safety check. One spot on one day: ice is
+  often much thinner elsewhere." (on ice too weak to measure, "stay off ice
+  like this" instead), with the full advice (shores, currents, check it
+  yourself, ice claws) folded in a `<details>` under it. Full width under
+  the weather now, not in the icon's column. Measured values only: the
   app never estimates ice (people decide whether to walk on it). Texts in
   `texts.ts`. Tests: `tests/lake-ice.spec.ts` (fixtures `tests/fixtures/ice.ts`;
   the default fake answer has no readings, so other tests show no line).

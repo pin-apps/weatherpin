@@ -25,6 +25,18 @@ const TEXTS = {
     sv: 'Inget besked om att isen är säker.',
     nb: 'Ikke en sjekk av om isen er trygg.',
   },
+  short: {
+    en: 'One spot on one day: ice is often much thinner elsewhere.',
+    fi: 'Yksi mittauskohta yhtenä päivänä: muualla jää on usein paljon ohuempaa.',
+    sv: 'En mätplats en dag: på andra håll är isen ofta mycket tunnare.',
+    nb: 'Ett målested én dag: andre steder er isen ofte mye tynnere.',
+  },
+  more: {
+    en: 'More about ice safety',
+    fi: 'Lisää jään turvallisuudesta',
+    sv: 'Mer om säkerhet på isen',
+    nb: 'Mer om sikkerhet på isen',
+  },
   warning: {
     en: 'This is one measured spot on the day shown. Ice changes from day to day and is often much thinner elsewhere: near shores, reeds, inlets, outlets and bridges, over currents and under snow. Never decide from this whether ice will hold you: check it yourself as you go, and carry ice claws.',
     fi: 'Tämä on yksi mittauskohta näytettynä päivänä. Jää muuttuu päivästä toiseen ja on usein paljon ohuempaa muualla: rannoilla, kaislikoissa, salmissa, joensuissa ja siltojen lähellä, virtapaikoissa ja lumen alla. Älä koskaan päättele tästä, kantaako jää: tarkista se itse kulkiessasi ja pidä mukana naskalit.',

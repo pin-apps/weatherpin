@@ -114,6 +114,15 @@ test.describe('layout', { tag: '@layout' }, () => {
     expect(offScreen(page, boxes)).toEqual([]);
   });
 
+  test('the weather icon sits beside the temperature, not lower', async ({ page }) => {
+    await openApp(page);
+    await pickPoint(page);
+    const icon = await page.locator('.current__icon').boundingBox();
+    const temp = await page.locator('.current__temp').boundingBox();
+    // However many lines follow the temperature, the icon stays at the top.
+    expect(Math.abs(icon!.y - temp!.y)).toBeLessThanOrEqual(12);
+  });
+
   test('the marker is not hidden behind the panel', async ({ page }) => {
     await openApp(page);
     // Near the right edge (desktop panel) and low down (mobile sheet).

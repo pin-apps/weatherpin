@@ -248,12 +248,12 @@ export function createPanel(root: HTMLElement, handlers: PanelHandlers): Panel {
     if (section) fillAirQuality(section, airQuality);
   }
 
-  /** Finland's road conditions and lake ice, under What to wear. */
+  /** Finland's road conditions and lake ice, full width under the weather now. */
   function showLocal(lines: LocalLines) {
     if (!shown) return;
     localShown = lines;
     body.querySelectorAll('.current__local').forEach((line) => line.remove());
-    body.querySelector('.current__wear')?.after(...lines.render());
+    body.querySelector('.current__headline')?.after(...lines.render());
   }
 
   function showWarnings(state: WarningsState) {

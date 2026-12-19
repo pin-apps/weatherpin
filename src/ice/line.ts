@@ -1,6 +1,8 @@
 // "🧊 Lake ice 23 cm · Näsijärvi, Tampere, 12 km away, measured 14 Dec ·
-// Ice: Syke", and under it, always, a warning box: one spot says nothing
-// about the rest of the lake; never judge from it whether ice will hold. Under What to wear, with the road conditions (local-lines.ts).
+// Ice: Syke", and under it, always, a short warning: one spot says nothing
+// about the rest of the lake; the full advice folded under "More about ice
+// safety". Full width under the weather now, with the road conditions
+// (local-lines.ts).
 
 import { el, estimateNote, iconEl } from '../dom';
 import { formatSnowDepth } from '../format';
@@ -41,11 +43,12 @@ export function iceLines(lake: LakeIce): HTMLElement[] {
     credit,
   );
   // Always, and hard to miss: people use ice thickness to decide whether
-  // to walk on the ice.
-  const warning = estimateNote(
-    s('warningLead'),
-    lake.ice === 'weak' ? `${s('weakWarning')} ${s('warning')}` : s('warning'),
-  );
-  warning.classList.add('current__ice-note', 'current__local');
+  // to walk on the ice. The short line always shows (on weak ice the
+  // "stay off" sentence); the full advice opens under it.
+  const lead = estimateNote(s('warningLead'), lake.ice === 'weak' ? s('weakWarning') : s('short'));
+  const more = el('details', 'current__ice-more');
+  more.append(el('summary', undefined, s('more')), el('p', undefined, s('warning')));
+  const warning = el('div', 'current__ice-note current__local');
+  warning.append(lead, more);
   return [line, warning];
 }

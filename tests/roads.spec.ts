@@ -1,6 +1,6 @@
 // Road conditions in Finland: Fintraffic's road weather on the nearest
-// main road (roads/digitraffic.ts), as a line under What to wear when
-// they're poor. Nothing elsewhere: the app makes no guesses of its own.
+// main road (roads/digitraffic.ts), as a full-width line under the weather
+// now when they're poor. Nothing elsewhere: the app makes no guesses of its own.
 
 import type { Page } from '@playwright/test';
 import { forecastFixture } from './fixtures/forecast';

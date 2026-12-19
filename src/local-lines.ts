@@ -1,4 +1,4 @@
-// Finland's own lines under What to wear: Fintraffic's road conditions on
+// Finland's own lines, full width under the weather now: Fintraffic's road conditions on
 // the nearest main road and Syke's lake ice nearby. Loaded only for places
 // in Finland (main.ts), so none of it weighs on start-up. Each is extra: a
 // failure or nothing near just leaves its line out.

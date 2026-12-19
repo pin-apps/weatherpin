@@ -225,6 +225,65 @@ test.describe('sync between devices', () => {
     await other.page.context().close();
   });
 
+  // Both devices synced before either had a daily drift player; then one
+  // device drives. The other must take that player, not delete it (it had
+  // never had one), even if its game made a new player before syncing.
+  for (const otherMadeOne of [false, true]) {
+    test(`a daily drift player made after joining reaches the other device${otherMadeOne ? ', over a new one it made before syncing' : ''}`, async ({
+      page,
+    }, testInfo) => {
+      const server = fakeSyncServer();
+      await serve(page, server);
+      await openApp(page);
+      const settings = await turnOn(page);
+      await settings.getByRole('button', { name: 'Start new sync' }).click();
+      const link = await linkOf(page);
+      const other = await anotherDevice(page, testInfo);
+      await serve(other.page, server);
+      await openApp(other.page);
+      const otherSettings = await turnOn(other.page);
+      await otherSettings.getByLabel('Or paste the link from your other device').fill(link);
+      await otherSettings.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(
+        otherSettings.getByRole('status').filter({ hasText: /On · synced/ }),
+      ).toBeVisible({ timeout: 20000 });
+
+      const stored = (on: Page) =>
+        on.evaluate(() => JSON.parse(localStorage.getItem('nordic-weather:daily-drift') ?? 'null'));
+      const driver = { player: 'AbCdEfGhIjKlMnOpQrStUv', nickname: 'Snowqueen' };
+      await page.evaluate(
+        (value) => localStorage.setItem('nordic-weather:daily-drift', value),
+        JSON.stringify(driver),
+      );
+      const puts = () => server.requests.filter((method) => method === 'PUT').length;
+      const sent = puts();
+      await settings.getByRole('button', { name: 'Sync now' }).click();
+      await expect.poll(puts).toBeGreaterThan(sent);
+      if (otherMadeOne) {
+        // What the game saves when it opens with no player yet.
+        await other.page.evaluate(() =>
+          localStorage.setItem(
+            'nordic-weather:daily-drift',
+            JSON.stringify({ player: 'ZyXwVuTsRqPoNmLkJiHgFe' }),
+          ),
+        );
+      }
+      await expect(async () => {
+        await otherSettings.getByRole('button', { name: 'Sync now' }).click();
+        expect(await stored(other.page)).toEqual(driver);
+      }).toPass({ timeout: 20000 });
+      // And it's still there on the first device after its next sync
+      // (a fixed wait: proving it isn't removed).
+      const asked = server.requests.length;
+      await settings.getByRole('button', { name: 'Sync now' }).click();
+      await expect.poll(() => server.requests.length).toBeGreaterThan(asked);
+      await page.waitForTimeout(1000);
+      expect(await stored(page)).toEqual(driver);
+      expect(other.problems).toEqual([]);
+      await other.page.context().close();
+    });
+  }
+
   test('a sync link opened in the browser: joins, and leaves the address', async ({
     page,
   }, testInfo) => {

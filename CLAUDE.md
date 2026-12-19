@@ -368,7 +368,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
   the Worker (`worker/sync.ts`). `main.ts` loads it only while it's on or
   for a `#sync=` link (taken out of the address at once); syncs at
   start, back on screen, every 15 min and 5 s after a change; newest
-  change wins per item, levels and squares combined (as Import). Saved
+  change wins per item (an item a device never had is no removal),
+  levels and squares combined (as Import), the daily drift player with a
+  nickname wins over a new one made before the first sync. Saved
   as `sync` (not in Export). Tested in `tests/sync.spec.ts` with a fake
   server running `worker/sync.ts`
 - `src/opens-to.ts` + `src/quick-view/` — Quick view (`#homescreen`): the

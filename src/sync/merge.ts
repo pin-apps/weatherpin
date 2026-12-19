@@ -5,7 +5,8 @@
 // the last sync (a short hash), so it can tell its own changes from the
 // other devices': the newer change wins; when both changed the same item
 // since, this device's (just now) wins, except the level and the squares,
-// which are combined as Import does, so nothing earned is lost.
+// which are combined as Import does, so nothing earned is lost, and the
+// daily drift player, where the one with a nickname wins.
 //
 // Joining a sync: the synced items replace this device's (as Import), the
 // level and squares are combined, and items only this device has go up.
@@ -44,9 +45,19 @@ export interface Merged {
   known: Known;
 }
 
+// The daily drift player: a device that opened the game before its first
+// sync made a new player with no nickname; the one with a nickname wins,
+// so one person stays one driver.
+function mergeDailyDrift(here: unknown, there: unknown): unknown {
+  const named = (value: unknown) =>
+    typeof (value as { nickname?: unknown } | null)?.nickname === 'string';
+  return named(here) || !named(there) ? here : there;
+}
+
 const COMBINED: Record<string, (here: unknown, there: unknown) => unknown> = {
   journey: mergeJourney,
   squares: mergeSquares,
+  'daily-drift': mergeDailyDrift,
 };
 
 /** A short fingerprint of a stored value (FNV-1a and the length). */
@@ -116,9 +127,14 @@ export function mergeItems(
     const here = local[key];
     const there = remote[key];
     const was = known[key];
+    // An item this device never had and still hasn't is no change here
+    // (not a removal): another device made it after this one joined, or
+    // it's a kind of item added to sync later.
     const changedHere = joining
       ? there === undefined && here !== undefined
-      : !was || was.hash !== hashOf(here);
+      : was
+        ? was.hash !== hashOf(here)
+        : here !== undefined;
     const changedThere = there !== undefined && (joining || !was || there.changed > was.changed);
 
     let item: Item | undefined;

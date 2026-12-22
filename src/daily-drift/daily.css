@@ -86,8 +86,7 @@
 }
 
 .daily-drift__row--you {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+  /* Bold only, no box: "You: 1 / 1" under the list already says which. */
   font-weight: 600;
 }
 

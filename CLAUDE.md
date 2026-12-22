@@ -527,6 +527,9 @@ Never run `wrangler deploy` by hand; CI deploys `main` (see README).
 ## Conventions
 
 - Readable code over clever code. Prefer clear names and small functions.
+- A feature's CSS loaded on demand stays in the page once loaded, so its
+  classes need a name of their own (`daily-drift__…`, not `daily__…`, which
+  is the 7 days'): a shared name restyles the weather from then on.
 - Short comments that explain _why_, not _what_.
 - Units: always request metric from Open-Meteo (explicitly) and convert for
   display in `src/format.ts`, never in the request. The user's °C/°F choice

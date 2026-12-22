@@ -124,7 +124,7 @@ test.describe('daily drift challenge', () => {
     await expect(dialog(page)).toContainText('Dark there now');
     await expect(dialog(page)).toContainText('7 drivers so far');
     // The hours in the player's own time zone, named: anyone anywhere can join.
-    await expect(dialog(page).locator('.daily__hours')).toHaveText(
+    await expect(dialog(page).locator('.daily-drift__hours')).toHaveText(
       'Every day: a new place at 13:15, the results at 13:00. Times in your time zone, Europe/Oslo.',
     );
     await expect(dialog(page)).toContainText('Closes in 22 h 55 min.');
@@ -137,15 +137,17 @@ test.describe('daily drift challenge', () => {
     await expect(dialog(page)).toContainText('Final at 13:00 your time.');
     // The leader's run isn't given away while the round is open.
     await expect(
-      dialog(page).locator('.daily__standings').getByRole('button', { name: 'Race the winner' }),
+      dialog(page)
+        .locator('.daily-drift__standings')
+        .getByRole('button', { name: 'Race the winner' }),
     ).toHaveCount(0);
 
     // The last round's winner, to race straight from here (all round long).
-    await expect(dialog(page).locator('.daily__winner')).toHaveText(
+    await expect(dialog(page).locator('.daily-drift__winner')).toHaveText(
       '🥇 Last round’s winner: Snowqueen, 5,120 in Fairbanks',
     );
     await dialog(page)
-      .locator('.daily__last')
+      .locator('.daily-drift__last')
       .getByRole('button', { name: 'Race the winner' })
       .click();
     await expect(dialog(page)).toContainText('Beat 5,120');
@@ -288,7 +290,7 @@ test.describe('daily drift challenge', () => {
       '🥉Åsa3,990',
       '4.Tester2,500',
     ]);
-    await expect(rows.nth(3)).toHaveClass(/daily__row--you/);
+    await expect(rows.nth(3)).toHaveClass(/daily-drift__row--you/);
     await expect(dialog(page)).toContainText('You: #4 of 12, 2,500');
     await expect(dialog(page)).toContainText('The next place is revealed at 13:15 your time.');
 
@@ -319,6 +321,34 @@ test.describe('daily drift challenge', () => {
     // The place's link stays in the address.
     await expect(page).toHaveURL(/#at=59\.91,10\.75/);
   });
+
+  // Its styles stay in the page once loaded: they must not touch the
+  // weather's (its results rows were once `.daily__row`, like the 7 days,
+  // and broke them into three lines each).
+  test(
+    'after it, the 7 days still keep each day on one line',
+    { tag: '@layout' },
+    async ({ page }) => {
+      await fakeServer(page, { status: 'open', runs: [] });
+      await page.goto('/#at=59.91,10.75&name=Oslo');
+      await expect(page.locator('.current__temp')).toBeVisible();
+      await placeAction(page, 'Drift here');
+      await dialog(page).getByRole('button', { name: '🏁 Daily drift' }).click();
+      await expect(dialog(page).locator('#daily-nickname')).toBeVisible();
+      await dialog(page).getByRole('button', { name: 'Close' }).click();
+      await expect(dialog(page)).toBeHidden();
+      const rows = page.locator('.daily__item > .daily__row');
+      await expect(rows).toHaveCount(7);
+      for (const row of await rows.all()) {
+        const day = (await row.locator('.daily__day').boundingBox())!;
+        const high = (await row.locator('.daily__high').boundingBox())!;
+        const chevron = (await row.locator('.daily__chevron').boundingBox())!;
+        const middle = (box: { y: number; height: number }) => box.y + box.height / 2;
+        expect(Math.abs(middle(high) - middle(day))).toBeLessThan(12);
+        expect(Math.abs(middle(chevron) - middle(day))).toBeLessThan(12);
+      }
+    },
+  );
 
   test('weatherpin.app/drift opens it; closing leaves the plain map', async ({ page }) => {
     await fakeServer(page, { status: 'open', runs: [] });

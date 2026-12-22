@@ -176,7 +176,7 @@ function render(title: string, ...children: (HTMLElement | undefined)[]) {
 }
 
 async function lobby() {
-  render(dd('title'), el('p', 'daily__loading', '…'));
+  render(dd('title'), el('p', 'daily-drift__loading', '…'));
   let today: Today;
   try {
     today = await getJson<Today>(`${API}/today`);
@@ -184,7 +184,7 @@ async function lobby() {
     const retry = el('button', 'button', dd('tryAgain'));
     retry.type = 'button';
     retry.addEventListener('click', () => void lobby());
-    render(dd('title'), el('p', 'daily__error', dd('loadFailed')), retry);
+    render(dd('title'), el('p', 'daily-drift__error', dd('loadFailed')), retry);
     return;
   }
   if (today.status === 'before') return before(today);
@@ -195,7 +195,7 @@ async function lobby() {
 
 /** A countdown line that keeps itself up to date while shown. */
 function countdown(until: number, text: (time: string) => string, done: () => void): HTMLElement {
-  const line = el('p', 'daily__countdown');
+  const line = el('p', 'daily-drift__countdown');
   // A device clock that's off (the server's decides): no countdown, and
   // no reloading the lobby over and over.
   if (until <= Date.now()) return line;
@@ -229,7 +229,7 @@ function timeZone(): string {
 function hoursLine(today: { opensAt: string; closesAt: string }) {
   return el(
     'p',
-    'daily__hours',
+    'daily-drift__hours',
     dd('hours', {
       opens: clock(today.opensAt),
       closes: clock(today.closesAt),
@@ -240,7 +240,7 @@ function hoursLine(today: { opensAt: string; closesAt: string }) {
 
 /** The last round's results, under the lobby (a bonus: silent if they fail). */
 function lastResults(): HTMLElement {
-  const box = el('div', 'daily__yesterday');
+  const box = el('div', 'daily-drift__yesterday');
   getJson<Board>(`${API}/board?player=${loadSaved().player}`)
     .then((board) =>
       box.replaceChildren(
@@ -254,7 +254,7 @@ function lastResults(): HTMLElement {
 function before(today: Today) {
   render(
     dd('title'),
-    el('p', 'daily__intro', dd('intro')),
+    el('p', 'daily-drift__intro', dd('intro')),
     hoursLine(today),
     countdown(
       Date.parse(today.opensAt),
@@ -269,7 +269,7 @@ function roadLines(road: DailyRoad): HTMLElement[] {
   const lines = [
     el(
       'p',
-      'daily__road',
+      'daily-drift__road',
       dd('road', {
         road: d(road.surface),
         temperature: road.temperature === undefined ? '–' : formatTemperature(road.temperature),
@@ -277,9 +277,9 @@ function roadLines(road: DailyRoad): HTMLElement[] {
       }),
     ),
   ];
-  if (road.night) lines.push(el('p', 'daily__note', dd('night')));
-  if (road.fog) lines.push(el('p', 'daily__note', dd('fog')));
-  lines.push(el('p', 'daily__note', dd('frozen')));
+  if (road.night) lines.push(el('p', 'daily-drift__note', dd('night')));
+  if (road.fog) lines.push(el('p', 'daily-drift__note', dd('fog')));
+  lines.push(el('p', 'daily-drift__note', dd('frozen')));
   return lines;
 }
 
@@ -288,20 +288,20 @@ function open(today: Today, place: Place, road: DailyRoad) {
   const heldName = saved.nicknameDate === today.date ? saved.nickname : undefined;
   const best = saved.bestDate === today.date ? saved.best : undefined;
 
-  const field = el('input', 'daily__nickname') as HTMLInputElement;
+  const field = el('input', 'daily-drift__nickname') as HTMLInputElement;
   field.id = 'daily-nickname';
   field.maxLength = 16;
   field.autocomplete = 'off';
   field.value = saved.nickname ?? '';
-  const label = el('label', 'daily__label', dd('nickname'));
+  const label = el('label', 'daily-drift__label', dd('nickname'));
   label.htmlFor = field.id;
-  const hint = el('p', 'daily__hint', dd('nicknameHint'));
+  const hint = el('p', 'daily-drift__hint', dd('nicknameHint'));
   hint.id = 'daily-nickname-hint';
   field.setAttribute('aria-describedby', hint.id);
-  const problem = el('p', 'daily__problem');
+  const problem = el('p', 'daily-drift__problem');
   problem.setAttribute('role', 'alert');
 
-  const drive = el('button', 'button fun-primary daily__drive', dd('drive'));
+  const drive = el('button', 'button fun-primary daily-drift__drive', dd('drive'));
   drive.type = 'button';
   drive.addEventListener('click', () => {
     const nickname = heldName ?? field.value.normalize('NFC').trim().replace(/\s+/g, ' ');
@@ -316,16 +316,16 @@ function open(today: Today, place: Place, road: DailyRoad) {
 
   render(
     dd('titlePlace', { place: place.name }),
-    el('p', 'fun-heading daily__place', placeName(place)),
+    el('p', 'fun-heading daily-drift__place', placeName(place)),
     ...roadLines(road),
     el(
       'p',
-      'daily__drivers',
+      'daily-drift__drivers',
       today.drivers === 1 ? dd('oneDriver') : dd('drivers', { count: number(today.drivers ?? 0) }),
     ),
     best === undefined
       ? undefined
-      : el('p', 'daily__best', dd('yourBest', { score: number(best) })),
+      : el('p', 'daily-drift__best', dd('yourBest', { score: number(best) })),
     hoursLine(today),
     countdown(
       Date.parse(today.closesAt),
@@ -333,11 +333,11 @@ function open(today: Today, place: Place, road: DailyRoad) {
       () => void lobby(),
     ),
     ...(heldName
-      ? [el('p', 'daily__you', dd('youAre', { name: heldName }))]
+      ? [el('p', 'daily-drift__you', dd('youAre', { name: heldName }))]
       : [label, field, hint]),
     problem,
     drive,
-    el('p', 'daily__intro', dd('intro')),
+    el('p', 'daily-drift__intro', dd('intro')),
     standings(today),
     lastRoundButton(today.date),
   );
@@ -345,18 +345,18 @@ function open(today: Today, place: Place, road: DailyRoad) {
 
 /** This round's standings so far (owner: always visible; final at 14:00). */
 function standings(today: Today): HTMLElement {
-  const box = el('div', 'daily__standings');
+  const box = el('div', 'daily-drift__standings');
   getJson<Board>(`${API}/board?date=${today.date}&player=${loadSaved().player}`)
     .then((board) => {
       const parts = board.top.length
         ? boardElements(board, dd('standings'))
         : [
-            el('h3', 'fun-heading daily__results', dd('standings')),
-            el('p', 'daily__note', dd('noDriversYet')),
+            el('h3', 'fun-heading daily-drift__results', dd('standings')),
+            el('p', 'daily-drift__note', dd('noDriversYet')),
           ];
       box.replaceChildren(
         ...parts,
-        el('p', 'daily__note', dd('finalAt', { time: clock(today.closesAt) })),
+        el('p', 'daily-drift__note', dd('finalAt', { time: clock(today.closesAt) })),
       );
     })
     .catch(() => undefined);
@@ -369,8 +369,8 @@ function standings(today: Today): HTMLElement {
  */
 function lastRoundButton(date: string): HTMLElement {
   const last = previousDay(date);
-  const box = el('div', 'daily__last');
-  const button = el('button', 'button daily__last-results', dd('lastRound'));
+  const box = el('div', 'daily-drift__last');
+  const button = el('button', 'button daily-drift__last-results', dd('lastRound'));
   button.type = 'button';
   button.addEventListener('click', () => void results(last, false));
   box.append(button);
@@ -380,7 +380,7 @@ function lastRoundButton(date: string): HTMLElement {
       if (!winner || !board.place || !board.road) return;
       const place = board.place;
       const road = board.road;
-      const race = el('button', 'button fun-primary daily__race', dd('raceWinner'));
+      const race = el('button', 'button fun-primary daily-drift__race', dd('raceWinner'));
       race.type = 'button';
       race.addEventListener('click', () =>
         practice(last, false, Date.parse(board.closesAt) + 24 * 3600 * 1000, place, road, winner),
@@ -388,7 +388,7 @@ function lastRoundButton(date: string): HTMLElement {
       box.replaceChildren(
         el(
           'p',
-          'daily__winner',
+          'daily-drift__winner',
           dd('lastWinner', {
             name: winner.nickname,
             score: number(winner.score),
@@ -496,21 +496,21 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 
 function boardElements(board: Board, heading: string): HTMLElement[] {
   if (!Array.isArray(board.top)) throw new Error('Not a board');
-  const parts: HTMLElement[] = [el('h3', 'fun-heading daily__results', heading)];
+  const parts: HTMLElement[] = [el('h3', 'fun-heading daily-drift__results', heading)];
   if (board.road) parts.push(...roadLines(board.road).slice(0, 1));
   if (!board.top.length) {
-    parts.push(el('p', 'daily__note', dd('noDrivers')));
+    parts.push(el('p', 'daily-drift__note', dd('noDrivers')));
     return parts;
   }
-  const list = el('ol', 'daily__board');
+  const list = el('ol', 'daily-drift__board');
   list.setAttribute('aria-label', dd('boardLabel'));
   for (const row of board.top) {
-    const item = el('li', 'daily__row');
-    if (board.you && row.place === board.you.place) item.classList.add('daily__row--you');
+    const item = el('li', 'daily-drift__row');
+    if (board.you && row.place === board.you.place) item.classList.add('daily-drift__row--you');
     item.append(
-      el('span', 'daily__rank', MEDALS[row.place - 1] ?? `${row.place}.`),
-      el('span', 'daily__name', row.nickname),
-      el('span', 'daily__score', number(row.score)),
+      el('span', 'daily-drift__rank', MEDALS[row.place - 1] ?? `${row.place}.`),
+      el('span', 'daily-drift__name', row.nickname),
+      el('span', 'daily-drift__score', number(row.score)),
     );
     list.append(item);
   }
@@ -519,7 +519,7 @@ function boardElements(board: Board, heading: string): HTMLElement[] {
     parts.push(
       el(
         'p',
-        'daily__you',
+        'daily-drift__you',
         dd('yourPlace', {
           place: board.you.place,
           count: number(board.drivers),
@@ -541,20 +541,20 @@ async function results(date: string, isToday: boolean) {
     const retry = el('button', 'button', dd('tryAgain'));
     retry.type = 'button';
     retry.addEventListener('click', () => void lobby());
-    render(dd('title'), el('p', 'daily__error', dd('loadFailed')), retry);
+    render(dd('title'), el('p', 'daily-drift__error', dd('loadFailed')), retry);
     return;
   }
   const where = board.place?.name ?? '–';
-  const actions = el('div', 'daily__actions');
+  const actions = el('div', 'daily-drift__actions');
   if (!isToday) {
-    const back = el('button', 'button daily__back', dd('back'));
+    const back = el('button', 'button daily-drift__back', dd('back'));
     back.type = 'button';
     back.addEventListener('click', () => void lobby());
     actions.append(back);
   }
   const winner = board.winner;
   if (winner && board.place && board.road) {
-    const race = el('button', 'button fun-primary daily__race', dd('raceWinner'));
+    const race = el('button', 'button fun-primary daily-drift__race', dd('raceWinner'));
     race.type = 'button';
     const place = board.place;
     const road = board.road;
@@ -567,7 +567,7 @@ async function results(date: string, isToday: boolean) {
   }
   if (board.you) {
     const you = board.you;
-    const share = el('button', 'button daily__share', dd('share'));
+    const share = el('button', 'button daily-drift__share', dd('share'));
     share.type = 'button';
     share.addEventListener('click', () => {
       const text = `${dd('sharePlace', { place: you.place, count: number(board.drivers), where })}\n${location.origin}/drift`;
@@ -579,7 +579,7 @@ async function results(date: string, isToday: boolean) {
     });
     actions.append(share);
   }
-  const status = el('p', 'daily__status');
+  const status = el('p', 'daily-drift__status');
   status.setAttribute('role', 'status');
   // The next round opens 15 minutes after this one closed.
   const next = Date.parse(board.closesAt) + 15 * 60 * 1000;
@@ -588,7 +588,7 @@ async function results(date: string, isToday: boolean) {
     ...boardElements(board, dd('results', { place: board.place ? placeName(board.place) : where })),
     actions,
     status,
-    isToday ? el('p', 'daily__note', dd('nextOpens', { time: clock(next) })) : undefined,
+    isToday ? el('p', 'daily-drift__note', dd('nextOpens', { time: clock(next) })) : undefined,
   );
 }
 

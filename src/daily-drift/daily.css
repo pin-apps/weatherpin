@@ -2,39 +2,39 @@
 
 /* The daily drift challenge's lobby and results (daily-drift/daily.ts), in
    the drift game's dialog: bold like every game (fun.css). */
-.daily__place {
+.daily-drift__place {
   margin-top: 8px;
 }
 
-.daily__road,
-.daily__drivers,
-.daily__best,
-.daily__hours,
-.daily__countdown,
-.daily__you {
+.daily-drift__road,
+.daily-drift__drivers,
+.daily-drift__best,
+.daily-drift__hours,
+.daily-drift__countdown,
+.daily-drift__you {
   margin: 6px 0;
 }
 
-.daily__best,
-.daily__you {
+.daily-drift__best,
+.daily-drift__you {
   font-weight: 600;
 }
 
-.daily__note,
-.daily__hint,
-.daily__intro {
+.daily-drift__note,
+.daily-drift__hint,
+.daily-drift__intro {
   margin: 6px 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
-.daily__label {
+.daily-drift__label {
   display: block;
   margin-top: 12px;
   font-weight: 600;
 }
 
-.daily__nickname {
+.daily-drift__nickname {
   box-sizing: border-box;
   width: 100%;
   max-width: 16rem;
@@ -49,34 +49,34 @@
   -webkit-user-select: text;
 }
 
-.daily__problem:empty {
+.daily-drift__problem:empty {
   display: none;
 }
 
-.daily__problem {
+.daily-drift__problem {
   margin: 6px 0;
   color: var(--color-error);
 }
 
-.daily__drive,
-.daily__race {
+.daily-drift__drive,
+.daily-drift__race {
   margin: 12px 0 4px;
 }
 
-.daily__actions {
+.daily-drift__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
 }
 
-.daily__board {
+.daily-drift__board {
   margin: 8px 0;
   padding: 0;
   list-style: none;
 }
 
-.daily__row {
+.daily-drift__row {
   display: grid;
   grid-template-columns: 2.25rem 1fr auto;
   gap: 8px;
@@ -85,21 +85,21 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.daily__row--you {
+.daily-drift__row--you {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
   font-weight: 600;
 }
 
-.daily__name {
+.daily-drift__name {
   overflow-wrap: anywhere;
 }
 
-.daily__score {
+.daily-drift__score {
   font-variant-numeric: tabular-nums;
 }
 
-.daily__last {
+.daily-drift__last {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -108,12 +108,12 @@
 }
 
 /* The winner's line takes its own row; the buttons share the next. */
-.daily__winner {
+.daily-drift__winner {
   flex-basis: 100%;
   margin: 0;
   font-weight: 600;
 }
 
-.daily__last .daily__race {
+.daily-drift__last .daily-drift__race {
   margin: 0;
 }
